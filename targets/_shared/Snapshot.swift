@@ -1,6 +1,7 @@
 import Foundation
 
-let appGroupIdentifier = "group.no.irn.bonnetid"
+let appGroupIdentifier = "group." + (Bundle.main.bundleIdentifier ?? "no.irn.bonnetid")
+  .split(separator: ".").prefix(3).joined(separator: ".")
 let snapshotKey = "prayer_snapshot_v1"
 
 struct PrayerEntry: Codable, Hashable {

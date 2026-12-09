@@ -3,7 +3,7 @@ import AppIntents
 import Foundation
 import WidgetKit
 
-private let prayerLogSuiteName = "group.no.irn.bonnetid"
+private let prayerLogSuiteName = appGroupIdentifier
 private let prayerLogDefaultsKey = "prayer_log_v1"
 
 enum PrayerLogStore {

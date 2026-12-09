@@ -30,6 +30,15 @@ bridge is a `requireOptionalNativeModule`, so every call no-ops there.
 - `ios/` and `android/` are generated (CNG) and gitignored: `npx expo prebuild -p ios --clean`,
   then `npx expo run:ios`. A device or EAS build additionally needs `ios.appleTeamId` in app.json.
 
+## IRN app variant
+
+`APP_VARIANT=irn` builds the same code as IRN's old store listing (`no.irn.prayertimes`, app group
+`group.no.irn.prayertimes`, no CarPlay until IRN's Apple team holds the entitlement). `app.config.js`
+switches the IDs, Swift derives the app group from the bundle ID, and JS reads store IDs from
+`src/lib/appIdentity.ts`. EAS build profile `irn-production`, submit profile `irn-testing`. Switching
+variants locally needs `npx expo prebuild --clean`. People whose old IRN app updated into this one
+see `NewAppWelcome` as the first onboarding step.
+
 ## Commands
 
 - `npm start` - dev server

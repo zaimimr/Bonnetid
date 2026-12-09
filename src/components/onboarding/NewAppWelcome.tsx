@@ -1,0 +1,93 @@
+import { Fragment, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import { Icon } from '@/components/icons';
+import { AppText, Button, Card, Divider, ListRow } from '@/components/ui';
+import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
+import { WhatsNewRow } from '@/components/whatsNew/WhatsNewList';
+import { useSupportThread } from '@/hooks/useSupportThread';
+import { t } from '@/lib/i18n';
+import { track } from '@/lib/telemetry';
+import type { WhatsNewItem } from '@/lib/whatsNew';
+import { useTheme } from '@/theme';
+import { spacing } from '@/theme/tokens';
+
+const FEATURES: WhatsNewItem[] = [
+  { title: t('onboarding.newAppPrecise'), body: t('onboarding.newAppPreciseBody'), icon: 'clock' },
+  { title: t('onboarding.newAppJamat'), body: t('onboarding.newAppJamatBody'), icon: 'mosque' },
+  { title: t('onboarding.newAppAdhan'), body: t('onboarding.newAppAdhanBody'), icon: 'bell-simple-ringing' },
+  { title: t('onboarding.newAppWidgets'), body: t('onboarding.newAppWidgetsBody'), icon: 'squares-four' },
+  { title: t('onboarding.newAppQibla'), body: t('onboarding.newAppQiblaBody'), icon: 'compass' },
+];
+
+const enter = (delay: number) =>
+  FadeInDown.duration(250).delay(delay).reduceMotion(ReduceMotion.System);
+
+export function NewAppWelcome({ onNext }: { onNext: () => void }) {
+  const theme = useTheme();
+  const support = useSupportThread();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  return (
+    <View style={{ flex: 1, gap: spacing.xl }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ gap: spacing.xl, paddingBottom: spacing.lg }}
+        showsVerticalScrollIndicator={false}>
+        <Animated.View entering={enter(0)} style={{ gap: spacing.sm }}>
+          <AppText size="lg" weight="semibold" color={theme.colors.primary}>
+            {t('onboarding.assalamuAlaikum')}
+          </AppText>
+          <AppText size="xxl" weight="bold" heading>
+            {t('onboarding.newAppTitle')}
+          </AppText>
+          <AppText size="md" tone="textSecondary">
+            {t('onboarding.newAppBody')}
+          </AppText>
+        </Animated.View>
+
+        <Animated.View entering={enter(80)}>
+          <Card padding="xs" rounded="xl">
+            {FEATURES.map((item, index) => (
+              <Fragment key={item.title}>
+                {index > 0 ? <Divider /> : null}
+                <WhatsNewRow item={item} />
+              </Fragment>
+            ))}
+          </Card>
+        </Animated.View>
+
+        <Animated.View entering={enter(160)} style={{ gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
+            <Icon name="heart" size={20} color={theme.colors.primary} weight="fill" />
+            <AppText size="md" style={{ flex: 1 }}>
+              {t('onboarding.newAppThanks')}
+            </AppText>
+          </View>
+          <Card padding="xs" rounded="xl">
+            <ListRow
+              title={t('more.sendFeedback')}
+              leading={<Icon name="chat-circle-dots" size={20} color={theme.colors.primary} />}
+              chevron
+              onPress={() => {
+                track('new_app_welcome_feedback');
+                setFeedbackOpen(true);
+              }}
+            />
+          </Card>
+        </Animated.View>
+      </ScrollView>
+
+      <View style={{ paddingBottom: spacing.lg }}>
+        <Button label={t('onboarding.getStarted')} onPress={onNext} size="lg" fullWidth />
+      </View>
+
+      <FeedbackSheet
+        visible={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        hasTicket={support.hasTicket}
+        unread={support.unread}
+      />
+    </View>
+  );
+}

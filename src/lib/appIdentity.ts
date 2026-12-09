@@ -1,0 +1,21 @@
+import { Platform } from 'react-native';
+import * as Application from 'expo-application';
+
+const IRN_APP_ID = 'no.irn.prayertimes';
+const IOS_FRESH_INSTALL_WINDOW_MS = 60 * 60 * 1000;
+
+export const isIrnApp = Application.applicationId === IRN_APP_ID;
+
+export const STORE_IDS = isIrnApp
+  ? { ios: '1615293231', android: IRN_APP_ID }
+  : { ios: '6792056685', android: 'no.irn.bonnetid' };
+
+export async function isOldAppUpgrade(): Promise<boolean> {
+  if (!isIrnApp) return false;
+  const installed = await Application.getInstallationTimeAsync();
+  if (Platform.OS === 'android') {
+    const updated = await Application.getLastUpdateTimeAsync();
+    return updated.getTime() > installed.getTime();
+  }
+  return Date.now() - installed.getTime() > IOS_FRESH_INSTALL_WINDOW_MS;
+}

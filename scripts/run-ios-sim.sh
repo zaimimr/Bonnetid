@@ -11,6 +11,9 @@ fi
 
 [ -d ios ] || npx expo prebuild -p ios
 
+bundle_id=no.irn.bonnetid
+[ "${APP_VARIANT:-}" = irn ] && bundle_id=no.irn.prayertimes
+
 xcodebuild \
   -workspace ios/Bnnetid.xcworkspace \
   -scheme Bnnetid \
@@ -20,8 +23,8 @@ xcodebuild \
   build | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
 
 xcrun simctl install "$udid" ios/build/dd/Build/Products/Debug-iphonesimulator/Bnnetid.app
-xcrun simctl spawn "$udid" defaults write no.irn.bonnetid EXDevMenuIsOnboardingFinished -bool YES
-xcrun simctl spawn "$udid" defaults write no.irn.bonnetid EXDevMenuShowsAtLaunch -bool NO
-xcrun simctl terminate "$udid" no.irn.bonnetid 2>/dev/null || true
-xcrun simctl launch "$udid" no.irn.bonnetid --initialUrl "http://localhost:${RCT_METRO_PORT:-8081}"
+xcrun simctl spawn "$udid" defaults write "$bundle_id" EXDevMenuIsOnboardingFinished -bool YES
+xcrun simctl spawn "$udid" defaults write "$bundle_id" EXDevMenuShowsAtLaunch -bool NO
+xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
+xcrun simctl launch "$udid" "$bundle_id" --initialUrl "http://localhost:${RCT_METRO_PORT:-8081}"
 open -a DeviceHub 2>/dev/null || true

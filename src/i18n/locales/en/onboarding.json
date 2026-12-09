@@ -44,5 +44,18 @@
   "readyToGo": "Ready to go",
   "mayAllahAcceptYour": "May Allah accept your prayers.",
   "openBNnetid": "Open Bønnetid",
-  "youCanChangeEverything": "You can change everything later under More."
+  "youCanChangeEverything": "You can change everything later under More.",
+  "newAppTitle": "Welcome to the new Bønnetid",
+  "newAppBody": "The same precise times from the Islamic Council of Norway, in a brand-new app.",
+  "newAppPrecise": "Precise prayer times",
+  "newAppPreciseBody": "The same times your mosque uses.",
+  "newAppJamat": "Jamaat and Jumuah",
+  "newAppJamatBody": "See when your mosque prays together.",
+  "newAppAdhan": "Adhan when it is time",
+  "newAppAdhanBody": "Choose the sound and which prayers to be notified about.",
+  "newAppWidgets": "Widgets and lock screen",
+  "newAppWidgetsBody": "The next prayer without opening the app.",
+  "newAppQibla": "Qibla, dua and tasbih",
+  "newAppQiblaBody": "Everything you need, in one place.",
+  "newAppThanks": "Thank you so much for all your support, it means a lot to us. Tell us what you think, any time."
 }

@@ -358,6 +358,20 @@ export function cancelPrayerNotifications(): Promise<void> {
   });
 }
 
+const APP_NOTIFICATION_ID = /^(prayer|reminder|fasting|ramadan|clockchange)\|/;
+
+export function cancelOldAppNotifications(): Promise<void> {
+  if (!notificationsSupported) return Promise.resolve();
+  return serialize(async () => {
+    const Notifications = await getNotifications();
+    const existing = await Notifications.getAllScheduledNotificationsAsync();
+    for (const request of existing) {
+      if (APP_NOTIFICATION_ID.test(request.identifier)) continue;
+      await Notifications.cancelScheduledNotificationAsync(request.identifier);
+    }
+  });
+}
+
 export function cancelPrayerReminder(isoDate: string, prayer: string): Promise<void> {
   if (!notificationsSupported) return Promise.resolve();
   return serialize(async () => {

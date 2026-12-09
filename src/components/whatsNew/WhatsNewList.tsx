@@ -16,7 +16,7 @@ export type WhatsNewListProps = {
   onNavigate?: () => void;
 };
 
-function WhatsNewRow({ item, onPress }: { item: WhatsNewItem; onPress?: () => void }) {
+export function WhatsNewRow({ item, onPress }: { item: WhatsNewItem; onPress?: () => void }) {
   const theme = useTheme();
   return (
     <Pressable

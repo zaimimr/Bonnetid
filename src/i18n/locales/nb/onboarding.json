@@ -44,5 +44,18 @@
   "readyToGo": "Klar for bruk",
   "mayAllahAcceptYour": "Må Allah ta imot bønnene dine.",
   "openBNnetid": "Åpne Bønnetid",
-  "youCanChangeEverything": "Alt kan endres senere under Mer."
+  "youCanChangeEverything": "Alt kan endres senere under Mer.",
+  "newAppTitle": "Velkommen til nye Bønnetid",
+  "newAppBody": "De samme presise tidene fra Islamsk Råd Norge, i en helt ny app.",
+  "newAppPrecise": "Presise bønnetider",
+  "newAppPreciseBody": "De samme tidene som moskeen din bruker.",
+  "newAppJamat": "Jamat og Jumuah",
+  "newAppJamatBody": "Se når moskeen din ber i fellesskap.",
+  "newAppAdhan": "Adhan når det er tid",
+  "newAppAdhanBody": "Velg lyd og hvilke bønner du vil varsles om.",
+  "newAppWidgets": "Widgets og låseskjerm",
+  "newAppWidgetsBody": "Neste bønn uten å åpne appen.",
+  "newAppQibla": "Qibla, dua og tasbih",
+  "newAppQiblaBody": "Alt du trenger, samlet på ett sted.",
+  "newAppThanks": "Tusen takk for all støtte, det betyr mye for oss. Si gjerne fra hva du synes, når som helst."
 }

@@ -29,6 +29,8 @@ import {
   type SavedLocation,
 } from '@/store/settings';
 import { PostHogMaskView } from 'posthog-react-native';
+import { useOldAppUpgrade } from '@/hooks/useOldAppUpgrade';
+import { NewAppWelcome } from './NewAppWelcome';
 
 type StepId = 'welcome' | 'location' | 'mosque' | 'asr' | 'notifications' | 'tracker' | 'ready';
 
@@ -54,6 +56,7 @@ const enter = (delay: number) =>
 export function OnboardingFlow() {
   const theme = useTheme();
   const [index, setIndex] = useState(0);
+  const oldAppUpgrade = useOldAppUpgrade();
 
   const location = useSettings((state) => state.location);
   const mosque = useSettings((state) => state.mosque);
@@ -108,7 +111,8 @@ export function OnboardingFlow() {
           </View>
         )}
 
-        {step === 'welcome' && <WelcomeStep onNext={advance} />}
+        {step === 'welcome' && oldAppUpgrade === true && <NewAppWelcome onNext={advance} />}
+        {step === 'welcome' && oldAppUpgrade === false && <WelcomeStep onNext={advance} />}
         {step === 'location' && <LocationStep onNext={advance} />}
         {step === 'mosque' && <MosqueStep onNext={advance} />}
         {step === 'asr' && <AsrStep onNext={advance} />}

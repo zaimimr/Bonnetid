@@ -26,6 +26,13 @@
       "android": {
         "gradleCommand": ":app:bundleAutomotiveRelease"
       }
+    },
+    "irn-production": {
+      "extends": "production",
+      "env": {
+        "APP_VARIANT": "irn"
+      },
+      "channel": "irn-production"
     }
   },
   "submit": {
@@ -56,6 +63,15 @@
     "testing-automotive": {
       "android": {
         "track": "automotive:internal",
+        "releaseStatus": "completed"
+      }
+    },
+    "irn-testing": {
+      "ios": {
+        "ascAppId": "1615293231"
+      },
+      "android": {
+        "track": "internal",
         "releaseStatus": "completed"
       }
     }
