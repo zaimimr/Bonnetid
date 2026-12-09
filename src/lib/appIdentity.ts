@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import * as Application from 'expo-application';
 
-const IRN_APP_ID = 'no.irn.prayertimes';
+export const IRN_APP_ID = 'no.irn.prayertimes';
 const IOS_FRESH_INSTALL_WINDOW_MS = 60 * 60 * 1000;
 
 export const isIrnApp = Application.applicationId === IRN_APP_ID;
@@ -9,6 +9,11 @@ export const isIrnApp = Application.applicationId === IRN_APP_ID;
 export const STORE_IDS = isIrnApp
   ? { ios: '1615293231', android: IRN_APP_ID }
   : { ios: '6792056685', android: 'no.irn.bonnetid' };
+
+export const IRN_APP_STORE_URL =
+  Platform.OS === 'ios'
+    ? 'https://apps.apple.com/app/id1615293231'
+    : `https://play.google.com/store/apps/details?id=${IRN_APP_ID}`;
 
 export async function isOldAppUpgrade(): Promise<boolean> {
   if (!isIrnApp) return false;

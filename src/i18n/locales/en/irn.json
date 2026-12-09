@@ -4,5 +4,16 @@
   "theTimesComeFrom": "The times come from the Felles bønnetid project, which unites the mosques in Norway around one shared standard for when the prayers begin. That way the app shows the same times your mosque uses.",
   "readMore": "Read more",
   "aboutTheProjectBehind": "About the project behind the times",
-  "islamicCouncilOfNorway2": "Islamic Council of Norway online"
+  "islamicCouncilOfNorway2": "Islamic Council of Norway online",
+  "movedTitle": "Bønnetid has moved",
+  "movedBody": "Bønnetid continues as the Islamic Council of Norway's own app. This app will not get any more updates.",
+  "movedDownload": "Download the new Bønnetid",
+  "movedTransfer": "Move your settings",
+  "movedTransferBody": "Place, mosque, notifications and prayer log",
+  "movedNotInstalled": "Download the new app first, then try again.",
+  "movedLater": "Later",
+  "movedDoneTitle": "You have moved",
+  "movedDoneBody": "Your settings are in the new Bønnetid, and notifications from this app are turned off. You can delete this app.",
+  "movedOpen": "Open the new Bønnetid",
+  "movedClose": "Close"
 }

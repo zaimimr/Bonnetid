@@ -1,5 +1,5 @@
 import type { PrayerEntry, PrayerName } from './prayerSchedule';
-import { isoDateKey, osloDayStart } from './time';
+import { isoDateKey, osloDayStart } from './time.ts';
 
 export type PrayerStatus = 'prayed' | 'skipped';
 

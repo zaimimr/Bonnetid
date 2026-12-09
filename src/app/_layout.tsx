@@ -26,6 +26,7 @@ import { useTravelMode } from '@/hooks/useTravelMode';
 import { useFastingReminders } from '@/hooks/useFastingReminders';
 import { useClockChangeReminder } from '@/hooks/useClockChangeReminder';
 import { useNotificationOpenFlag } from '@/hooks/useNotificationOpenFlag';
+import { FarewellHost } from '@/components/handoff/FarewellHost';
 import { WhatsNewHost } from '@/components/whatsNew/WhatsNewHost';
 import { SurveyHost } from '@/components/survey/SurveyHost';
 import { WatchAppHost } from '@/components/watch/WatchAppHost';
@@ -342,6 +343,7 @@ function RootNavigator() {
           }}
         />
       </Stack>
+      <FarewellHost />
       <WhatsNewHost />
       <SurveyHost />
       <WatchAppHost />

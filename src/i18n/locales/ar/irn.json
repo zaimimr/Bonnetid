@@ -4,5 +4,16 @@
   "theTimesComeFrom": "تأتي الأوقات من مشروع Felles bønnetid الذي يجمع مساجد النرويج على معيار موحّد لبداية أوقات الصلاة. وبذلك يعرض التطبيق الأوقات نفسها التي يعتمدها مسجدك.",
   "readMore": "اقرأ المزيد",
   "aboutTheProjectBehind": "عن المشروع الذي يقف وراء الأوقات",
-  "islamicCouncilOfNorway2": "المجلس الإسلامي النرويجي على الإنترنت"
+  "islamicCouncilOfNorway2": "المجلس الإسلامي النرويجي على الإنترنت",
+  "movedTitle": "انتقل Bønnetid",
+  "movedBody": "يستمر Bønnetid كتطبيق المجلس الإسلامي النرويجي الخاص. لن يحصل هذا التطبيق على تحديثات أخرى.",
+  "movedDownload": "حمّل Bønnetid الجديد",
+  "movedTransfer": "انقل إعداداتك",
+  "movedTransferBody": "المكان والمسجد والإشعارات وسجل الصلاة",
+  "movedNotInstalled": "حمّل التطبيق الجديد أولًا، ثم حاول مرة أخرى.",
+  "movedLater": "لاحقًا",
+  "movedDoneTitle": "لقد انتقلت",
+  "movedDoneBody": "إعداداتك موجودة في Bønnetid الجديد، وتم إيقاف إشعارات هذا التطبيق. يمكنك حذف هذا التطبيق.",
+  "movedOpen": "افتح Bønnetid الجديد",
+  "movedClose": "إغلاق"
 }

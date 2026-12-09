@@ -57,5 +57,7 @@
   "newAppWidgetsBody": "Neste bønn uten å åpne appen.",
   "newAppQibla": "Qibla, dua og tasbih",
   "newAppQiblaBody": "Alt du trenger, samlet på ett sted.",
-  "newAppThanks": "Tusen takk for all støtte, det betyr mye for oss. Si gjerne fra hva du synes, når som helst."
+  "newAppThanks": "Tusen takk for all støtte, det betyr mye for oss. Si gjerne fra hva du synes, når som helst.",
+  "carriedOver": "Innstillingene dine er med",
+  "carriedOverFallback": "Varsler, bønnelogg og tasbih"
 }

@@ -7,6 +7,7 @@ module.exports = ({ config }) => {
 
   return {
     ...config,
+    scheme: [config.scheme, IRN_APP_ID],
     ios: {
       ...ios,
       bundleIdentifier: IRN_APP_ID,

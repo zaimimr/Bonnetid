@@ -4,5 +4,16 @@
   "theTimesComeFrom": "Tidene kommer fra prosjektet Felles bønnetid, som samler moskeene i Norge om én felles standard for når bønnene begynner. Slik viser appen de samme tidene som moskeen din bruker.",
   "readMore": "Les mer",
   "aboutTheProjectBehind": "Om prosjektet bak tidene",
-  "islamicCouncilOfNorway2": "Islamsk Råd Norge på nett"
+  "islamicCouncilOfNorway2": "Islamsk Råd Norge på nett",
+  "movedTitle": "Bønnetid har flyttet",
+  "movedBody": "Bønnetid fortsetter som Islamsk Råd Norges egen app. Denne appen får ikke flere oppdateringer.",
+  "movedDownload": "Last ned nye Bønnetid",
+  "movedTransfer": "Flytt innstillingene",
+  "movedTransferBody": "Sted, moské, varsler og bønnelogg",
+  "movedNotInstalled": "Last ned den nye appen først, og prøv igjen.",
+  "movedLater": "Senere",
+  "movedDoneTitle": "Du har flyttet",
+  "movedDoneBody": "Innstillingene er med i nye Bønnetid, og varsler fra denne appen er slått av. Du kan slette denne appen.",
+  "movedOpen": "Åpne nye Bønnetid",
+  "movedClose": "Lukk"
 }

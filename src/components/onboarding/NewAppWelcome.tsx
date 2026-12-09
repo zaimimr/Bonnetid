@@ -23,7 +23,12 @@ const FEATURES: WhatsNewItem[] = [
 const enter = (delay: number) =>
   FadeInDown.duration(250).delay(delay).reduceMotion(ReduceMotion.System);
 
-export function NewAppWelcome({ onNext }: { onNext: () => void }) {
+export type NewAppWelcomeProps = {
+  onNext: () => void;
+  carriedOver?: string;
+};
+
+export function NewAppWelcome({ onNext, carriedOver }: NewAppWelcomeProps) {
   const theme = useTheme();
   const support = useSupportThread();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -45,6 +50,16 @@ export function NewAppWelcome({ onNext }: { onNext: () => void }) {
             {t('onboarding.newAppBody')}
           </AppText>
         </Animated.View>
+
+        {carriedOver != null && (
+          <Animated.View entering={enter(40)}>
+            <Card padding="xs" rounded="xl">
+              <WhatsNewRow
+                item={{ title: t('onboarding.carriedOver'), body: carriedOver, icon: 'check-circle' }}
+              />
+            </Card>
+          </Animated.View>
+        )}
 
         <Animated.View entering={enter(80)}>
           <Card padding="xs" rounded="xl">

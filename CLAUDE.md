@@ -39,6 +39,11 @@ switches the IDs, Swift derives the app group from the bundle ID, and JS reads s
 variants locally needs `npx expo prebuild --clean`. People whose old IRN app updated into this one
 see `NewAppWelcome` as the first onboarding step.
 
+Farewell handoff: in our current app, the PostHog flag `irn-handoff` (off unless PostHog returns true)
+shows `FarewellHost`, which sends settings, prayer log and tasbih to `no.irn.prayertimes://handoff`
+and then turns this app's notifications and Live Activity off. The IRN app imports it in
+`src/app/handoff.tsx` only before onboarding is done; `src/lib/handoff.ts` validates the payload.
+
 ## Commands
 
 - `npm start` - dev server

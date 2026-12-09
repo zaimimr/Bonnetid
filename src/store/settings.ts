@@ -111,6 +111,8 @@ type SettingsState = {
   supportTicketId: string | null;
   supportSessionId: string | null;
   setSupportTicket: (ticketId: string | null, sessionId: string | null) => void;
+  handoffSent: boolean;
+  markHandoffSent: () => void;
   onboardingDone: boolean;
   calendarPrimary: CalendarPrimary;
   setCalendarPrimary: (calendarPrimary: CalendarPrimary) => void;
@@ -220,6 +222,8 @@ export const useSettings = create<SettingsState>()(
       supportSessionId: null,
       setSupportTicket: (supportTicketId, supportSessionId) =>
         set({ supportTicketId, supportSessionId }),
+      handoffSent: false,
+      markHandoffSent: () => set({ handoffSent: true }),
       onboardingDone: false,
       calendarPrimary: 'gregorian',
       setCalendarPrimary: (calendarPrimary) => set({ calendarPrimary }),

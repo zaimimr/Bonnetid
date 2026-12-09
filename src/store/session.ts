@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type Interruption = 'review' | 'survey' | 'whats_new' | 'watch_app';
+export type Interruption = 'review' | 'survey' | 'whats_new' | 'watch_app' | 'handoff';
 
 type SessionState = {
   interruption: Interruption | null;
