@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { isRunningInExpoGo } from 'expo';
 import PostHog from 'posthog-react-native';
 import { isTestFlight } from '../../modules/prayer-widget';
+import { isIrnApp } from './appIdentity';
 import { useSession } from '@/store/session';
 
 const POSTHOG_KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '';
@@ -34,7 +35,10 @@ function distribution(): 'dev' | 'qa' | 'prod' {
   return isTestFlight() ? 'qa' : 'prod';
 }
 
-void posthog.register({ app_name: 'bonnetid', distribution: distribution() });
+const appListing = isIrnApp ? 'irn' : 'legacy';
+
+void posthog.register({ app_name: 'bonnetid', app_listing: appListing, distribution: distribution() });
+posthog.setPersonPropertiesForFlags({ app_listing: appListing }, false);
 
 export type TrackProps = Record<string, string | number | boolean>;
 

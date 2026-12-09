@@ -82,3 +82,12 @@ export function handoffPlaces(payload: HandoffPayload): string[] {
     .map((place) => (isRecord(place) && typeof place.name === 'string' ? place.name : null))
     .filter((name): name is string => name != null && name.length > 0);
 }
+
+export type HandoffStage = 'nudge' | 'lock';
+
+export function handoffStage(
+  flag: { enabled: boolean; variant?: string } | undefined,
+): HandoffStage | null {
+  if (flag?.enabled !== true) return null;
+  return flag.variant === 'lock' ? 'lock' : 'nudge';
+}

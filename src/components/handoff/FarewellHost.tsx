@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { BackHandler, Linking, Modal, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeatureFlagResult } from 'posthog-react-native';
 import { Icon } from '@/components/icons';
 import { AppText, Button, Card, Divider, ListRow, Sheet } from '@/components/ui';
+import { useResponsive } from '@/hooks/useResponsive';
 import { IRN_APP_STORE_URL, isIrnApp } from '@/lib/appIdentity';
+import { handoffStage } from '@/lib/handoff';
 import { openIrnApp, sendHandoff } from '@/lib/handoffTransfer';
 import { t } from '@/lib/i18n';
 import { posthog, track } from '@/lib/telemetry';
@@ -36,29 +39,111 @@ function openStore() {
   Linking.openURL(IRN_APP_STORE_URL).catch(() => {});
 }
 
-export function FarewellHost() {
+function openNewApp() {
+  openIrnApp().catch(openStore);
+}
+
+function FarewellSteps({ notInstalled, onTransfer }: { notInstalled: boolean; onTransfer: () => void }) {
   const theme = useTheme();
-  const flagOn = useFeatureFlagResult('irn-handoff', posthog)?.enabled === true;
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <AppText size="md" tone="textSecondary">
+        {t('irn.movedBody')}
+      </AppText>
+      <Card padding="xs" rounded="xl">
+        <ListRow
+          title={t('irn.movedDownload')}
+          leading={<StepNumber value={1} />}
+          chevron
+          onPress={openStore}
+        />
+        <Divider />
+        <ListRow
+          title={t('irn.movedTransfer')}
+          subtitle={t('irn.movedTransferBody')}
+          leading={<StepNumber value={2} />}
+          chevron
+          onPress={onTransfer}
+        />
+      </Card>
+      {notInstalled && (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
+          <Icon name="warning-circle" size={18} color={theme.colors.danger} />
+          <AppText size="sm" color={theme.colors.danger} style={{ flex: 1 }}>
+            {t('irn.movedNotInstalled')}
+          </AppText>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function FarewellLock({
+  sent,
+  notInstalled,
+  onTransfer,
+}: {
+  sent: boolean;
+  notInstalled: boolean;
+  onTransfer: () => void;
+}) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { contentMaxWidth } = useResponsive();
+
+  return (
+    <Modal visible animationType="fade" statusBarTranslucent onRequestClose={() => BackHandler.exitApp()}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: theme.colors.background,
+          paddingTop: insets.top + spacing.xxl,
+          paddingBottom: insets.bottom + spacing.lg,
+          paddingStart: insets.left + spacing.lg,
+          paddingEnd: insets.right + spacing.lg,
+        }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center', gap: spacing.lg }}>
+          <AppText size="xxl" weight="bold" heading>
+            {sent ? t('irn.movedDoneTitle') : t('irn.movedTitle')}
+          </AppText>
+          {sent ? (
+            <AppText size="md" tone="textSecondary">
+              {t('irn.movedDoneBody')}
+            </AppText>
+          ) : (
+            <FarewellSteps notInstalled={notInstalled} onTransfer={onTransfer} />
+          )}
+          <View style={{ flex: 1 }} />
+          {sent && <Button label={t('irn.movedOpen')} size="lg" fullWidth onPress={openNewApp} />}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+export function FarewellHost() {
+  const stage = handoffStage(useFeatureFlagResult('irn-handoff', posthog));
   const onboardingDone = useOnboardingDone();
   const handoffSent = useSettings((state) => state.handoffSent);
   const openedFromNotification = useSession((state) => state.openedFromNotification);
   const interruption = useSession((state) => state.interruption);
   const [dismissed, setDismissed] = useState(false);
   const [notInstalled, setNotInstalled] = useState(false);
-  const active = flagOn && !isIrnApp;
+  const activeStage = isIrnApp ? null : stage;
 
   useEffect(() => {
-    if (!active || !onboardingDone || openedFromNotification) return;
-    if (!useSession.getState().claimInterruption('handoff')) return;
-    track('handoff_shown', { sent: useSettings.getState().handoffSent });
-  }, [active, onboardingDone, openedFromNotification]);
-
-  const close = () => setDismissed(true);
+    if (activeStage == null) return;
+    const nudgeWaits = activeStage === 'nudge' && (!onboardingDone || openedFromNotification);
+    if (nudgeWaits) return;
+    const claimed = useSession.getState().claimInterruption('handoff');
+    if (!claimed && activeStage === 'nudge') return;
+    track('handoff_shown', { stage: activeStage, sent: useSettings.getState().handoffSent });
+  }, [activeStage, onboardingDone, openedFromNotification]);
 
   const transfer = async () => {
     setNotInstalled(false);
     const sent = await sendHandoff();
-    track(sent ? 'handoff_sent' : 'handoff_not_installed');
+    track(sent ? 'handoff_sent' : 'handoff_not_installed', { stage: activeStage ?? 'none' });
     if (!sent) {
       setNotInstalled(true);
       return;
@@ -69,6 +154,13 @@ export function FarewellHost() {
     settings.markHandoffSent();
   };
 
+  if (activeStage == null) return null;
+
+  if (activeStage === 'lock') {
+    return <FarewellLock sent={handoffSent} notInstalled={notInstalled} onTransfer={transfer} />;
+  }
+
+  const close = () => setDismissed(true);
   const visible = interruption === 'handoff' && !dismissed;
 
   if (handoffSent) {
@@ -78,11 +170,7 @@ export function FarewellHost() {
           {t('irn.movedDoneBody')}
         </AppText>
         <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
-          <Button
-            label={t('irn.movedOpen')}
-            fullWidth
-            onPress={() => openIrnApp().catch(openStore)}
-          />
+          <Button label={t('irn.movedOpen')} fullWidth onPress={openNewApp} />
           <Button label={t('irn.movedClose')} variant="ghost" fullWidth onPress={close} />
         </View>
       </Sheet>
@@ -91,35 +179,7 @@ export function FarewellHost() {
 
   return (
     <Sheet visible={visible} onClose={close} title={t('irn.movedTitle')}>
-      <View style={{ gap: spacing.lg }}>
-        <AppText size="md" tone="textSecondary">
-          {t('irn.movedBody')}
-        </AppText>
-        <Card padding="xs" rounded="xl">
-          <ListRow
-            title={t('irn.movedDownload')}
-            leading={<StepNumber value={1} />}
-            chevron
-            onPress={openStore}
-          />
-          <Divider />
-          <ListRow
-            title={t('irn.movedTransfer')}
-            subtitle={t('irn.movedTransferBody')}
-            leading={<StepNumber value={2} />}
-            chevron
-            onPress={transfer}
-          />
-        </Card>
-        {notInstalled && (
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
-            <Icon name="warning-circle" size={18} color={theme.colors.danger} />
-            <AppText size="sm" color={theme.colors.danger} style={{ flex: 1 }}>
-              {t('irn.movedNotInstalled')}
-            </AppText>
-          </View>
-        )}
-      </View>
+      <FarewellSteps notInstalled={notInstalled} onTransfer={transfer} />
       <View style={{ marginTop: spacing.xl }}>
         <Button label={t('irn.movedLater')} variant="ghost" fullWidth onPress={close} />
       </View>

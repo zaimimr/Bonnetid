@@ -41,7 +41,10 @@ see `NewAppWelcome` as the first onboarding step.
 
 Farewell handoff: in our current app, the PostHog flag `irn-handoff` (off unless PostHog returns true)
 shows `FarewellHost`, which sends settings, prayer log and tasbih to `no.irn.prayertimes://handoff`
-and then turns this app's notifications and Live Activity off. The IRN app imports it in
+and then turns this app's notifications and Live Activity off. Variant `lock` blocks the whole app
+behind a full-screen move screen; any other on value is the dismissable `nudge` sheet. Every PostHog
+event carries `app_listing` (`irn` or `legacy`), also set for flag evaluation, so the flag can target
+`app_listing = legacy` and ramp by rollout percentage. The IRN app imports it in
 `src/app/handoff.tsx` only before onboarding is done; `src/lib/handoff.ts` validates the payload.
 
 ## Commands

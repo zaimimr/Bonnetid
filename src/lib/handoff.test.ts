@@ -4,6 +4,7 @@ import {
   MAX_HANDOFF_LENGTH,
   buildHandoffPayload,
   handoffPlaces,
+  handoffStage,
   readHandoffPayload,
 } from './handoff.ts';
 
@@ -103,4 +104,16 @@ test('readHandoffPayload drops a location without the fields screens rely on', (
 test('handoffPlaces lists location then mosque', () => {
   assert.deepEqual(handoffPlaces(buildHandoffPayload(stored())), ['Oslo', 'Al-Noor']);
   assert.deepEqual(handoffPlaces({}), []);
+});
+
+test('handoffStage is off until PostHog says the flag is on', () => {
+  assert.equal(handoffStage(undefined), null);
+  assert.equal(handoffStage({ enabled: false }), null);
+  assert.equal(handoffStage({ enabled: false, variant: 'lock' }), null);
+});
+
+test('handoffStage reads the lock variant and treats every other on value as a nudge', () => {
+  assert.equal(handoffStage({ enabled: true, variant: 'lock' }), 'lock');
+  assert.equal(handoffStage({ enabled: true, variant: 'nudge' }), 'nudge');
+  assert.equal(handoffStage({ enabled: true }), 'nudge');
 });
