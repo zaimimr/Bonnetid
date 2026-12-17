@@ -1,4 +1,5 @@
 const IRN_APP_ID = 'no.irn.prayertimes';
+const IRN_LAUNCHER = `${IRN_APP_ID}.SplashActivity`;
 const USE_EXACT_ALARM = 'android.permission.USE_EXACT_ALARM';
 const SCHEDULE_EXACT_ALARM = 'android.permission.SCHEDULE_EXACT_ALARM';
 
@@ -27,7 +28,14 @@ const irnVariant = (config) => {
       },
     },
     android: { ...config.android, package: IRN_APP_ID },
-    plugins: config.plugins.filter((plugin) => plugin !== './plugins/withCarPlay'),
+    plugins: [
+      ...config.plugins
+        .filter((plugin) => plugin !== './plugins/withCarPlay')
+        .map((plugin) =>
+          plugin === './plugins/withCarFormFactors' ? [plugin, { launcherAlias: IRN_LAUNCHER }] : plugin,
+        ),
+      ['./plugins/withLauncherAlias', { name: IRN_LAUNCHER }],
+    ],
   };
 };
 

@@ -27,7 +27,13 @@ dependencies {
 }
 `;
 
-const AUTOMOTIVE_MANIFEST = `<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+const removedAlias = (name) => `
+    <activity-alias
+        android:name="${name}"
+        tools:node="remove" />
+`;
+
+const automotiveManifest = (launcherAlias) => `<manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
   <uses-feature
@@ -50,7 +56,7 @@ const AUTOMOTIVE_MANIFEST = `<manifest xmlns:android="http://schemas.android.com
     <activity
         android:name=".MainActivity"
         tools:node="remove" />
-
+${launcherAlias ? removedAlias(launcherAlias) : ''}
     <!-- Play rejects a bundle that declares the automotive feature and the Android Auto
          template metadata at the same time, so the projected declaration goes here. -->
     <meta-data
@@ -78,7 +84,7 @@ const AUTOMOTIVE_MANIFEST = `<manifest xmlns:android="http://schemas.android.com
  * Two Android artifacts out of one codebase: the phone build that projects into Android Auto,
  * and the Automotive OS build that runs on the car's own head unit and has no phone UI.
  */
-module.exports = function withCarFormFactors(config) {
+module.exports = function withCarFormFactors(config, { launcherAlias } = {}) {
   const withFlavors = withAppBuildGradle(config, (gradleConfig) => {
     if (!gradleConfig.modResults.contents.includes(MARKER)) {
       gradleConfig.modResults.contents += GRADLE_BLOCK;
@@ -96,7 +102,7 @@ module.exports = function withCarFormFactors(config) {
         'automotive',
       );
       fs.mkdirSync(target, { recursive: true });
-      fs.writeFileSync(path.join(target, 'AndroidManifest.xml'), AUTOMOTIVE_MANIFEST);
+      fs.writeFileSync(path.join(target, 'AndroidManifest.xml'), automotiveManifest(launcherAlias));
       return dangerousConfig;
     },
   ]);
