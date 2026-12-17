@@ -43,6 +43,7 @@ def safeExtGet(prop, fallback) {
 
 dependencies {
   implementation project(':expo-modules-core')
+  implementation 'com.facebook.react:react-android'
   implementation "org.jetbrains.kotlin:kotlin-stdlib:${safeExtGet('kotlinVersion', '2.0.21')}"
   implementation "androidx.car.app:app:${safeExtGet('carAppVersion', '1.7.0')}"
 }
