@@ -20,7 +20,7 @@ android {
   buildToolsVersion rootProject.ext.buildToolsVersion
 
   defaultConfig {
-    applicationId 'no.irn.bonnetid'
+    applicationId System.getenv('APP_VARIANT') == 'irn' ? 'no.irn.prayertimes' : 'no.irn.bonnetid'
     minSdkVersion 30
     targetSdkVersion rootProject.ext.targetSdkVersion
     versionCode 1_000_000 + major * 10_000 + minor * 100 + patch
