@@ -1,8 +1,18 @@
 const IRN_APP_ID = 'no.irn.prayertimes';
+const USE_EXACT_ALARM = 'android.permission.USE_EXACT_ALARM';
+const SCHEDULE_EXACT_ALARM = 'android.permission.SCHEDULE_EXACT_ALARM';
 
-module.exports = ({ config }) => {
-  if (process.env.APP_VARIANT !== 'irn') return config;
+const scheduleExactAlarm = (config) => ({
+  ...config,
+  android: {
+    ...config.android,
+    permissions: config.android.permissions.map((permission) =>
+      permission === USE_EXACT_ALARM ? SCHEDULE_EXACT_ALARM : permission,
+    ),
+  },
+});
 
+const irnVariant = (config) => {
   const { appleTeamId, ...ios } = config.ios;
 
   return {
@@ -19,4 +29,9 @@ module.exports = ({ config }) => {
     android: { ...config.android, package: IRN_APP_ID },
     plugins: config.plugins.filter((plugin) => plugin !== './plugins/withCarPlay'),
   };
+};
+
+module.exports = ({ config }) => {
+  const alarmConfig = process.env.EXACT_ALARM === 'schedule' ? scheduleExactAlarm(config) : config;
+  return process.env.APP_VARIANT === 'irn' ? irnVariant(alarmConfig) : alarmConfig;
 };
