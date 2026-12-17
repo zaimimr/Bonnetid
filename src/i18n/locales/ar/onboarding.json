@@ -59,5 +59,9 @@
   "newAppQiblaBody": "كل ما تحتاجه في مكان واحد.",
   "newAppThanks": "شكرًا جزيلًا على دعمكم، فهو يعني لنا الكثير. أخبرنا برأيك في أي وقت.",
   "carriedOver": "إعداداتك انتقلت معك",
-  "carriedOverFallback": "الإشعارات وسجل الصلاة والتسبيح"
+  "carriedOverFallback": "الإشعارات وسجل الصلاة والتسبيح",
+  "adhanOn": "الأذان مفعّل",
+  "adhanOff": "الأذان متوقف",
+  "notificationsAreOnForPrayers": "الإشعارات مفعّلة لهذه الصلوات: {{prayers}}",
+  "adhanCanBeLate": "قد يتأخر الأذان"
 }

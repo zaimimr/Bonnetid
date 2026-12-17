@@ -22,6 +22,7 @@ function triggerNow(dayCompleted: boolean, suppressed: boolean): ReviewTrigger |
       activeDays: settings.activeDays,
       lastRequestedAt: settings.reviewRequestedAt,
       lastRequestedVersion: settings.reviewRequestedVersion,
+      upgradeDetectedAt: settings.upgradeDetectedAt,
     },
     { now: Date.now(), appVersion: appVersion(), prayersLogged: countPrayed(), dayCompleted, suppressed },
   );

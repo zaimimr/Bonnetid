@@ -59,5 +59,9 @@
   "newAppQiblaBody": "Everything you need, in one place.",
   "newAppThanks": "Thank you so much for all your support, it means a lot to us. Tell us what you think, any time.",
   "carriedOver": "Your settings came along",
-  "carriedOverFallback": "Notifications, prayer log and tasbih"
+  "carriedOverFallback": "Notifications, prayer log and tasbih",
+  "adhanOn": "Adhan is on",
+  "adhanOff": "Adhan is off",
+  "notificationsAreOnForPrayers": "Notifications are on for {{prayers}}",
+  "adhanCanBeLate": "Adhan can be late"
 }

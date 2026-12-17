@@ -4,6 +4,7 @@ export type ReviewHistory = {
   activeDays: string[];
   lastRequestedAt: number | null;
   lastRequestedVersion: string | null;
+  upgradeDetectedAt: number | null;
 };
 
 export type ReviewContext = {
@@ -16,6 +17,7 @@ export type ReviewContext = {
 
 export const DAYS_FOR_REVIEW = 7;
 export const REASK_AFTER_MS = 120 * 24 * 60 * 60 * 1000;
+export const UPGRADE_HOLD_MS = 21 * 24 * 60 * 60 * 1000;
 const MAX_ACTIVE_DAYS = 30;
 
 export function localDayKey(date: Date): string {
@@ -29,6 +31,9 @@ export function addActiveDay(days: string[], today: string): string[] {
 }
 
 function mayAsk(history: ReviewHistory, context: ReviewContext): boolean {
+  if (history.upgradeDetectedAt != null && context.now - history.upgradeDetectedAt < UPGRADE_HOLD_MS) {
+    return false;
+  }
   if (history.lastRequestedAt == null) return true;
   return (
     context.now - history.lastRequestedAt >= REASK_AFTER_MS &&

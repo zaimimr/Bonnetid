@@ -59,5 +59,9 @@
   "newAppQiblaBody": "آپ کی ضرورت کی ہر چیز ایک جگہ۔",
   "newAppThanks": "آپ کی تمام حمایت کا بہت شکریہ، یہ ہمارے لیے بہت معنی رکھتی ہے۔ کسی بھی وقت اپنی رائے ضرور دیں۔",
   "carriedOver": "آپ کی ترتیبات ساتھ آ گئی ہیں",
-  "carriedOverFallback": "اطلاعات، نماز کا ریکارڈ اور تسبیح"
+  "carriedOverFallback": "اطلاعات، نماز کا ریکارڈ اور تسبیح",
+  "adhanOn": "اذان آن ہے",
+  "adhanOff": "اذان بند ہے",
+  "notificationsAreOnForPrayers": "ان نمازوں کی اطلاعات آن ہیں: {{prayers}}",
+  "adhanCanBeLate": "اذان دیر سے آ سکتی ہے"
 }

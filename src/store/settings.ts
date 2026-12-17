@@ -100,6 +100,8 @@ type SettingsState = {
   activeDays: string[];
   reviewRequestedAt: number | null;
   reviewRequestedVersion: string | null;
+  upgradeDetectedAt: number | null;
+  markUpgradeDetected: () => void;
   analyticsEnabled: boolean;
   setAnalyticsEnabled: (enabled: boolean) => void;
   lastSeenWhatsNew: string | null;
@@ -145,6 +147,7 @@ type SettingsState = {
   setNotificationsEnabled: (enabled: boolean) => void;
   setNotificationSound: (sound: NotificationSoundKey) => void;
   toggleNotificationPrayer: (prayer: NotifiablePrayer) => void;
+  setNotificationPrayers: (notificationPrayers: Record<NotifiablePrayer, boolean>) => void;
   setEndReminderEnabled: (enabled: boolean) => void;
   setPrayerTrackerEnabled: (enabled: boolean) => void;
   setLiveActivityEnabled: (enabled: boolean) => void;
@@ -207,6 +210,9 @@ export const useSettings = create<SettingsState>()(
       activeDays: [],
       reviewRequestedAt: null,
       reviewRequestedVersion: null,
+      upgradeDetectedAt: null,
+      markUpgradeDetected: () =>
+        set((state) => (state.upgradeDetectedAt == null ? { upgradeDetectedAt: Date.now() } : {})),
       analyticsEnabled: true,
       setAnalyticsEnabled: (analyticsEnabled) => set({ analyticsEnabled }),
       lastSeenWhatsNew: null,
@@ -274,6 +280,7 @@ export const useSettings = create<SettingsState>()(
       setThemePreference: (themePreference) => set({ themePreference }),
       setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
       setNotificationSound: (notificationSound) => set({ notificationSound }),
+      setNotificationPrayers: (notificationPrayers) => set({ notificationPrayers }),
       setEndReminderEnabled: (endReminderEnabled) => set({ endReminderEnabled }),
       setPrayerTrackerEnabled: (prayerTrackerEnabled) => set({ prayerTrackerEnabled }),
       setLiveActivityEnabled: (liveActivityEnabled) => set({ liveActivityEnabled }),

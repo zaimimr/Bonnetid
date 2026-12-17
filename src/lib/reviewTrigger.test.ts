@@ -5,6 +5,7 @@ import {
   localDayKey,
   REASK_AFTER_MS,
   reviewTrigger,
+  UPGRADE_HOLD_MS,
   type ReviewContext,
   type ReviewHistory,
 } from './reviewTrigger.ts';
@@ -13,6 +14,7 @@ const fresh: ReviewHistory = {
   activeDays: [],
   lastRequestedAt: null,
   lastRequestedVersion: null,
+  upgradeDetectedAt: null,
 };
 
 const ctx: ReviewContext = {
@@ -57,6 +59,18 @@ test('re-ask needs 120 days and a new version', () => {
   assert.equal(reviewTrigger(asked, { ...ctx, prayersLogged: 5, dayCompleted: true }), 'day_completed');
   assert.equal(reviewTrigger({ ...asked, lastRequestedVersion: '1.9.0' }, { ...ctx, prayersLogged: 5, dayCompleted: true }), null);
   assert.equal(reviewTrigger({ ...asked, lastRequestedAt: ctx.now - REASK_AFTER_MS + 1 }, { ...ctx, prayersLogged: 5, dayCompleted: true }), null);
+});
+
+test('upgraders are not asked until 21 days after the upgrade was detected', () => {
+  const upgraded: ReviewHistory = { ...regular, upgradeDetectedAt: ctx.now - UPGRADE_HOLD_MS + 1 };
+  assert.equal(reviewTrigger(upgraded, ctx), null);
+  assert.equal(reviewTrigger(upgraded, { ...ctx, prayersLogged: 5, dayCompleted: true }), null);
+  assert.equal(reviewTrigger({ ...upgraded, upgradeDetectedAt: ctx.now - UPGRADE_HOLD_MS }, ctx), 'active_days');
+});
+
+test('the upgrade hold still needs seven active days afterwards', () => {
+  const early: ReviewHistory = { ...regular, activeDays: days.slice(1), upgradeDetectedAt: ctx.now - 2 * UPGRADE_HOLD_MS };
+  assert.equal(reviewTrigger(early, ctx), null);
 });
 
 test('addActiveDay dedupes, sorts and caps at 30', () => {

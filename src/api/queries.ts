@@ -53,12 +53,13 @@ export function usePrayerTimes(
   });
 }
 
-export function useMosques() {
+export function useMosques(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['mosques', MOSQUE_CACHE_VERSION],
     queryFn: fetchMosques,
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
+    enabled: options?.enabled ?? true,
   });
 }
 

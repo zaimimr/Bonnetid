@@ -8,28 +8,49 @@ import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanima
 import { t } from '@/lib/i18n';
 import { AppText, Button, Card, Divider, ListRow, Screen } from '@/components/ui';
 import { PrayerIcon } from '@/components/prayer/PrayerIcon';
-import { useLocations } from '@/api/queries';
+import { useLocations, useMosques } from '@/api/queries';
 import type { ApiLocation } from '@/api/types';
-import { detectNearestLocation } from '@/hooks/useAutoLocation';
+import { detectNearestLocation, toSavedLocation } from '@/hooks/useAutoLocation';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
+import { isIrnApp } from '@/lib/appIdentity';
 import { ASR_METHOD_OPTIONS } from '@/lib/asrMethods';
+import {
+  findLegacyLocation,
+  findLegacyMosque,
+  legacyPrefill,
+  type LegacyPrefill,
+} from '@/lib/legacyIrnSettings';
+import { PRAYER_LABELS } from '@/lib/prayerSchedule';
 import { formatDurationShort } from '@/lib/time';
 import { resolvePlace, requestCoords } from '@/hooks/useTravelDetection';
 import { isInsideNorwayBounds } from '@/lib/travelMode';
-import { notificationsSupported, requestNotificationPermission } from '@/lib/notifications';
+import {
+  hasNotificationPermission,
+  notificationsSupported,
+  requestNotificationPermission,
+} from '@/lib/notifications';
 import { appVersion, track, trackError } from '@/lib/telemetry';
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 import {
   DEFAULT_LOCATION,
+  NOTIFIABLE_PRAYERS,
   calculatedLocation,
   useActiveLocation,
+  useActiveMosque,
   useSettings,
+  type NotifiablePrayer,
   type SavedLocation,
 } from '@/store/settings';
 import { PostHogMaskView } from 'posthog-react-native';
 import { useOldAppUpgrade } from '@/hooks/useOldAppUpgrade';
+import {
+  canScheduleExactAlarms,
+  openSystemSettings,
+  readLegacyIrnSettings,
+  stopLegacyAdhanBridge,
+} from '../../../modules/prayer-widget';
 import { NewAppWelcome } from './NewAppWelcome';
 
 type StepId = 'welcome' | 'location' | 'mosque' | 'asr' | 'notifications' | 'tracker' | 'ready';
@@ -44,11 +65,28 @@ const STEP_ORDER: StepId[] = [
   'ready',
 ];
 
+const SKIPPED_FOR_UPGRADERS: StepId[] = ['mosque', 'asr', 'tracker'];
+
 const LINE_ART = require('../../../assets/images/splash-icon.png');
 const LINE_ART_RATIO = 1525 / 1537;
 
 const CONTINUE = t('onboarding.continue');
 const NOTIFY_TITLE = t('onboarding.notifyAtPrayerTime');
+
+const ROW = { paddingHorizontal: spacing.md } as const;
+
+function chosenPrayers(prayers: Record<NotifiablePrayer, boolean>): NotifiablePrayer[] {
+  return NOTIFIABLE_PRAYERS.filter((prayer) => prayers[prayer]);
+}
+
+function prayerList(prayers: NotifiablePrayer[]): string {
+  return prayers.map((prayer) => PRAYER_LABELS[prayer]).join(t('settings.separator'));
+}
+
+function readPrefill(): LegacyPrefill | null {
+  const legacy = isIrnApp ? readLegacyIrnSettings() : null;
+  return legacy ? legacyPrefill(legacy) : null;
+}
 
 const enter = (delay: number) =>
   FadeInDown.duration(250).delay(delay).reduceMotion(ReduceMotion.System);
@@ -57,6 +95,10 @@ export function OnboardingFlow() {
   const theme = useTheme();
   const [index, setIndex] = useState(0);
   const oldAppUpgrade = useOldAppUpgrade();
+  const upgrader = oldAppUpgrade === true;
+  const [prefill] = useState(readPrefill);
+  const legacy = upgrader ? prefill : null;
+  const { data: mosques } = useMosques({ enabled: legacy?.mosqueOrgNr != null });
 
   const location = useSettings((state) => state.location);
   const mosque = useSettings((state) => state.mosque);
@@ -68,11 +110,23 @@ export function OnboardingFlow() {
   const steps = useMemo(
     () =>
       STEP_ORDER.filter(
-        (step) => (step !== 'mosque' || !calculated) && (step !== 'asr' || mosque == null),
+        (step) =>
+          (step !== 'mosque' || !calculated) &&
+          (step !== 'asr' || mosque == null) &&
+          !(upgrader && SKIPPED_FOR_UPGRADERS.includes(step)),
       ),
-    [calculated, mosque],
+    [calculated, mosque, upgrader],
   );
   const step = steps[Math.min(index, steps.length - 1)];
+  const atReady = step === 'ready';
+
+  useEffect(() => {
+    if (!atReady || !legacy) return;
+    const settings = useSettings.getState();
+    settings.setAsrMethod(legacy.asrMethod);
+    const legacyMosque = findLegacyMosque(mosques, legacy.mosqueOrgNr);
+    if (legacyMosque) settings.setMosque(legacyMosque);
+  }, [atReady, legacy, mosques]);
 
   const advance = useCallback(() => {
     setIndex((current) => Math.min(current + 1, steps.length - 1));
@@ -80,13 +134,15 @@ export function OnboardingFlow() {
 
   const finish = useCallback(() => {
     completeOnboarding(appVersion());
+    stopLegacyAdhanBridge();
     track('onboarding_completed', {
       location: location?.mode ?? 'none',
       mosque: mosque ? 'valgt' : 'ingen',
       notifications: notificationsEnabled ? 'på' : 'av',
       tracker: trackerEnabled ? 'på' : 'av',
+      upgrader,
     });
-  }, [completeOnboarding, location?.mode, mosque, notificationsEnabled, trackerEnabled]);
+  }, [completeOnboarding, location?.mode, mosque, notificationsEnabled, trackerEnabled, upgrader]);
 
   const setupSteps: StepId[] = steps.filter((id) => id !== 'welcome' && id !== 'ready');
   const setupPosition = setupSteps.indexOf(step);
@@ -113,12 +169,14 @@ export function OnboardingFlow() {
 
         {step === 'welcome' && oldAppUpgrade === true && <NewAppWelcome onNext={advance} />}
         {step === 'welcome' && oldAppUpgrade === false && <WelcomeStep onNext={advance} />}
-        {step === 'location' && <LocationStep onNext={advance} />}
+        {step === 'location' && (
+          <LocationStep onNext={advance} presetIso={legacy?.locationIso ?? null} />
+        )}
         {step === 'mosque' && <MosqueStep onNext={advance} />}
         {step === 'asr' && <AsrStep onNext={advance} />}
-        {step === 'notifications' && <NotificationStep onNext={advance} />}
+        {step === 'notifications' && <NotificationStep onNext={advance} legacy={legacy} />}
         {step === 'tracker' && <TrackerStep onNext={advance} />}
-        {step === 'ready' && <ReadyStep onFinish={finish} />}
+        {step === 'ready' && <ReadyStep onFinish={finish} upgrader={upgrader} />}
       </View>
     </Screen>
   );
@@ -294,9 +352,12 @@ async function detectOnboardingLocation(
   return true;
 }
 
-function LocationStep({ onNext }: { onNext: () => void }) {
+function LocationStep({ onNext, presetIso }: { onNext: () => void; presetIso: string | null }) {
   const { data: locations } = useLocations();
   const setLocation = useSettings((state) => state.setLocation);
+  const presetLocation = findLegacyLocation(locations, presetIso);
+  const preset = presetLocation ? toSavedLocation(presetLocation) : null;
+  const fallbackName = preset?.name ?? DEFAULT_LOCATION.name;
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(false);
   const running = useRef(false);
@@ -323,6 +384,11 @@ function LocationStep({ onNext }: { onNext: () => void }) {
   const openSettings = () => {
     openedSettings.current = true;
     Linking.openSettings();
+  };
+
+  const continueWithFallback = () => {
+    if (preset) setLocation(preset);
+    onNext();
   };
 
   useEffect(() => {
@@ -355,22 +421,27 @@ function LocationStep({ onNext }: { onNext: () => void }) {
       primaryLabel={
         denied
           ? t('onboarding.openSettings')
-          : t('onboarding.findMyLocation')
+          : preset
+            ? CONTINUE
+            : t('onboarding.findMyLocation')
       }
-      onPrimary={denied ? openSettings : detect}
+      onPrimary={denied ? openSettings : preset ? continueWithFallback : detect}
       primaryLoading={busy || !locations}
       secondaryLabel={
         denied
-          ? t('onboarding.continueWith', { name: DEFAULT_LOCATION.name })
-          : undefined
+          ? t('onboarding.continueWith', { name: fallbackName })
+          : preset
+            ? t('onboarding.findMyLocation')
+            : undefined
       }
-      onSecondary={denied ? onNext : undefined}>
+      onSecondary={denied ? continueWithFallback : preset ? detect : undefined}>
       {denied && (
         <StatusLine
           tone="textMuted"
-          text={t('onboarding.noLocationFoundGive', { name: DEFAULT_LOCATION.name })}
+          text={t('onboarding.noLocationFoundGive', { name: fallbackName })}
         />
       )}
+      {!denied && preset && <StatusLine tone="success" text={preset.name} />}
     </StepShell>
   );
 }
@@ -450,11 +521,48 @@ function AsrStep({ onNext }: { onNext: () => void }) {
   );
 }
 
-function NotificationStep({ onNext }: { onNext: () => void }) {
+function NotificationStep({ onNext, legacy }: { onNext: () => void; legacy: LegacyPrefill | null }) {
+  const theme = useTheme();
   const notificationsEnabled = useSettings((state) => state.notificationsEnabled);
+  const notificationPrayers = useSettings((state) => state.notificationPrayers);
   const setNotificationsEnabled = useSettings((state) => state.setNotificationsEnabled);
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(false);
+  const [exactAlarmsAllowed, setExactAlarmsAllowed] = useState(canScheduleExactAlarms);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setExactAlarmsAllowed(canScheduleExactAlarms());
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!legacy) return;
+    const settings = useSettings.getState();
+    if (legacy.notificationPrayers) settings.setNotificationPrayers(legacy.notificationPrayers);
+    if (legacy.notificationSound) settings.setNotificationSound(legacy.notificationSound);
+    if (!legacy.notificationsEnabled) return;
+    let cancelled = false;
+    hasNotificationPermission()
+      .then((granted) => {
+        if (!cancelled && granted) settings.setNotificationsEnabled(true);
+      })
+      .catch((error) => trackError(error, 'onboarding-notifications'));
+    return () => {
+      cancelled = true;
+    };
+  }, [legacy]);
+
+  const chosen = chosenPrayers(notificationPrayers);
+  const enabledText =
+    chosen.length === NOTIFIABLE_PRAYERS.length
+      ? t('onboarding.notificationsAreOnFor')
+      : t('onboarding.notificationsAreOnForPrayers', { prayers: prayerList(chosen) });
+
+  const openExactAlarmSettings = () => {
+    if (!openSystemSettings('exactAlarm')) Linking.openSettings().catch(() => {});
+  };
 
   const enable = async () => {
     setBusy(true);
@@ -463,7 +571,9 @@ function NotificationStep({ onNext }: { onNext: () => void }) {
       setNotificationsEnabled(granted);
       setDenied(!granted);
       track('notifications_toggled', { enabled: granted, source: 'onboarding' });
-      if (granted) onNext();
+      const exactAlarms = canScheduleExactAlarms();
+      setExactAlarmsAllowed(exactAlarms);
+      if (granted && exactAlarms !== false) onNext();
     } finally {
       setBusy(false);
     }
@@ -497,11 +607,24 @@ function NotificationStep({ onNext }: { onNext: () => void }) {
         notificationsEnabled ? undefined : t('onboarding.notNow')
       }
       onSecondary={notificationsEnabled ? undefined : onNext}>
-      {notificationsEnabled && (
-        <StatusLine
-          tone="success"
-          text={t('onboarding.notificationsAreOnFor')}
-        />
+      {notificationsEnabled && <StatusLine tone="success" text={enabledText} />}
+      {notificationsEnabled && exactAlarmsAllowed === false && (
+        <Card padding="sm" rounded="xl">
+          <ListRow
+            title={t('notifications.notificationIssueLabels.exactAlarm')}
+            subtitle={t('onboarding.adhanCanBeLate')}
+            leading={<Icon name="warning-circle" size={22} color={theme.colors.notice} />}
+            trailing={
+              <Button
+                label={t('settings.fix')}
+                size="sm"
+                variant="secondary"
+                onPress={openExactAlarmSettings}
+              />
+            }
+            style={ROW}
+          />
+        </Card>
       )}
       {!notificationsEnabled && denied && (
         <StatusLine
@@ -553,11 +676,37 @@ function TrackerStep({ onNext }: { onNext: () => void }) {
   );
 }
 
-function ReadyStep({ onFinish }: { onFinish: () => void }) {
+function AdhanStatus() {
+  const theme = useTheme();
+  const enabled = useSettings((state) => state.notificationsEnabled);
+  const notificationPrayers = useSettings((state) => state.notificationPrayers);
+  const chosen = chosenPrayers(notificationPrayers);
+  const prayers =
+    chosen.length === NOTIFIABLE_PRAYERS.length ? t('settings.allPrayers') : prayerList(chosen);
+
+  return (
+    <Card padding="sm" rounded="xl">
+      <ListRow
+        title={enabled ? t('onboarding.adhanOn') : t('onboarding.adhanOff')}
+        subtitle={enabled && prayers ? prayers : undefined}
+        leading={
+          <Icon
+            name={enabled ? 'bell-simple-ringing' : 'bell-simple-slash'}
+            size={22}
+            color={enabled ? theme.colors.primary : theme.colors.textMuted}
+          />
+        }
+        style={ROW}
+      />
+    </Card>
+  );
+}
+
+function ReadyStep({ onFinish, upgrader }: { onFinish: () => void; upgrader: boolean }) {
   const theme = useTheme();
   const now = useNow(30_000);
   const location = useActiveLocation();
-  const mosque = useSettings((state) => state.mosque);
+  const mosque = useActiveMosque();
   const { nextPrayer } = usePrayerDay(now);
   const current = nextPrayer?.current;
   const shown = current ?? nextPrayer?.next;
@@ -624,6 +773,7 @@ function ReadyStep({ onFinish }: { onFinish: () => void }) {
             {body}
           </AppText>
         </PostHogMaskView>
+        {upgrader && <AdhanStatus />}
         <AppText size="md" weight="medium" color={theme.colors.primary} style={{ marginTop: spacing.xs }}>
           {t('onboarding.mayAllahAcceptYour')}
         </AppText>

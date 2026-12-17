@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as Application from 'expo-application';
+import { readLegacyIrnSettings } from '../../modules/prayer-widget';
 
 export const IRN_APP_ID = 'no.irn.prayertimes';
 const IOS_FRESH_INSTALL_WINDOW_MS = 60 * 60 * 1000;
@@ -17,6 +18,7 @@ export const IRN_APP_STORE_URL =
 
 export async function isOldAppUpgrade(): Promise<boolean> {
   if (!isIrnApp) return false;
+  if (readLegacyIrnSettings()) return true;
   const installed = await Application.getInstallationTimeAsync();
   if (Platform.OS === 'android') {
     const updated = await Application.getLastUpdateTimeAsync();

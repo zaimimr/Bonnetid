@@ -59,5 +59,9 @@
   "newAppQiblaBody": "Alt du trenger, samlet på ett sted.",
   "newAppThanks": "Tusen takk for all støtte, det betyr mye for oss. Si gjerne fra hva du synes, når som helst.",
   "carriedOver": "Innstillingene dine er med",
-  "carriedOverFallback": "Varsler, bønnelogg og tasbih"
+  "carriedOverFallback": "Varsler, bønnelogg og tasbih",
+  "adhanOn": "Adhan er på",
+  "adhanOff": "Adhan er av",
+  "notificationsAreOnForPrayers": "Varsler er på for {{prayers}}",
+  "adhanCanBeLate": "Adhan kan komme for sent"
 }
