@@ -63,7 +63,6 @@
       android:textSize="26sp"
       android:textStyle="bold"
       android:textColor="@color/prayer_widget_brand"
-      android:letterSpacing="-0.02"
       android:maxLines="1"
       android:ellipsize="end"
       android:text="Dhuhr" />
