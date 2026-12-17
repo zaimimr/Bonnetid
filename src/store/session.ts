@@ -5,15 +5,18 @@ export type Interruption = 'review' | 'survey' | 'whats_new' | 'watch_app' | 'ha
 type SessionState = {
   interruption: Interruption | null;
   openedFromNotification: boolean;
+  splashHidden: boolean;
   errorTracked: boolean;
   claimInterruption: (kind: Interruption) => boolean;
   setOpenedFromNotification: () => void;
+  setSplashHidden: () => void;
   setErrorTracked: () => void;
 };
 
 export const useSession = create<SessionState>()((set, get) => ({
   interruption: null,
   openedFromNotification: false,
+  splashHidden: false,
   errorTracked: false,
   claimInterruption: (kind) => {
     if (get().interruption != null) return false;
@@ -21,5 +24,6 @@ export const useSession = create<SessionState>()((set, get) => ({
     return true;
   },
   setOpenedFromNotification: () => set({ openedFromNotification: true }),
+  setSplashHidden: () => set({ splashHidden: true }),
   setErrorTracked: () => set({ errorTracked: true }),
 }));

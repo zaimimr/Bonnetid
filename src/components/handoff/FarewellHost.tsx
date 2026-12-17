@@ -126,6 +126,7 @@ export function FarewellHost() {
   const onboardingDone = useOnboardingDone();
   const handoffSent = useSettings((state) => state.handoffSent);
   const openedFromNotification = useSession((state) => state.openedFromNotification);
+  const splashHidden = useSession((state) => state.splashHidden);
   const interruption = useSession((state) => state.interruption);
   const [dismissed, setDismissed] = useState(false);
   const [notInstalled, setNotInstalled] = useState(false);
@@ -133,12 +134,13 @@ export function FarewellHost() {
 
   useEffect(() => {
     if (activeStage == null) return;
-    const nudgeWaits = activeStage === 'nudge' && (!onboardingDone || openedFromNotification);
+    const nudgeWaits =
+      activeStage === 'nudge' && (!onboardingDone || openedFromNotification || !splashHidden);
     if (nudgeWaits) return;
     const claimed = useSession.getState().claimInterruption('handoff');
     if (!claimed && activeStage === 'nudge') return;
     track('handoff_shown', { stage: activeStage, sent: useSettings.getState().handoffSent });
-  }, [activeStage, onboardingDone, openedFromNotification]);
+  }, [activeStage, onboardingDone, openedFromNotification, splashHidden]);
 
   const transfer = async () => {
     setNotInstalled(false);

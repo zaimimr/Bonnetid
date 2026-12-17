@@ -33,6 +33,7 @@ import { WatchAppHost } from '@/components/watch/WatchAppHost';
 import { useWidgetSync } from '@/hooks/useWidgetSync';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerLogSync } from '@/hooks/usePrayerLogSync';
+import { useSession } from '@/store/session';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
 import { language, t } from '@/lib/i18n';
 
@@ -102,7 +103,9 @@ function RootNavigator() {
 
   useEffect(() => {
     if (!hydrated || (!fontsLoaded && !fontError)) return;
-    SplashScreen.hideAsync().catch(() => {});
+    SplashScreen.hideAsync()
+      .catch(() => {})
+      .finally(() => useSession.getState().setSplashHidden());
   }, [hydrated, fontsLoaded, fontError]);
 
   const baseNavigationTheme = theme.scheme === 'dark' ? DarkTheme : DefaultTheme;
