@@ -34,6 +34,17 @@ type PrayerWidgetNativeModule = {
   canScheduleExactAlarms?: () => boolean;
   isIgnoringBatteryOptimizations?: () => boolean;
   openSystemSettings?: (kind: SystemSettingsKind) => void;
+  readLegacyIrnSettings?: () => LegacyIrnSettings | null;
+  stopLegacyAdhanBridge?: () => void;
+};
+
+export type LegacyAdhanMode = 'off' | 'adhan' | 'beep';
+
+export type LegacyIrnSettings = {
+  locationIso: string | null;
+  mosqueOrgNr: string | null;
+  asrMethod: 'shadow_1x' | 'shadow_2x';
+  adhan: Record<'fajr' | 'duhr' | 'asr' | 'maghrib' | 'isha', LegacyAdhanMode>;
 };
 
 export type WatchStatus = { paired: boolean; installed: boolean };
@@ -156,5 +167,21 @@ export function openSystemSettings(kind: SystemSettingsKind): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function readLegacyIrnSettings(): LegacyIrnSettings | null {
+  try {
+    return native?.readLegacyIrnSettings?.() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function stopLegacyAdhanBridge() {
+  try {
+    native?.stopLegacyAdhanBridge?.();
+  } catch {
+    return;
   }
 }
