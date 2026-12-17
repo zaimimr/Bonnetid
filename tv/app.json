@@ -15,8 +15,7 @@
       }
     },
     "android": {
-      "package": "no.irn.bonnetid",
-      "versionCode": 2010000
+      "package": "no.irn.bonnetid"
     },
     "plugins": [
       [
