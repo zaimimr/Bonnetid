@@ -57,6 +57,16 @@ class PrayerWidgetModule : Module() {
 
     Function("areLiveActivitiesEnabled") { false }
 
+    Function("readLegacyIrnSettings") {
+      val context = appContext.reactContext ?: return@Function null
+      LegacyIrnSettings.read(context)?.toMap()
+    }
+
+    Function("stopLegacyAdhanBridge") {
+      appContext.reactContext?.let { LegacyAdhanBridge.stop(it) }
+      Unit
+    }
+
     Function("canScheduleExactAlarms") {
       val context = appContext.reactContext ?: return@Function true
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@Function true
