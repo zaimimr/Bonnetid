@@ -207,7 +207,7 @@ async function api(request, env, path) {
 }
 
 const APP_STORE = 'https://apps.apple.com/no/app/id6792056685';
-const PLAY_STORE = 'https://play.google.com/store/apps/details?id=no.irn.bonnetid';
+const PLAY_STORE = 'https://play.google.com/store/apps/details?id=no.irn.prayertimes';
 
 function appLink(request) {
   const agent = request.headers.get('user-agent') ?? '';
