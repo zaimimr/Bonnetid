@@ -12,12 +12,12 @@ import type { WhatsNewItem } from '@/lib/whatsNew';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 
-const ASKED: WhatsNewItem[] = [
-  { title: t('onboarding.askedAdhan'), body: t('onboarding.askedAdhanQuote'), icon: 'bell-simple-ringing' },
-  { title: t('onboarding.askedJamat'), body: t('onboarding.askedJamatQuote'), icon: 'mosque' },
-  { title: t('onboarding.askedWidgets'), body: t('onboarding.askedWidgetsQuote'), icon: 'squares-four' },
-  { title: t('onboarding.askedWatch'), body: t('onboarding.askedWatchQuote'), icon: 'watch' },
-  { title: t('onboarding.askedQibla'), body: t('onboarding.askedQiblaQuote'), icon: 'compass' },
+const FEATURES: WhatsNewItem[] = [
+  { title: t('onboarding.newAppPrecise'), body: t('onboarding.newAppPreciseBody'), icon: 'clock' },
+  { title: t('onboarding.newAppJamat'), body: t('onboarding.newAppJamatBody'), icon: 'mosque' },
+  { title: t('onboarding.newAppAdhan'), body: t('onboarding.newAppAdhanBody'), icon: 'bell-simple-ringing' },
+  { title: t('onboarding.newAppWidgets'), body: t('onboarding.newAppWidgetsBody'), icon: 'squares-four' },
+  { title: t('onboarding.newAppQibla'), body: t('onboarding.newAppQiblaBody'), icon: 'compass' },
 ];
 
 const enter = (delay: number) =>
@@ -61,12 +61,9 @@ export function NewAppWelcome({ onNext, carriedOver }: NewAppWelcomeProps) {
           </Animated.View>
         )}
 
-        <Animated.View entering={enter(80)} style={{ gap: spacing.sm }}>
-          <AppText size="lg" weight="bold" heading>
-            {t('onboarding.askedTitle')}
-          </AppText>
+        <Animated.View entering={enter(80)}>
           <Card padding="xs" rounded="xl">
-            {ASKED.map((item, index) => (
+            {FEATURES.map((item, index) => (
               <Fragment key={item.title}>
                 {index > 0 ? <Divider /> : null}
                 <WhatsNewRow item={item} />
