@@ -1,6 +1,10 @@
 const { withAndroidManifest } = require('expo/config-plugins');
 
-const REMOVED_PERMISSIONS = ['android.permission.RECORD_AUDIO'];
+const REMOVED_PERMISSIONS = [
+  'android.permission.RECORD_AUDIO',
+  'android.permission.ACTIVITY_RECOGNITION',
+  'android.permission.SYSTEM_ALERT_WINDOW',
+];
 
 module.exports = function withTrimmedPermissions(config) {
   return withAndroidManifest(config, (manifestConfig) => {
