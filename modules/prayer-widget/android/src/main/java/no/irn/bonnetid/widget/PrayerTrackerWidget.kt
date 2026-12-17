@@ -108,16 +108,18 @@ class PrayerTrackerWidget : TrackerProvider(TrackerStyle.DOTS) {
       val prayers = day?.prayers?.filter { it.isPrayer }?.map { it.resolveJummah(now) } ?: emptyList()
 
       for (id in ids) {
+        val launch = WidgetChrome.openApp(context, 40, "tracker")
         val views = if (snapshot == null || day == null || prayers.isEmpty()) {
           RemoteViews(context.packageName, R.layout.prayer_widget_empty)
+            .also { it.setOnClickPendingIntent(R.id.root, launch) }
         } else {
           WidgetChrome.responsive(manager, id, breakpoints) { size ->
             val log = PrayerLogStore.read(context)
             val tracker = Tracker(day.date, prayers, prayers.map { PrayerLogStore.statusOf(log, day.date, it.kind) }, now)
             build(context, layoutFor(style, size), WidgetStrings.of(snapshot), tracker)
+              .also { it.setOnClickPendingIntent(R.id.root, launch) }
           }
         }
-        views.setOnClickPendingIntent(R.id.root, WidgetChrome.openApp(context, 40, "tracker"))
         manager.updateAppWidget(id, views)
       }
     }

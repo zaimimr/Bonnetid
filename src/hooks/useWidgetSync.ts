@@ -14,6 +14,7 @@ import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
 import { formatHijri } from '@/lib/hijri';
 import { resolveActivityWindow } from '@/lib/liveActivityWindow';
 import { jummahSlotFor } from '@/lib/jummah';
+import { trackError } from '@/lib/telemetry';
 import { type SnapshotDayInput, type SnapshotMosqueInput } from '@/lib/widgetSnapshot';
 import {
   adhanTimesFromSchedule,
@@ -181,7 +182,11 @@ export function useWidgetSync(now: Date) {
     if (snapshotIsEmpty(snapshot)) return;
     if (lastWritten.current === payloadKey) return;
     lastWritten.current = payloadKey;
-    setPrayerSnapshot(snapshot);
+    try {
+      setPrayerSnapshot(snapshot);
+    } catch (error) {
+      trackError(error, 'widget_snapshot');
+    }
   }, [payloadKey, snapshot]);
 
   const syncActivity = useLiveActivitySync(location.name, days, now);
