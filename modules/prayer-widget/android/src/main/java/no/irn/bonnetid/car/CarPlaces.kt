@@ -24,6 +24,9 @@ object CarPlaces {
     return fine == PackageManager.PERMISSION_GRANTED || coarse == PackageManager.PERMISSION_GRANTED
   }
 
+  fun isAndroidAuto(context: Context): Boolean =
+    !context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
+
   /**
    * The car's own fix when it is allowed and fresh enough, otherwise the kommune the user picked
    * in the app. Never blocks: only last known positions are read.

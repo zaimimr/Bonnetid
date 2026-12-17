@@ -15,6 +15,7 @@ import androidx.car.app.model.DistanceSpan
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Metadata
+import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Place
 import androidx.car.app.model.PlaceListMapTemplate
 import androidx.car.app.model.PlaceMarker
@@ -30,13 +31,17 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
     val snapshot = PrayerSnapshot.load(carContext)
     val mosques = snapshot?.mosques.orEmpty()
     if (mosques.isEmpty()) {
-      return MessageTemplate.Builder("Åpne Bønnetid på telefonen for å hente moskeene.")
+      return MessageTemplate.Builder(if (CarPlaces.isAndroidAuto(carContext)) NO_MOSQUES_PHONE else NO_MOSQUES)
         .setTitle(TITLE)
         .setHeaderAction(Action.BACK)
         .build()
     }
 
-    requestLocationOnce()
+    if (CarPlaces.isAndroidAuto(carContext)) {
+      if (!askedForLocation && !CarPlaces.hasLocationPermission(carContext)) return locationOnPhone()
+    } else {
+      requestLocationOnce()
+    }
 
     val origin = CarPlaces.origin(carContext, snapshot)
       ?: return MessageTemplate.Builder(NO_ORIGIN)
@@ -101,6 +106,27 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
     }
   }
 
+  private fun locationOnPhone(): Template =
+    MessageTemplate.Builder(LOCATION_ON_PHONE)
+      .setTitle(TITLE)
+      .setHeaderAction(Action.BACK)
+      .addAction(
+        Action.Builder()
+          .setTitle("Gi tilgang")
+          .setOnClickListener(ParkedOnlyOnClickListener.create { requestLocationOnce() })
+          .build(),
+      )
+      .addAction(
+        Action.Builder()
+          .setTitle("Ikke nå")
+          .setOnClickListener {
+            askedForLocation = true
+            invalidate()
+          }
+          .build(),
+      )
+      .build()
+
   /**
    * Without a fix the list falls back to the kommune the user picked, which is still useful, so
    * the prompt is asked once per screen and never blocks the template.
@@ -120,5 +146,10 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
   private companion object {
     const val TITLE = "Moskeer"
     const val NO_ORIGIN = "Slå på posisjon i bilen for å se moskeene nærmest deg."
+    const val NO_MOSQUES = "Fant ingen moskeer. Sjekk at bilen har nett."
+    const val NO_MOSQUES_PHONE = "Åpne Bønnetid på telefonen når bilen står parkert, så hentes moskeene. " +
+      "Se bare på telefonen når det er trygt."
+    const val LOCATION_ON_PHONE = "Gi tilgang til posisjon på telefonen når bilen står parkert, så ser du " +
+      "moskeene nærmest deg. Se bare på telefonen når det er trygt."
   }
 }

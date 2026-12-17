@@ -45,7 +45,7 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
     }
 
     val moment = snapshot?.let { PrayerMoment.resolve(it, now) }
-      ?: return MessageTemplate.Builder(if (fetchFailed) OFFLINE else NO_DATA)
+      ?: return MessageTemplate.Builder(emptyMessage())
         .setTitle(TITLE)
         .setHeaderAction(Action.APP_ICON)
         .build()
@@ -87,8 +87,12 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
   private fun mayRetry(now: Long): Boolean =
     !fetchFailed || now - lastAttemptAt >= RETRY_AFTER_MS
 
+  private fun emptyMessage(): String =
+    if (fetchFailed || !CarPlaces.isAndroidAuto(carContext)) OFFLINE else NO_DATA
+
   private fun requestLocationOnce() {
-    if (askedForLocation || CarPlaces.hasLocationPermission(carContext)) return
+    if (askedForLocation || CarPlaces.isAndroidAuto(carContext)) return
+    if (CarPlaces.hasLocationPermission(carContext)) return
     askedForLocation = true
     try {
       carContext.requestPermissions(
@@ -135,7 +139,8 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
   private companion object {
     const val RETRY_AFTER_MS = 5 * 60 * 1000L
     const val TITLE = "Bønnetid"
-    const val NO_DATA = "Åpne Bønnetid på telefonen én gang, så henter bilen bønnetidene herfra."
+    const val NO_DATA = "Åpne Bønnetid på telefonen én gang når bilen står parkert, så henter bilen " +
+      "bønnetidene derfra. Se bare på telefonen når det er trygt."
     const val LOADING = "Henter bønnetider …"
     const val OFFLINE = "Fant ingen bønnetider. Sjekk at bilen har nett og posisjon."
   }
