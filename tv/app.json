@@ -3,7 +3,7 @@
     "name": "Bønnetid TV",
     "slug": "bonnetid",
     "owner": "zaim",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "landscape",
     "userInterfaceStyle": "light",
     "ios": {
