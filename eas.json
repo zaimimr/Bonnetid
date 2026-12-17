@@ -33,6 +33,13 @@
         "APP_VARIANT": "irn"
       },
       "channel": "irn-production"
+    },
+    "irn-production-automotive": {
+      "extends": "production-automotive",
+      "env": {
+        "APP_VARIANT": "irn"
+      },
+      "channel": "irn-production"
     }
   },
   "submit": {
@@ -73,6 +80,26 @@
       "android": {
         "track": "internal",
         "releaseStatus": "completed"
+      }
+    },
+    "irn-testing-automotive": {
+      "android": {
+        "track": "automotive:internal",
+        "releaseStatus": "completed"
+      }
+    },
+    "irn-production": {
+      "android": {
+        "track": "production",
+        "releaseStatus": "draft",
+        "changesNotSentForReview": true
+      }
+    },
+    "irn-production-automotive": {
+      "android": {
+        "track": "automotive:production",
+        "releaseStatus": "draft",
+        "changesNotSentForReview": true
       }
     }
   }
