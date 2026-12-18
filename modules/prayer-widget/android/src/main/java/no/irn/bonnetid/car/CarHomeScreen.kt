@@ -30,6 +30,7 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
 
   override fun onGetTemplate(): Template {
     val snapshot = PrayerSnapshot.load(carContext)
+    val strings = CarStrings.of(carContext, snapshot)
     val now = System.currentTimeMillis()
     requestLocationOnce()
 
@@ -38,14 +39,14 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
       startRefresh(now)
     }
     if (fetching) {
-      return MessageTemplate.Builder(LOADING)
+      return MessageTemplate.Builder(strings.loading)
         .setTitle(TITLE)
         .setHeaderAction(Action.APP_ICON)
         .build()
     }
 
     val moment = snapshot?.let { PrayerMoment.resolve(it, now) }
-      ?: return MessageTemplate.Builder(emptyMessage())
+      ?: return MessageTemplate.Builder(emptyMessage(strings))
         .setTitle(TITLE)
         .setHeaderAction(Action.APP_ICON)
         .build()
@@ -56,24 +57,24 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
       .addRow(
         Row.Builder()
           .setTitle("${headline.displayLabel} ${PrayerFormat.time(headline.printedAt(false))}")
-          .addText(secondary(moment, running, now))
+          .addText(secondary(moment, running, now, strings))
           .build(),
       )
       .addRow(
         Row.Builder()
           .setTitle(moment.locationName)
-          .addText(jamatText(snapshot, headline) ?: moment.hijriText)
+          .addText(jamatText(snapshot, headline, strings) ?: moment.hijriText)
           .build(),
       )
       .addAction(
         Action.Builder()
-          .setTitle("Moskeer")
+          .setTitle(strings.mosques)
           .setOnClickListener { screenManager.push(CarMosqueScreen(carContext)) }
           .build(),
       )
       .addAction(
         Action.Builder()
-          .setTitle("Bønnetider")
+          .setTitle(strings.prayerTimes)
           .setOnClickListener { screenManager.push(CarPrayerTimesScreen(carContext)) }
           .build(),
       )
@@ -87,8 +88,8 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
   private fun mayRetry(now: Long): Boolean =
     !fetchFailed || now - lastAttemptAt >= RETRY_AFTER_MS
 
-  private fun emptyMessage(): String =
-    if (fetchFailed || !CarPlaces.isAndroidAuto(carContext)) OFFLINE else NO_DATA
+  private fun emptyMessage(strings: CarStrings): String =
+    if (fetchFailed || !CarPlaces.isAndroidAuto(carContext)) strings.offline else strings.noDataOnPhone
 
   private fun requestLocationOnce() {
     if (askedForLocation || CarPlaces.isAndroidAuto(carContext)) return
@@ -122,16 +123,16 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
     }.start()
   }
 
-  private fun secondary(moment: PrayerMoment, running: PrayerEntry?, now: Long): String {
-    val countdown = PrayerFormat.countdown(moment.next.at, now)
-    if (running == null) return "Starter $countdown"
+  private fun secondary(moment: PrayerMoment, running: PrayerEntry?, now: Long, strings: CarStrings): String {
+    val countdown = strings.countdown(moment.next.at, now)
+    if (running == null) return strings.startsIn(countdown)
     return "${moment.next.displayLabel} $countdown"
   }
 
-  private fun jamatText(snapshot: PrayerSnapshot, headline: PrayerEntry): String? {
+  private fun jamatText(snapshot: PrayerSnapshot, headline: PrayerEntry, strings: CarStrings): String? {
     if (!snapshot.hasJamatTimes) return null
     val jamat = headline.jamat ?: return null
-    val label = if (headline.isJummah) "Jumuah" else "Jamaat"
+    val label = strings.jamat(headline.isJummah)
     val mosque = snapshot.mosqueName ?: return "$label ${PrayerFormat.time(jamat)}"
     return "$label ${PrayerFormat.time(jamat)} · $mosque"
   }
@@ -139,9 +140,5 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
   private companion object {
     const val RETRY_AFTER_MS = 5 * 60 * 1000L
     const val TITLE = "Bønnetid"
-    const val NO_DATA = "Åpne Bønnetid på telefonen én gang når bilen står parkert, så henter bilen " +
-      "bønnetidene derfra. Se bare på telefonen når det er trygt."
-    const val LOADING = "Henter bønnetider …"
-    const val OFFLINE = "Fant ingen bønnetider. Sjekk at bilen har nett og posisjon."
   }
 }

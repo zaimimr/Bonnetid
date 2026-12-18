@@ -21,10 +21,11 @@ class CarPrayerTimesScreen(carContext: CarContext) : Screen(carContext) {
   override fun onGetTemplate(): Template {
     val now = System.currentTimeMillis()
     val snapshot = PrayerSnapshot.load(carContext)
+    val strings = CarStrings.of(carContext, snapshot)
     val prayers = snapshot?.dailyPrayers(now).orEmpty().take(CarPlaces.MAX_ROWS)
     if (snapshot == null || prayers.isEmpty()) {
-      return MessageTemplate.Builder("Ingen bønnetider lagret ennå.")
-        .setTitle(TITLE)
+      return MessageTemplate.Builder(strings.noTimesSaved)
+        .setTitle(strings.prayerTimes)
         .setHeaderAction(Action.BACK)
         .build()
     }
@@ -32,12 +33,12 @@ class CarPrayerTimesScreen(carContext: CarContext) : Screen(carContext) {
     val current = snapshot.currentPrayer(now)
     val list = ItemList.Builder()
     prayers.forEach { prayer ->
-      list.addItem(row(prayer, snapshot, current, now))
+      list.addItem(row(prayer, snapshot, current, now, strings))
     }
 
     return ListTemplate.Builder()
       .setSingleList(list.build())
-      .setTitle("$TITLE · ${snapshot.locationName}")
+      .setTitle("${strings.prayerTimes} · ${snapshot.locationName}")
       .setHeaderAction(Action.BACK)
       .build()
   }
@@ -47,16 +48,16 @@ class CarPrayerTimesScreen(carContext: CarContext) : Screen(carContext) {
     snapshot: PrayerSnapshot,
     current: PrayerEntry?,
     now: Long,
+    strings: CarStrings,
   ): Row {
     val jamat = prayer.jamat
     val detail = when {
-      current != null && prayer.at == current.at -> "Nå"
-      prayer.at > now -> PrayerFormat.countdown(prayer.at, now)
-      else -> "Ferdig"
+      current != null && prayer.at == current.at -> strings.now
+      prayer.at > now -> strings.countdown(prayer.at, now)
+      else -> strings.passed
     }
     val jamatText = if (jamat != null && snapshot.hasJamatTimes) {
-      val label = if (prayer.isJummah) "Jumuah" else "Jamaat"
-      " · $label ${PrayerFormat.time(jamat)}"
+      " · ${strings.jamat(prayer.isJummah)} ${PrayerFormat.time(jamat)}"
     } else {
       ""
     }
@@ -65,9 +66,5 @@ class CarPrayerTimesScreen(carContext: CarContext) : Screen(carContext) {
       .setTitle("${prayer.displayLabel}  ${PrayerFormat.time(prayer.at)}")
       .addText("$detail$jamatText")
       .build()
-  }
-
-  private companion object {
-    const val TITLE = "Bønnetider"
   }
 }

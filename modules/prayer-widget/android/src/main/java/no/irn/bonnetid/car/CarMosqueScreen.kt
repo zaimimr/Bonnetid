@@ -29,23 +29,24 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
 
   override fun onGetTemplate(): Template {
     val snapshot = PrayerSnapshot.load(carContext)
+    val strings = CarStrings.of(carContext, snapshot)
     val mosques = snapshot?.mosques.orEmpty()
     if (mosques.isEmpty()) {
-      return MessageTemplate.Builder(if (CarPlaces.isAndroidAuto(carContext)) NO_MOSQUES_PHONE else NO_MOSQUES)
-        .setTitle(TITLE)
+      return MessageTemplate.Builder(if (CarPlaces.isAndroidAuto(carContext)) strings.noMosquesOnPhone else strings.noMosques)
+        .setTitle(strings.mosques)
         .setHeaderAction(Action.BACK)
         .build()
     }
 
     if (CarPlaces.isAndroidAuto(carContext)) {
-      if (!askedForLocation && !CarPlaces.hasLocationPermission(carContext)) return locationOnPhone()
+      if (!askedForLocation && !CarPlaces.hasLocationPermission(carContext)) return locationOnPhone(strings)
     } else {
       requestLocationOnce()
     }
 
     val origin = CarPlaces.origin(carContext, snapshot)
-      ?: return MessageTemplate.Builder(NO_ORIGIN)
-        .setTitle(TITLE)
+      ?: return MessageTemplate.Builder(strings.noOrigin)
+        .setTitle(strings.mosques)
         .setHeaderAction(Action.BACK)
         .build()
     val nearby = CarPlaces.nearest(mosques, origin)
@@ -61,15 +62,15 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
           .addText(detail(entry.distanceKm, mosque.address))
           .setMetadata(Metadata.Builder().setPlace(place).build())
           .setBrowsable(false)
-          .setOnClickListener { navigateTo(mosque.name, mosque.lat, mosque.lon) }
+          .setOnClickListener { navigateTo(mosque.name, mosque.lat, mosque.lon, strings) }
           .build(),
       )
     }
 
     val title = if (CarPlaces.usingDeviceLocation(carContext)) {
-      TITLE
+      strings.mosques
     } else {
-      "$TITLE nær ${snapshot?.locationName.orEmpty()}".trim()
+      strings.mosquesNear(snapshot?.locationName.orEmpty()).trim()
     }
 
     return PlaceListMapTemplate.Builder()
@@ -97,28 +98,28 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
     return text
   }
 
-  private fun navigateTo(name: String, lat: Double, lon: Double) {
+  private fun navigateTo(name: String, lat: Double, lon: Double, strings: CarStrings) {
     val uri = Uri.parse("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(name)})")
     try {
       carContext.startCarApp(Intent(CarContext.ACTION_NAVIGATE, uri))
     } catch (error: Exception) {
-      CarToast.makeText(carContext, "Fant ingen navigasjonsapp", CarToast.LENGTH_SHORT).show()
+      CarToast.makeText(carContext, strings.noNavigationApp, CarToast.LENGTH_SHORT).show()
     }
   }
 
-  private fun locationOnPhone(): Template =
-    MessageTemplate.Builder(LOCATION_ON_PHONE)
-      .setTitle(TITLE)
+  private fun locationOnPhone(strings: CarStrings): Template =
+    MessageTemplate.Builder(strings.locationOnPhone)
+      .setTitle(strings.mosques)
       .setHeaderAction(Action.BACK)
       .addAction(
         Action.Builder()
-          .setTitle("Gi tilgang")
+          .setTitle(strings.allow)
           .setOnClickListener(ParkedOnlyOnClickListener.create { requestLocationOnce() })
           .build(),
       )
       .addAction(
         Action.Builder()
-          .setTitle("Ikke nå")
+          .setTitle(strings.notNow)
           .setOnClickListener {
             askedForLocation = true
             invalidate()
@@ -141,15 +142,5 @@ class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
     } catch (error: Exception) {
       // Some hosts refuse permission prompts while driving; the fallback list still renders.
     }
-  }
-
-  private companion object {
-    const val TITLE = "Moskeer"
-    const val NO_ORIGIN = "Slå på posisjon i bilen for å se moskeene nærmest deg."
-    const val NO_MOSQUES = "Fant ingen moskeer. Sjekk at bilen har nett."
-    const val NO_MOSQUES_PHONE = "Åpne Bønnetid på telefonen når bilen står parkert, så hentes moskeene. " +
-      "Se bare på telefonen når det er trygt."
-    const val LOCATION_ON_PHONE = "Gi tilgang til posisjon på telefonen når bilen står parkert, så ser du " +
-      "moskeene nærmest deg. Se bare på telefonen når det er trygt."
   }
 }

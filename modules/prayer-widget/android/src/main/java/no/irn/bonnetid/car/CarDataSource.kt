@@ -62,6 +62,7 @@ object CarDataSource {
         return false
       }
       val mosques = fetchMosques()
+      val strings = CarStrings(CarStrings.deviceLanguage(context))
 
       val payload = JSONObject()
         .put("version", 2)
@@ -72,7 +73,8 @@ object CarDataSource {
         .put("mosqueName", JSONObject.NULL)
         .put("showJamat", false)
         .put("lockScreenEnabled", false)
-        .put("days", buildDays(days))
+        .put("lang", strings.language)
+        .put("days", buildDays(days, strings))
 
       context
         .getSharedPreferences(SNAPSHOT_PREFS, Context.MODE_PRIVATE)
@@ -158,7 +160,7 @@ object CarDataSource {
     return mosques
   }
 
-  private fun buildDays(rows: JSONArray): JSONArray {
+  private fun buildDays(rows: JSONArray, strings: CarStrings): JSONArray {
     val days = JSONArray()
     for (index in 0 until rows.length()) {
       val row = rows.getJSONObject(index)
@@ -168,13 +170,13 @@ object CarDataSource {
         JSONObject()
           .put("date", date)
           .put("hijriText", "")
-          .put("prayers", buildPrayers(row, rows.optJSONObject(index + 1), date)),
+          .put("prayers", buildPrayers(row, rows.optJSONObject(index + 1), date, strings)),
       )
     }
     return days
   }
 
-  private fun buildPrayers(row: JSONObject, nextRow: JSONObject?, date: String): JSONArray {
+  private fun buildPrayers(row: JSONObject, nextRow: JSONObject?, date: String, strings: CarStrings): JSONArray {
     val entries = listOf(
       Triple("fajr", time(row, "fajr"), true),
       Triple("fajr_endtime", time(row, "fajr_endtime"), false),
@@ -197,8 +199,8 @@ object CarDataSource {
       prayers.put(
         JSONObject()
           .put("kind", kind)
-          .put("label", LABELS[kind] ?: kind)
-          .put("displayLabel", LABELS[kind] ?: kind)
+          .put("label", strings.prayerLabel(kind))
+          .put("displayLabel", strings.prayerLabel(kind))
           .put("at", isoInstant(at))
           .put("isPrayer", isPrayer)
           .put("jamat", JSONObject.NULL)
@@ -272,13 +274,4 @@ object CarDataSource {
       Math.sin(dLon / 2) * Math.sin(dLon / 2)
     return 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
   }
-
-  private val LABELS = mapOf(
-    "fajr" to "Fajr",
-    "fajr_endtime" to "Fajr slutter",
-    "duhr" to "Dhuhr",
-    "asr" to "Asr",
-    "maghrib" to "Maghrib",
-    "isha" to "Isha",
-  )
 }
