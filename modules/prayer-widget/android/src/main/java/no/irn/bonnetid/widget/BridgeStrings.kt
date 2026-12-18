@@ -21,6 +21,12 @@ class BridgeStrings(context: Context) {
   val channelName: String
     get() = pick("Adhan", "Adhan", "الأذان", "اذان")
 
+  val beepChannelName: String
+    get() = pick("Bønnevarsel", "Prayer alert", "تنبيه الصلاة", "نماز کی اطلاع")
+
+  val reminderChannelName: String
+    get() = pick("Påminnelser", "Reminders", "تذكيرات", "یاد دہانیاں")
+
   fun prayerLabel(prayer: String): String = when (prayer) {
     "fajr" -> pick("Fajr", "Fajr", "الفجر", "فجر")
     "duhr" -> pick("Dhuhr", "Dhuhr", "الظهر", "ظہر")

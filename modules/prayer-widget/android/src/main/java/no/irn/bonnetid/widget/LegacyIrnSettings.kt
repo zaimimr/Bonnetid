@@ -12,9 +12,6 @@ data class LegacyIrnSettings(
   val enabledPrayers: List<String>
     get() = PRAYERS.filter { adhan[it] != MODE_OFF }
 
-  val soundKey: String
-    get() = if (adhan.values.any { it == MODE_ADHAN }) "adhan" else "default"
-
   fun toMap(): Map<String, Any?> = mapOf(
     "locationIso" to locationIso,
     "mosqueOrgNr" to mosqueOrgNr,

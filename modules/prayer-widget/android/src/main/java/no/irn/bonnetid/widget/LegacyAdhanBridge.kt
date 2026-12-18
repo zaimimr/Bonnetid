@@ -33,7 +33,10 @@ object LegacyAdhanBridge {
   private const val KEY_QUEUE = "queue"
   private const val KEY_PLACE = "place"
   private const val KEY_REMINDERS = "reminders"
-  private const val CHANNEL_ID = "irn-update-adhan"
+  private const val ADHAN_CHANNEL = "irn-update-adhan"
+  private const val BEEP_CHANNEL = "irn-update-beep"
+  private const val REMINDER_CHANNEL = "irn-update-reminder"
+  private val BRIDGE_CHANNELS = listOf(ADHAN_CHANNEL, BEEP_CHANNEL, REMINDER_CHANNEL)
   private const val ADHAN_REQUEST = 8131
   private const val RETRY_REQUEST = 8132
   private const val ADHAN_NOTIFICATION_BASE = 8140
@@ -89,7 +92,7 @@ object LegacyAdhanBridge {
       alarms.cancel(pending(context, ACTION_RETRY, RETRY_REQUEST))
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      notificationManager(context)?.deleteNotificationChannel(CHANNEL_ID)
+      notificationManager(context)?.let { manager -> BRIDGE_CHANNELS.forEach { manager.deleteNotificationChannel(it) } }
     }
   }
 
@@ -141,11 +144,12 @@ object LegacyAdhanBridge {
 
   private fun postAdhan(context: Context, settings: LegacyIrnSettings, entry: Entry) {
     val manager = notificationManager(context) ?: return
-    ensureChannel(context, manager, settings.soundKey)
+    val channel = if (settings.adhan[entry.prayer] == LegacyIrnSettings.MODE_ADHAN) ADHAN_CHANNEL else BEEP_CHANNEL
+    ensureChannel(context, manager, channel)
     val strings = BridgeStrings(context)
     val label = strings.prayerLabel(entry.prayer)
     val place = prefs(context).getString(KEY_PLACE, null)
-    val notification = builder(context, settings.soundKey)
+    val notification = builder(context, channel)
       .setContentTitle("$label ${clockText(entry.at)}")
       .setContentText(strings.adhanBody(label, place))
       .setStyle(Notification.BigTextStyle().bigText(strings.adhanBody(label, place)))
@@ -155,10 +159,9 @@ object LegacyAdhanBridge {
 
   private fun postReminder(context: Context) {
     val manager = notificationManager(context) ?: return
-    val settings = LegacyIrnSettings.read(context) ?: return
-    ensureChannel(context, manager, settings.soundKey)
+    ensureChannel(context, manager, REMINDER_CHANNEL)
     val strings = BridgeStrings(context)
-    val notification = builder(context, settings.soundKey)
+    val notification = builder(context, REMINDER_CHANNEL)
       .setContentTitle(strings.reminderTitle)
       .setContentText(strings.reminderBody)
       .setStyle(Notification.BigTextStyle().bigText(strings.reminderBody))
@@ -166,14 +169,14 @@ object LegacyAdhanBridge {
     manager.notify(REMINDER_NOTIFICATION, notification)
   }
 
-  private fun builder(context: Context, soundKey: String): Notification.Builder {
+  private fun builder(context: Context, channel: String): Notification.Builder {
     val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      Notification.Builder(context, CHANNEL_ID)
+      Notification.Builder(context, channel)
     } else {
       @Suppress("DEPRECATION")
       Notification.Builder(context)
-        .setPriority(Notification.PRIORITY_HIGH)
-        .setSound(soundUri(context, soundKey))
+        .setPriority(if (channel == REMINDER_CHANNEL) Notification.PRIORITY_DEFAULT else Notification.PRIORITY_HIGH)
+        .setSound(soundUri(context, channel))
     }
     return builder
       .setSmallIcon(R.drawable.prayer_widget_status_icon)
@@ -182,21 +185,25 @@ object LegacyAdhanBridge {
       .setContentIntent(openAppIntent(context))
   }
 
-  private fun ensureChannel(context: Context, manager: NotificationManager, soundKey: String) {
+  private fun ensureChannel(context: Context, manager: NotificationManager, id: String) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-    if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-    val sound = soundUri(context, soundKey)
+    if (manager.getNotificationChannel(id) != null) return
+    val strings = BridgeStrings(context)
     val attributes = AudioAttributes.Builder()
       .setUsage(AudioAttributes.USAGE_NOTIFICATION)
       .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
       .build()
-    val channel = NotificationChannel(CHANNEL_ID, BridgeStrings(context).channelName, NotificationManager.IMPORTANCE_HIGH)
-    channel.setSound(sound, attributes)
+    val channel = when (id) {
+      ADHAN_CHANNEL -> NotificationChannel(id, strings.channelName, NotificationManager.IMPORTANCE_HIGH)
+      BEEP_CHANNEL -> NotificationChannel(id, strings.beepChannelName, NotificationManager.IMPORTANCE_HIGH)
+      else -> NotificationChannel(id, strings.reminderChannelName, NotificationManager.IMPORTANCE_DEFAULT)
+    }
+    channel.setSound(soundUri(context, id), attributes)
     manager.createNotificationChannel(channel)
   }
 
-  private fun soundUri(context: Context, soundKey: String): Uri =
-    if (soundKey == "adhan") {
+  private fun soundUri(context: Context, channel: String): Uri =
+    if (channel == ADHAN_CHANNEL) {
       Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/adhan_full")
     } else {
       Settings.System.DEFAULT_NOTIFICATION_URI
