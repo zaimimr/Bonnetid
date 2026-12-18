@@ -21,14 +21,13 @@ import androidx.car.app.model.PlaceListMapTemplate
 import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
-import no.irn.bonnetid.widget.PrayerSnapshot
 
 /** Nearest mosques on the map, with a tap handing the destination to the car's navigation app. */
 class CarMosqueScreen(carContext: CarContext) : Screen(carContext) {
   private var askedForLocation = false
 
   override fun onGetTemplate(): Template {
-    val snapshot = PrayerSnapshot.load(carContext)
+    val snapshot = CarDataSource.load(carContext)
     val strings = CarStrings.of(carContext, snapshot)
     val mosques = snapshot?.mosques.orEmpty()
     if (mosques.isEmpty()) {

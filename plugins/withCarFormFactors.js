@@ -52,6 +52,10 @@ const automotiveManifest = (launcherAlias) => `<manifest xmlns:android="http://s
       android:name="android.hardware.screen.landscape"
       android:required="false" />
 
+  <uses-permission
+      android:name="android.permission.CAMERA"
+      tools:node="remove" />
+
   <application>
     <activity
         android:name=".MainActivity"

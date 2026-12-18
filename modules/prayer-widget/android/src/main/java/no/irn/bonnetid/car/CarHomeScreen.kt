@@ -9,6 +9,7 @@ import androidx.car.app.model.Pane
 import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import androidx.core.content.ContextCompat
 import no.irn.bonnetid.widget.PrayerEntry
 import no.irn.bonnetid.widget.PrayerFormat
 import no.irn.bonnetid.widget.PrayerMoment
@@ -29,7 +30,7 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
   }
 
   override fun onGetTemplate(): Template {
-    val snapshot = PrayerSnapshot.load(carContext)
+    val snapshot = CarDataSource.load(carContext)
     val strings = CarStrings.of(carContext, snapshot)
     val now = System.currentTimeMillis()
     requestLocationOnce()
@@ -112,10 +113,10 @@ class CarHomeScreen(carContext: CarContext) : Screen(carContext) {
     fetchFailed = false
     lastAttemptAt = now
     val appContext = carContext.applicationContext
-    val origin = CarPlaces.origin(carContext, PrayerSnapshot.load(carContext))
+    val origin = CarPlaces.origin(carContext, CarDataSource.load(carContext))
     Thread {
       val ok = CarDataSource.refresh(appContext, origin)
-      carContext.mainExecutor.execute {
+      ContextCompat.getMainExecutor(carContext).execute {
         fetching = false
         fetchFailed = !ok
         invalidate()

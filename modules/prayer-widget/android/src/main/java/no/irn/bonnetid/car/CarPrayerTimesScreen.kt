@@ -20,7 +20,7 @@ class CarPrayerTimesScreen(carContext: CarContext) : Screen(carContext) {
 
   override fun onGetTemplate(): Template {
     val now = System.currentTimeMillis()
-    val snapshot = PrayerSnapshot.load(carContext)
+    val snapshot = CarDataSource.load(carContext)
     val strings = CarStrings.of(carContext, snapshot)
     val prayers = snapshot?.dailyPrayers(now).orEmpty().take(CarPlaces.MAX_ROWS)
     if (snapshot == null || prayers.isEmpty()) {

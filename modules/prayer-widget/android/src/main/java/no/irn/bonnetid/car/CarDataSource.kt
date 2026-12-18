@@ -10,7 +10,6 @@ import java.util.Locale
 import java.util.TimeZone
 import no.irn.bonnetid.widget.BuildConfig
 import no.irn.bonnetid.widget.PrayerSnapshot
-import no.irn.bonnetid.widget.SNAPSHOT_KEY
 import no.irn.bonnetid.widget.SNAPSHOT_PREFS
 import no.irn.bonnetid.widget.SnapshotCoords
 import org.json.JSONArray
@@ -22,6 +21,7 @@ import org.json.JSONObject
  * phone's snapshot is missing or older than today.
  */
 object CarDataSource {
+  private const val CAR_SNAPSHOT_KEY = "car_snapshot_v1"
   private const val TAG = "BonnetidCar"
   private const val SNAPSHOT_DAYS = 3
   private const val OSLO = "Europe/Oslo"
@@ -37,6 +37,16 @@ object CarDataSource {
     "maghrib",
     "isha",
   ).joinToString(",")
+
+  fun load(context: Context): PrayerSnapshot? {
+    val phone = PrayerSnapshot.load(context)
+    if (phone != null && !needsRefresh(phone, System.currentTimeMillis())) return phone
+    val own = context
+      .getSharedPreferences(SNAPSHOT_PREFS, Context.MODE_PRIVATE)
+      .getString(CAR_SNAPSHOT_KEY, null)
+      ?.let { PrayerSnapshot.parse(it) }
+    return own ?: phone
+  }
 
   fun configured(): Boolean = BuildConfig.SUPABASE_URL.isNotEmpty() && BuildConfig.SUPABASE_KEY.isNotEmpty()
 
@@ -79,7 +89,7 @@ object CarDataSource {
       context
         .getSharedPreferences(SNAPSHOT_PREFS, Context.MODE_PRIVATE)
         .edit()
-        .putString(SNAPSHOT_KEY, payload.toString())
+        .putString(CAR_SNAPSHOT_KEY, payload.toString())
         .apply()
       true
     } catch (error: Exception) {
