@@ -19,6 +19,7 @@ import { configureNotificationHandler } from '@/lib/notifications';
 import { posthog, trackError } from '@/lib/telemetry';
 import { useScreenTracking } from '@/hooks/useScreenTracking';
 import { useAnalyticsContext } from '@/hooks/useAnalyticsContext';
+import { useLegacyAdhanHandover } from '@/hooks/useLegacyAdhanHandover';
 import { useNotificationScheduler } from '@/hooks/useNotificationScheduler';
 import { useNotificationResponses } from '@/hooks/useNotificationResponses';
 import { useAutoLocation } from '@/hooks/useAutoLocation';
@@ -82,6 +83,7 @@ function RootNavigator() {
   useAutoLocation();
   useTravelMode();
   useNotificationScheduler();
+  useLegacyAdhanHandover();
   useNotificationResponses();
   useFastingReminders(now);
   useClockChangeReminder(now);

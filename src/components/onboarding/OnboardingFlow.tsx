@@ -10,7 +10,7 @@ import { AppText, Button, Card, Divider, ListRow, Screen } from '@/components/ui
 import { PrayerIcon } from '@/components/prayer/PrayerIcon';
 import { useLocations, useMosques } from '@/api/queries';
 import type { ApiLocation } from '@/api/types';
-import { detectNearestLocation, toSavedLocation } from '@/hooks/useAutoLocation';
+import { locationAt, toSavedLocation } from '@/hooks/useAutoLocation';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { isIrnApp } from '@/lib/appIdentity';
@@ -49,7 +49,6 @@ import {
   canScheduleExactAlarms,
   openSystemSettings,
   readLegacyIrnSettings,
-  stopLegacyAdhanBridge,
 } from '../../../modules/prayer-widget';
 import { NewAppWelcome } from './NewAppWelcome';
 
@@ -134,7 +133,6 @@ export function OnboardingFlow() {
 
   const finish = useCallback(() => {
     completeOnboarding(appVersion());
-    stopLegacyAdhanBridge();
     track('onboarding_completed', {
       location: location?.mode ?? 'none',
       mosque: mosque ? 'valgt' : 'ingen',
@@ -336,15 +334,16 @@ async function detectOnboardingLocation(
   locations: ApiLocation[],
   setLocation: (location: SavedLocation) => void,
 ): Promise<boolean> {
-  const inNorway = await detectNearestLocation(locations, true);
+  const coords = await requestCoords(true);
+  if (!coords) return false;
+  const inNorway = await locationAt(locations, coords.lat, coords.lon);
   if (inNorway) {
     setLocation(inNorway);
     track('location_detected', { iso: inNorway.iso, source: 'onboarding' });
     return true;
   }
 
-  const coords = await requestCoords(true);
-  if (!coords || isInsideNorwayBounds(coords.lat, coords.lon)) return false;
+  if (isInsideNorwayBounds(coords.lat, coords.lon)) return false;
   const place = await resolvePlace(coords);
   const abroad = calculatedLocation(place.name, coords.lat, coords.lon, place);
   setLocation(abroad);
@@ -353,7 +352,8 @@ async function detectOnboardingLocation(
 }
 
 function LocationStep({ onNext, presetIso }: { onNext: () => void; presetIso: string | null }) {
-  const { data: locations } = useLocations();
+  const { data: locations, isError: locationsFailed, refetch: refetchLocations } = useLocations();
+  const unavailable = !locations && locationsFailed;
   const setLocation = useSettings((state) => state.setLocation);
   const presetLocation = findLegacyLocation(locations, presetIso);
   const preset = presetLocation ? toSavedLocation(presetLocation) : null;
@@ -419,22 +419,32 @@ function LocationStep({ onNext, presetIso }: { onNext: () => void; presetIso: st
       title={t('onboarding.whereAreYou')}
       body={t('onboarding.toShowTheRight')}
       primaryLabel={
-        denied
-          ? t('onboarding.openSettings')
-          : preset
-            ? CONTINUE
-            : t('onboarding.findMyLocation')
+        unavailable
+          ? t('common.tryAgain')
+          : denied
+            ? t('onboarding.openSettings')
+            : preset
+              ? CONTINUE
+              : t('onboarding.findMyLocation')
       }
-      onPrimary={denied ? openSettings : preset ? continueWithFallback : detect}
-      primaryLoading={busy || !locations}
+      onPrimary={
+        unavailable
+          ? () => void refetchLocations()
+          : denied
+            ? openSettings
+            : preset
+              ? continueWithFallback
+              : detect
+      }
+      primaryLoading={busy || (!locations && !locationsFailed)}
       secondaryLabel={
-        denied
+        denied || unavailable
           ? t('onboarding.continueWith', { name: fallbackName })
           : preset
             ? t('onboarding.findMyLocation')
             : undefined
       }
-      onSecondary={denied ? continueWithFallback : preset ? detect : undefined}>
+      onSecondary={denied || unavailable ? continueWithFallback : preset ? detect : undefined}>
       {denied && (
         <StatusLine
           tone="textMuted"
