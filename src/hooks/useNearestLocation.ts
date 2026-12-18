@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import * as Location from 'expo-location';
 import type { ApiLocation } from '@/api/types';
 import { distanceKm } from '@/lib/geo';
+import { requestLocationPermission } from '@/lib/locationPermission';
 
 export function nearestLocation(
   locations: ApiLocation[],
@@ -33,7 +34,7 @@ export function useDevicePosition(): DevicePositionState {
   const getPosition = useCallback(async () => {
     setStatus('locating');
     try {
-      const { status: permission } = await Location.requestForegroundPermissionsAsync();
+      const { status: permission } = await requestLocationPermission();
       if (permission !== 'granted') {
         setStatus('denied');
         return null;

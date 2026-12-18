@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { DeviceMotion } from 'expo-sensors';
 import { headingFromOrientation, normalizeHeading, smoothHeading } from '@/lib/compassHeading';
+import { requestLocationPermission } from '@/lib/locationPermission';
 
 export type CompassState = {
   heading: number | null;
@@ -46,7 +47,7 @@ function startSource(): () => void {
   };
 
   async function start() {
-    const { status } = await Location.requestForegroundPermissionsAsync();
+    const { status } = await requestLocationPermission();
     if (cancelled) return;
     if (status !== 'granted') {
       emit({ ...current, permissionDenied: true });

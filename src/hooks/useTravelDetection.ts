@@ -6,6 +6,7 @@ import { deviceOffsetMinutes, osloOffsetMinutes } from '@/lib/time';
 import { evaluateTravel, type Coords, type TravelSignal } from '@/lib/travelMode';
 import type { PlaceCountry } from '@/store/settings';
 import { t } from '@/lib/i18n';
+import { requestLocationPermission } from '@/lib/locationPermission';
 
 const MIN_REFRESH_INTERVAL_MS = 60_000;
 const FOREGROUND_POLL_MS = 2 * 60_000;
@@ -180,7 +181,7 @@ export async function resolvePlace(coords: Coords): Promise<ResolvedPlace> {
 
 export async function requestCoords(askForAccuracy = false): Promise<Coords | null> {
   try {
-    const permission = await Location.requestForegroundPermissionsAsync();
+    const permission = await requestLocationPermission();
     if (!permission.granted) return null;
     const position = await currentPosition(askForAccuracy);
     const coords = { lat: position.coords.latitude, lon: position.coords.longitude };

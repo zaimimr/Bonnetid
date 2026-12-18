@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import * as Location from 'expo-location';
 import { fetchKommuneIso } from '@/api/kartverket';
 import { useLocations } from '@/api/queries';
 import type { ApiLocation } from '@/api/types';
@@ -10,6 +9,7 @@ import { nearestLocation } from './useNearestLocation';
 import { track, trackError } from '@/lib/telemetry';
 import { isCoveredByLocationData, isInsideNorwayBounds } from '@/lib/travelMode';
 import { useSettings, type SavedLocation } from '@/store/settings';
+import { requestLocationPermission } from '@/lib/locationPermission';
 
 export function isInsideNorway(latitude: number, longitude: number): boolean {
   return isInsideNorwayBounds(latitude, longitude);
@@ -29,7 +29,7 @@ export async function detectNearestLocation(
   locations: ApiLocation[],
   askForAccuracy = false,
 ): Promise<SavedLocation | null> {
-  const { status } = await Location.requestForegroundPermissionsAsync();
+  const { status } = await requestLocationPermission();
   if (status !== 'granted') return null;
   const position = await currentPosition(askForAccuracy);
   return locationAt(locations, position.coords.latitude, position.coords.longitude);

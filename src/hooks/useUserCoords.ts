@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as Location from 'expo-location';
 import { useActiveLocation } from '@/store/settings';
+import { requestLocationPermission } from '@/lib/locationPermission';
 
 export type UserCoords = {
   lat: number;
@@ -16,7 +17,7 @@ export function useUserCoords(): UserCoords {
     let cancelled = false;
 
     async function locate() {
-      const { status } = await Location.requestForegroundPermissionsAsync();
+      const { status } = await requestLocationPermission();
       if (status !== 'granted') return;
       const position = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,

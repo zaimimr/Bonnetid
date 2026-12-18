@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Location from 'expo-location';
 import { fusePosition, ingestSample, type PositionSample } from '@/lib/positionFilter';
 import { useActiveLocation } from '@/store/settings';
+import { requestLocationPermission } from '@/lib/locationPermission';
 
 export type PreciseCoords = {
   lat: number;
@@ -54,7 +55,7 @@ export function usePreciseCoords(active: boolean): PreciseCoords {
     }
 
     async function start() {
-      const { status } = await Location.requestForegroundPermissionsAsync();
+      const { status } = await requestLocationPermission();
       if (status !== 'granted' || cancelled) return;
       await loop();
     }
