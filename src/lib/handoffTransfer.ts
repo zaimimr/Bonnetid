@@ -21,11 +21,26 @@ export function openIrnApp(): Promise<void> {
   return Linking.openURL(`${IRN_APP_ID}://`);
 }
 
+type RestorableStore = {
+  setState: (state: never) => void;
+  persist: {
+    getOptions: () => { version?: number; migrate?: (state: unknown, version: number) => unknown };
+  };
+};
+
+async function restore(store: RestorableStore, raw: string | undefined): Promise<void> {
+  if (!raw) return;
+  const { state, version = 0 } = JSON.parse(raw) as { state: unknown; version?: number };
+  const { version: current = 0, migrate } = store.persist.getOptions();
+  const restored = version === current || !migrate ? state : await migrate(state, version);
+  store.setState(restored as never);
+}
+
 export async function applyHandoff(payload: HandoffPayload): Promise<void> {
-  await AsyncStorage.multiSet(Object.entries(payload));
   await Promise.all([
-    useSettings.persist.rehydrate(),
-    usePrayerLog.persist.rehydrate(),
-    useTasbihStore.persist.rehydrate(),
+    restore(useSettings, payload['bonnetid-settings']),
+    restore(usePrayerLog, payload['bonnetid-prayer-log']),
+    restore(useTasbihStore, payload['bonnetid-tasbih']),
   ]);
+  usePrayerLog.getState().syncFromNative();
 }
