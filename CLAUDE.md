@@ -55,6 +55,7 @@ event carries `app_listing` (`irn` or `legacy`), also set for flag evaluation, s
 - `npx expo lint` - lint (react-compiler rules enabled, refs during render are errors)
 - `npx expo run:ios` - local dev build, required for widget and Live Activity work
 - `npm run ios:sim` - same dev build on the booted simulator via xcodebuild. Use it on Xcode 27+, which has no Simulator.app, so `expo run:ios` fails there
+- `withkeys npm run update -- --message "..."` - OTA to our listing (channel `production`); `update:irn` sends it to IRN builds (channel `irn-production`, bundled with `APP_VARIANT=irn`). Each uploads its Hermes source maps to PostHog. JS-only changes; native changes need a new version and store build
 
 ## Conventions
 

@@ -1,6 +1,9 @@
 import Constants from 'expo-constants';
 import { isRunningInExpoGo } from 'expo';
+import * as Device from 'expo-device';
+import * as Updates from 'expo-updates';
 import PostHog from 'posthog-react-native';
+import { Platform } from 'react-native';
 import { isTestFlight } from '../../modules/prayer-widget';
 import { isIrnApp } from './appIdentity';
 import { useSession } from '@/store/session';
@@ -35,10 +38,25 @@ function distribution(): 'dev' | 'qa' | 'prod' {
   return isTestFlight() ? 'qa' : 'prod';
 }
 
+function formFactor(): 'phone' | 'tablet' | 'automotive' | 'tv' {
+  if (Platform.OS === 'android' && Platform.constants.uiMode === 'car') return 'automotive';
+  if (Platform.OS === 'android' && Platform.constants.uiMode === 'tv') return 'tv';
+  return Device.deviceType === Device.DeviceType.TABLET ? 'tablet' : 'phone';
+}
+
 const appListing = isIrnApp ? 'irn' : 'legacy';
 
-void posthog.register({ app_name: 'bonnetid', app_listing: appListing, distribution: distribution() });
-posthog.setPersonPropertiesForFlags({ app_listing: appListing }, false);
+void posthog.register({
+  app_name: 'bonnetid',
+  app_listing: appListing,
+  distribution: distribution(),
+  form_factor: formFactor(),
+  update_channel: Updates.channel ?? 'none',
+  runtime_version: Updates.runtimeVersion ?? 'none',
+  bundle: Updates.isEmbeddedLaunch ? 'embedded' : 'ota',
+  update_id: Updates.updateId ?? 'none',
+});
+posthog.setPersonPropertiesForFlags({ app_listing: appListing, form_factor: formFactor() }, false);
 
 export type TrackProps = Record<string, string | number | boolean>;
 

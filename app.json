@@ -140,7 +140,8 @@
         "posthog-react-native/expo",
         {
           "dotenvFile": ".env",
-          "skipOnConflict": true
+          "skipOnConflict": true,
+          "uploadNativeSymbols": true
         }
       ]
     ],

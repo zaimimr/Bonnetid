@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { language } from '@/lib/i18n';
 import { posthog } from '@/lib/telemetry';
 import {
   useActiveLocation,
@@ -14,6 +15,7 @@ export function useAnalyticsContext() {
   const hasMosque = useActiveMosque() != null;
   const enabled = useSettings((state) => state.analyticsEnabled);
   const hydrated = useSettingsHydrated();
+  const irnUpgrade = useSettings((state) => state.upgradeDetectedAt != null);
   const timesMode = calculated ? 'calculated' : hasMosque ? 'mosque' : 'kommune';
 
   useEffect(() => {
@@ -27,6 +29,8 @@ export function useAnalyticsContext() {
       kommune: location.name,
       times_mode: timesMode,
       travel_mode: calculated,
+      app_language: language(),
+      irn_upgrade: irnUpgrade,
     });
-  }, [location.name, timesMode, calculated]);
+  }, [location.name, timesMode, calculated, irnUpgrade]);
 }
