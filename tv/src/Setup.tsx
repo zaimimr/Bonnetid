@@ -328,14 +328,16 @@ export function Setup({ now, onClose }: { now: Date; onClose: () => void }) {
   const back = () => {
     if (full) {
       setFull(null);
-      return;
+      return true;
     }
     setNote(undefined);
     if (route.length > 1) {
       setRoute(route.slice(0, -1));
-      return;
+      return true;
     }
-    if (settings.configured && settings.orgNr) close();
+    if (!settings.configured || !settings.orgNr) return false;
+    close();
+    return true;
   };
   const close = () => {
     set({ preview: null });
@@ -345,10 +347,7 @@ export function Setup({ now, onClose }: { now: Date; onClose: () => void }) {
 
   useEffect(() => {
     TVEventControl.enableTVMenuKey();
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      onBack();
-      return true;
-    });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => onBack());
     return () => {
       sub.remove();
       TVEventControl.disableTVMenuKey();
