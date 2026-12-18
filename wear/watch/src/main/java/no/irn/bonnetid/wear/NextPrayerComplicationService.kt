@@ -2,6 +2,7 @@ package no.irn.bonnetid.wear
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Build
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicFloat
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
 import androidx.wear.watchface.complications.data.ComplicationData
@@ -31,10 +32,12 @@ class NextPrayerComplicationService : ComplicationDataSourceService() {
     listener: ComplicationRequestListener,
   ) {
     val now = System.currentTimeMillis()
-    val windows = PrayerSnapshot.load(this)
+    val snapshot = PrayerSnapshot.load(this)
+    val strings = WearStrings.of(this, snapshot)
+    val windows = snapshot
       ?.let { WatchSnapshot.windows(it, now, WINDOW_LIMIT) }
       .orEmpty()
-      .mapNotNull { window -> build(request.complicationType, window)?.let { window to it } }
+      .mapNotNull { window -> build(request.complicationType, window, strings)?.let { window to it } }
 
     if (windows.isEmpty()) {
       listener.onComplicationData(NoDataComplicationData())
@@ -63,13 +66,13 @@ class NextPrayerComplicationService : ComplicationDataSourceService() {
       jamat = null,
       isJummah = false,
     )
-    return build(type, PrayerWindow(now - 120 * 60 * 1000L, preview.at, preview, emptyList()))
+    return build(type, PrayerWindow(now - 120 * 60 * 1000L, preview.at, preview, emptyList()), WearStrings.of(this, null))
   }
 
-  private fun build(type: ComplicationType, window: PrayerWindow): ComplicationData? {
+  private fun build(type: ComplicationType, window: PrayerWindow, strings: WearStrings): ComplicationData? {
     val next = window.next
     val description = PlainComplicationText.Builder(
-      "Neste bønn: ${next.displayLabel} ${PrayerFormat.time(next.at)}",
+      strings.nextPrayer(next.displayLabel, PrayerFormat.time(next.at)),
     ).build()
     val title = PlainComplicationText.Builder(next.displayLabel).build()
     val countdown = TimeDifferenceComplicationText.Builder(
@@ -87,13 +90,18 @@ class NextPrayerComplicationService : ComplicationDataSourceService() {
       ComplicationType.RANGED_VALUE -> {
         val span = ((window.end - window.start) / 1000L).coerceAtLeast(1L).toFloat()
         val remaining = ((window.end - System.currentTimeMillis()) / 1000L).coerceIn(0L, span.toLong()).toFloat()
-        val elapsed = DynamicFloat.constant(span).minus(
-          DynamicInstant.platformTimeWithSecondsPrecision()
-            .durationUntil(DynamicInstant.withSecondsPrecision(Instant.ofEpochMilli(window.end)))
-            .toIntSeconds()
-            .asFloat(),
-        )
-        RangedValueComplicationData.Builder(elapsed, span - remaining, 0f, span, description)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          val elapsed = DynamicFloat.constant(span).minus(
+            DynamicInstant.platformTimeWithSecondsPrecision()
+              .durationUntil(DynamicInstant.withSecondsPrecision(Instant.ofEpochMilli(window.end)))
+              .toIntSeconds()
+              .asFloat(),
+          )
+          RangedValueComplicationData.Builder(elapsed, span - remaining, 0f, span, description)
+        } else {
+          RangedValueComplicationData.Builder(span - remaining, 0f, span, description)
+        }
+        builder
           .setTitle(title)
           .setText(countdown)
           .setTapAction(openApp())

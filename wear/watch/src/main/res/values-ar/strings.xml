@@ -1,0 +1,4 @@
+<resources>
+  <string name="tile_label">مواقيت الصلاة</string>
+  <string name="complication_label">الصلاة التالية</string>
+</resources>

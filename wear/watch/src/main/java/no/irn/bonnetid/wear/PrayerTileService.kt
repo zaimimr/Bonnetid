@@ -27,7 +27,7 @@ class PrayerTileService : TileService() {
     val timeline = TimelineBuilders.Timeline.Builder()
 
     if (snapshot == null || windows.isEmpty()) {
-      timeline.addTimelineEntry(entry(message("Åpne Bønnetid på telefonen")).build())
+      timeline.addTimelineEntry(entry(message(WearStrings.of(this, snapshot).openPhone)).build())
     } else {
       windows.forEach { window ->
         timeline.addTimelineEntry(
@@ -97,6 +97,7 @@ class PrayerTileService : TileService() {
       .setModifiers(
         ModifiersBuilders.Modifiers.Builder()
           .setClickable(ModifiersBuilders.Clickable.Builder().setId("open").setOnClick(open).build())
+          .setPadding(ModifiersBuilders.Padding.Builder().setStart(dp(18f)).setEnd(dp(18f)).build())
           .build(),
       )
       .addContent(content)

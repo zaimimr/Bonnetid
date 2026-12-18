@@ -1,0 +1,4 @@
+<resources>
+  <string name="tile_label">Prayer times</string>
+  <string name="complication_label">Next prayer</string>
+</resources>

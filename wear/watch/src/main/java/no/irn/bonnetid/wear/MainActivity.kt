@@ -104,13 +104,14 @@ private fun PrayerScreen() {
   }
 
   val current = snapshot
+  val strings = WearStrings.of(context, current)
   val moment = current?.let { PrayerMoment.resolve(it, now) }
   val listState = rememberScalingLazyListState()
 
   ScreenScaffold(scrollState = listState) { contentPadding ->
     if (current == null || moment == null) {
       Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-        Text("Åpne Bønnetid på telefonen", textAlign = TextAlign.Center)
+        Text(strings.openPhone, textAlign = TextAlign.Center)
       }
       return@ScreenScaffold
     }
@@ -125,11 +126,11 @@ private fun PrayerScreen() {
         ListHeader { Text(current.mosqueName ?: current.locationName, textAlign = TextAlign.Center) }
       }
       item {
-        NextPrayerCard(next, current.showJamat, now)
+        NextPrayerCard(next, current.showJamat, now, strings)
       }
       current.dailyPrayers(now).forEach { prayer ->
         item {
-          PrayerRow(prayer, current.showJamat, prayer.at == next.at)
+          PrayerRow(prayer, current.showJamat, prayer.at == next.at, strings)
         }
       }
     }
@@ -137,7 +138,7 @@ private fun PrayerScreen() {
 }
 
 @Composable
-private fun NextPrayerCard(next: PrayerEntry, showJamat: Boolean, now: Long) {
+private fun NextPrayerCard(next: PrayerEntry, showJamat: Boolean, now: Long, strings: WearStrings) {
   val printed = next.printedAt(showJamat)
   Column(
     modifier = Modifier
@@ -146,7 +147,7 @@ private fun NextPrayerCard(next: PrayerEntry, showJamat: Boolean, now: Long) {
       .padding(horizontal = 16.dp, vertical = 12.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Text("Neste", style = MaterialTheme.typography.labelSmall, color = OnBrandMuted)
+    Text(strings.next, style = MaterialTheme.typography.labelSmall, color = OnBrandMuted)
     Text(next.displayLabel, style = MaterialTheme.typography.titleMedium, color = OnBrandContainer)
     Text(
       PrayerFormat.time(printed),
@@ -154,16 +155,16 @@ private fun NextPrayerCard(next: PrayerEntry, showJamat: Boolean, now: Long) {
       color = OnBrandContainer,
       fontWeight = FontWeight.SemiBold,
     )
-    Text(PrayerFormat.countdown(next.at, now), style = MaterialTheme.typography.bodySmall, color = OnBrandMuted)
+    Text(strings.countdown(next.at, now), style = MaterialTheme.typography.bodySmall, color = OnBrandMuted)
     val jamat = next.jamat
     if (jamat != null && jamat != printed) {
-      Text("${if (next.isJummah) "Jumuah" else "Jamat"} ${PrayerFormat.time(jamat)}", style = MaterialTheme.typography.bodySmall, color = OnBrandMuted)
+      Text("${strings.jamat(next.isJummah)} ${PrayerFormat.time(jamat)}", style = MaterialTheme.typography.bodySmall, color = OnBrandMuted)
     }
   }
 }
 
 @Composable
-private fun PrayerRow(prayer: PrayerEntry, showJamat: Boolean, isNext: Boolean) {
+private fun PrayerRow(prayer: PrayerEntry, showJamat: Boolean, isNext: Boolean, strings: WearStrings) {
   val printed = prayer.printedAt(showJamat)
   val jamat = prayer.jamat
   Column(
@@ -188,7 +189,7 @@ private fun PrayerRow(prayer: PrayerEntry, showJamat: Boolean, isNext: Boolean) 
     }
     if (jamat != null && jamat != printed) {
       Text(
-        "${if (prayer.isJummah) "Jumuah" else "Jamat"} ${PrayerFormat.time(jamat)}",
+        "${strings.jamat(prayer.isJummah)} ${PrayerFormat.time(jamat)}",
         style = MaterialTheme.typography.labelSmall,
         color = InkMuted,
         softWrap = false,

@@ -300,15 +300,6 @@ object PrayerFormat {
     return formatter.format(Date(at))
   }
 
-  fun countdown(to: Long, from: Long): String {
-    val seconds = ((to - from) / 1000L).coerceAtLeast(0L)
-    val hours = seconds / 3600
-    val minutes = (seconds % 3600) / 60
-    if (hours > 0) return "om ${hours}t ${minutes}m"
-    if (minutes > 0) return "om $minutes min"
-    return "om under 1 min"
-  }
-
   fun startOfNextMinute(at: Long): Long {
     val calendar = Calendar.getInstance()
     calendar.timeInMillis = at

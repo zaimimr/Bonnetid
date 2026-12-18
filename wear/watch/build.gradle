@@ -11,6 +11,8 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
+evaluationDependsOn(':app')
+
 def appVersion = new groovy.json.JsonSlurper().parse(file("$rootDir/../app.json")).expo.version
 def (major, minor, patch) = appVersion.tokenize('.').collect { it.toInteger() }
 
@@ -20,7 +22,7 @@ android {
   buildToolsVersion rootProject.ext.buildToolsVersion
 
   defaultConfig {
-    applicationId System.getenv('APP_VARIANT') == 'irn' ? 'no.irn.prayertimes' : 'no.irn.bonnetid'
+    applicationId project(':app').android.defaultConfig.applicationId
     minSdkVersion 30
     targetSdkVersion rootProject.ext.targetSdkVersion
     versionCode 1_000_000 + major * 10_000 + minor * 100 + patch
