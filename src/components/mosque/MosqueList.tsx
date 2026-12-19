@@ -62,7 +62,7 @@ export function MosqueList({
   const [sort, setSort] = useState<SortMode>('distance');
   const [query, setQuery] = useState('');
   const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly);
-  const { refreshing, onRefresh } = useRefresh();
+  const { refreshing, onRefresh } = useRefresh({ mosqueList: true });
   const { status: gpsStatus, getPosition } = useDevicePosition();
   const eidPeriod = useEidPeriod();
   const selected = useSettings((state) => state.mosque);

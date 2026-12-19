@@ -19,6 +19,7 @@ type PositionSnapshot = {
   accuracyM: number | null;
   permissionDenied: boolean;
   readAt: number;
+  forcedAt: number;
 };
 
 let snapshot: PositionSnapshot = {
@@ -26,8 +27,10 @@ let snapshot: PositionSnapshot = {
   accuracyM: null,
   permissionDenied: false,
   readAt: 0,
+  forcedAt: 0,
 };
 let inFlight: Promise<void> | null = null;
+let forcePending = false;
 let lastAttemptAt = 0;
 const listeners = new Set<() => void>();
 
@@ -82,6 +85,7 @@ async function readPosition(): Promise<PositionSnapshot> {
       accuracyM: snapshot.accuracyM,
       permissionDenied: true,
       readAt: Date.now(),
+      forcedAt: snapshot.forcedAt,
     };
   }
   const position = await currentPosition();
@@ -90,18 +94,23 @@ async function readPosition(): Promise<PositionSnapshot> {
     accuracyM: position.coords.accuracy,
     permissionDenied: false,
     readAt: Date.now(),
+    forcedAt: snapshot.forcedAt,
   };
 }
 
 export function refreshPosition(force = false): Promise<void> {
+  if (force) forcePending = true;
   if (inFlight) return inFlight;
   if (!force && Date.now() - lastAttemptAt < MIN_REFRESH_INTERVAL_MS) return Promise.resolve();
 
   lastAttemptAt = Date.now();
   inFlight = readPosition()
-    .then(publish)
-    .catch(() => {})
+    .then((next) => publish(forcePending ? { ...next, forcedAt: Date.now() } : next))
+    .catch(() => {
+      lastAttemptAt = 0;
+    })
     .finally(() => {
+      forcePending = false;
       inFlight = null;
     });
   return inFlight;
@@ -190,6 +199,7 @@ export async function requestCoords(askForAccuracy = false): Promise<Coords | nu
       accuracyM: position.coords.accuracy,
       permissionDenied: false,
       readAt: Date.now(),
+      forcedAt: snapshot.forcedAt,
     });
     return coords;
   } catch {

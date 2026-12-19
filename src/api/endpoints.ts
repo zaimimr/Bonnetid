@@ -360,6 +360,13 @@ export async function fetchMosqueJamatPeriods(orgNr: string): Promise<MosqueJama
   return (data as JamatEmbedRow[]).map((row) => toJamat(row, sortedJummah(row.mosque_jummah)));
 }
 
+export async function fetchJamatChangedSince(orgNr: string, since: string | null): Promise<boolean> {
+  const query = supabase.from('mosque_jamatperiode').select('id').eq('mosque_id', orgNr);
+  const { data, error } = await (since ? query.gt('updated_at', since) : query).limit(1);
+  if (error) throw error;
+  return data.length > 0;
+}
+
 export async function fetchHijriYear(year: number): Promise<HijriDay[]> {
   const days = await supabase
     .from('hijri_dates')

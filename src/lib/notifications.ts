@@ -208,6 +208,7 @@ function signatureOf(item: PlannedNotification): string {
 export type ScheduledPrayer = {
   isoDate: string;
   entry: PrayerEntry;
+  locationName?: string;
 };
 
 export type PrayerNotificationPlan = {
@@ -251,14 +252,14 @@ async function runSync(plan: PrayerNotificationPlan): Promise<number> {
   const seen = new Set<string>();
   const planned: PlannedNotification[] = [];
 
-  for (const { isoDate, entry } of plan.adhan) {
+  for (const { isoDate, entry, locationName } of plan.adhan) {
     const identifier = prayerNotificationId(isoDate, entry.name);
     if (seen.has(identifier)) continue;
     seen.add(identifier);
     planned.push({
       identifier,
       title: `${entry.label} ${entry.time}`,
-      body: adhanBody(entry, plan.locationName, plan.zone),
+      body: adhanBody(entry, locationName ?? plan.locationName, plan.zone),
       date: entry.date,
       sound: sound.fileName ?? true,
       interruptionLevel: 'timeSensitive',

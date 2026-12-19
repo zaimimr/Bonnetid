@@ -16,17 +16,24 @@ export function toPreference(
   return null;
 }
 
-export function useMosqueAsrOverride(): AsrMethodPreference | null {
+function useMosqueAsrOverrideIn(iso: string): AsrMethodPreference | null {
   const mosque = useActiveMosque();
-  const location = useActiveLocation();
   const { data } = useMosque(mosque?.orgNr ?? '', { enabled: mosque != null });
   if (!mosque || !data) return null;
-  if (data.location_iso !== location.iso) return null;
+  if (data.location_iso !== iso) return null;
   return toPreference(data.asr_method);
 }
 
-export function useEffectiveAsrMethod(): AsrMethodPreference {
-  const override = useMosqueAsrOverride();
+export function useMosqueAsrOverride(): AsrMethodPreference | null {
+  return useMosqueAsrOverrideIn(useActiveLocation().iso);
+}
+
+export function useAsrMethodIn(iso: string): AsrMethodPreference {
+  const override = useMosqueAsrOverrideIn(iso);
   const chosen = useSettings((state) => state.asrMethod);
   return override ?? chosen ?? 'irn';
+}
+
+export function useEffectiveAsrMethod(): AsrMethodPreference {
+  return useAsrMethodIn(useActiveLocation().iso);
 }

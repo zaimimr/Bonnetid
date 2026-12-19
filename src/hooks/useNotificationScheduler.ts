@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { PrayerDay } from '@/api/types';
 import { buildDaySchedule, nextPrayerDay, type PrayerName } from '@/lib/prayerSchedule';
 import {
   cancelPrayerNotifications,
@@ -6,10 +7,12 @@ import {
   type ScheduledPrayer,
 } from '@/lib/notifications';
 import { buildPrayerReminders, type ScheduleDay } from '@/lib/prayerReminders';
+import { planVisitDays } from '@/lib/homeCity';
 import { isoDateKey, parseDayKey } from '@/lib/time';
-import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
+import { useAsrMethodIn, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { useEffectiveCalculationMethod } from '@/hooks/useEffectiveCalculationMethod';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
+import { useHomeCity } from '@/store/homeCity';
 import { usePrayerLog } from '@/store/prayerLog';
 import { NOTIFIABLE_PRAYERS, useActiveLocation, useSettings } from '@/store/settings';
 
@@ -30,6 +33,16 @@ export function useNotificationScheduler() {
   const nextMonthDate = new Date(today.getFullYear(), today.getMonth() + 1, 1);
   const currentMonth = usePrayerMonth(location, today.getFullYear(), today.getMonth() + 1);
   const nextMonth = usePrayerMonth(location, nextMonthDate.getFullYear(), nextMonthDate.getMonth() + 1);
+
+  const home = useHomeCity(location);
+  const homeLocation = home ?? location;
+  const homeAsrMethod = useAsrMethodIn(homeLocation.iso);
+  const homeCurrentMonth = usePrayerMonth(homeLocation, today.getFullYear(), today.getMonth() + 1);
+  const homeNextMonth = usePrayerMonth(
+    homeLocation,
+    nextMonthDate.getFullYear(),
+    nextMonthDate.getMonth() + 1,
+  );
 
   const lastSyncKey = useRef('');
 
@@ -59,6 +72,10 @@ export function useNotificationScheduler() {
       asrMethod,
       currentMonth.dataUpdatedAt,
       nextMonth.dataUpdatedAt,
+      home?.iso,
+      homeAsrMethod,
+      homeCurrentMonth.dataUpdatedAt,
+      homeNextMonth.dataUpdatedAt,
     ].join('|');
     if (syncKey === lastSyncKey.current) return;
     lastSyncKey.current = syncKey;
@@ -69,25 +86,44 @@ export function useNotificationScheduler() {
     }
 
     const now = new Date();
-    const rows = [...(currentMonth.data ?? []), ...(nextMonth.data ?? [])];
-    const days: ScheduleDay[] = rows.map((day) => {
-      const dayStart = parseDayKey(day.date);
-      return {
-        isoDate: isoDateKey(dayStart),
-        schedule: buildDaySchedule(day, dayStart, asrMethod, zone, nextPrayerDay(rows, day)),
-      };
-    });
+    const scheduleDays = (rows: PrayerDay[], method: typeof asrMethod): ScheduleDay[] =>
+      rows.map((day) => {
+        const dayStart = parseDayKey(day.date);
+        return {
+          isoDate: isoDateKey(dayStart),
+          schedule: buildDaySchedule(day, dayStart, method, zone, nextPrayerDay(rows, day)),
+        };
+      });
+    const visitDays = scheduleDays(
+      [...(currentMonth.data ?? []), ...(nextMonth.data ?? [])],
+      asrMethod,
+    );
+    const planned = home
+      ? planVisitDays(
+          visitDays,
+          scheduleDays(
+            [...(homeCurrentMonth.data ?? []), ...(homeNextMonth.data ?? [])],
+            homeAsrMethod,
+          ),
+          todayIso,
+        )
+      : visitDays.map((day) => ({ day, home: false }));
+    const days = planned.map((entry) => entry.day);
 
     const isEnabled = (prayer: PrayerName) =>
       prayer !== 'fajr_endtime' && notificationPrayers[prayer];
 
-    const adhan: ScheduledPrayer[] = days.flatMap((day) =>
+    const adhan: ScheduledPrayer[] = planned.flatMap(({ day, home: atHome }) =>
       day.schedule
         .filter(
           (entry) =>
             entry.isPrayer && isEnabled(entry.name) && entry.date.getTime() > now.getTime(),
         )
-        .map((entry) => ({ isoDate: day.isoDate, entry })),
+        .map((entry) => ({
+          isoDate: day.isoDate,
+          entry,
+          locationName: atHome ? home?.name : undefined,
+        })),
     );
 
     const reminders = endReminderEnabled
@@ -121,5 +157,11 @@ export function useNotificationScheduler() {
     currentMonth.dataUpdatedAt,
     nextMonth.data,
     nextMonth.dataUpdatedAt,
+    home,
+    homeAsrMethod,
+    homeCurrentMonth.data,
+    homeCurrentMonth.dataUpdatedAt,
+    homeNextMonth.data,
+    homeNextMonth.dataUpdatedAt,
   ]);
 }

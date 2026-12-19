@@ -16,6 +16,8 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from '@/theme';
 import { configureNotificationHandler } from '@/lib/notifications';
+import { useJamatFreshness } from '@/hooks/useJamatFreshness';
+import { useServiceStatus } from '@/store/serviceStatus';
 import { posthog, trackError } from '@/lib/telemetry';
 import { useScreenTracking } from '@/hooks/useScreenTracking';
 import { useAnalyticsContext } from '@/hooks/useAnalyticsContext';
@@ -48,7 +50,8 @@ const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      retry: 2,
+      retry: (failureCount) => failureCount < 1 && !useServiceStatus.getState().down,
+      retryDelay: () => 1000 + Math.random() * 3000,
       refetchOnWindowFocus: false,
       gcTime: 30 * DAY,
     },
@@ -95,6 +98,7 @@ function RootNavigator() {
   useScreenTracking();
   useAnalyticsContext();
   useWidgetSync(now);
+  useJamatFreshness(now);
   usePrayerLogSync(now);
 
   const [fontsLoaded, fontError] = useFonts({
