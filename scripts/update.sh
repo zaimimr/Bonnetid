@@ -18,4 +18,7 @@ fi
 
 rm -rf dist
 APP_VARIANT=$variant eas update --channel "$channel" --environment production "$@"
-npx posthog-cli --dotenv-file .env hermes upload --directory dist --skip-on-conflict
+set -a
+. ./.env
+set +a
+npx posthog-cli hermes upload --directory dist --skip-on-conflict
