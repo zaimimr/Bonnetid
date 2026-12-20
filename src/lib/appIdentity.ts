@@ -11,6 +11,10 @@ export const STORE_IDS = isIrnApp
   ? { ios: '1615293231', android: IRN_APP_ID }
   : { ios: '6792056685', android: 'no.irn.bonnetid' };
 
+export const PRIVACY_POLICY_URL = isIrnApp
+  ? 'https://zaimimr.github.io/bonnetid-personvern/irn/'
+  : 'https://zaimimr.github.io/bonnetid-personvern/';
+
 export const IRN_APP_STORE_URL =
   Platform.OS === 'ios'
     ? 'https://apps.apple.com/app/id1615293231'

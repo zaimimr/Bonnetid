@@ -25,8 +25,7 @@ import { useAutoCalculationMethod } from '@/hooks/useEffectiveCalculationMethod'
 import { useLocationStatus, type LocationIssue } from '@/hooks/useLocationStatus';
 import { useActiveLocation, useActiveMosque, useSettings } from '@/store/settings';
 import { t } from '@/lib/i18n';
-
-const PRIVACY_POLICY_URL = 'https://zaimimr.github.io/bonnetid-personvern/';
+import { PRIVACY_POLICY_URL } from '@/lib/appIdentity';
 
 const LOCATION_ISSUE_TEXT: Record<LocationIssue, string> = {
   denied: t('settings.locationDenied'),
