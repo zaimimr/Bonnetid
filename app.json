@@ -21,7 +21,7 @@
         "tinted": "./assets/images/icon-tinted.png"
       },
       "bundleIdentifier": "no.irn.bonnetid",
-      "appleTeamId": "9L246T935B",
+      "appleTeamId": "7XU74AQTUB",
       "entitlements": {
         "com.apple.security.application-groups": [
           "group.no.irn.bonnetid"
@@ -120,7 +120,6 @@
       "./plugins/withPodDeploymentTarget",
       "./plugins/withSceneLifecycle",
       "./plugins/withSiriShortcuts",
-      "./plugins/withCarPlay",
       "./plugins/withSymbols",
       "expo-image",
       "expo-status-bar",

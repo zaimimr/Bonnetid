@@ -29,11 +29,9 @@ const irnVariant = (config) => {
     },
     android: { ...config.android, package: IRN_APP_ID },
     plugins: [
-      ...config.plugins
-        .filter((plugin) => plugin !== './plugins/withCarPlay')
-        .map((plugin) =>
-          plugin === './plugins/withCarFormFactors' ? [plugin, { launcherAlias: IRN_LAUNCHER }] : plugin,
-        ),
+      ...config.plugins.map((plugin) =>
+        plugin === './plugins/withCarFormFactors' ? [plugin, { launcherAlias: IRN_LAUNCHER }] : plugin,
+      ),
       ['./plugins/withLauncherAlias', { name: IRN_LAUNCHER }],
     ],
   };

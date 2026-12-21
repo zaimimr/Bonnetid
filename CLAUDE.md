@@ -20,7 +20,9 @@ bridge is a `requireOptionalNativeModule`, so every call no-ops there.
   localized with `nb.lproj/AppShortcuts.strings`, not an xcstrings catalog.
 - CarPlay (Driving Task): `plugins/withCarPlay.js` copies `plugins/carplay/` into the main app
   target and adds the CarPlay scene to the manifest `withSceneLifecycle.js` writes. Both plugins
-  merge the manifest, so order does not matter. The car only reads the app-group snapshot.
+  merge the manifest, so order does not matter. The car only reads the app-group snapshot. The
+  plugin is not in `app.json` right now: the app moved to IRN's Apple team (`7XU74AQTUB`) on
+  21 Dec 2026 and that team does not hold the entitlement yet. Add the plugin back once Apple grants it.
 - Apple Watch: `targets/watch` (app) and `targets/watchcomplication` (complications). The
   directory names must sort watch app first or the complication gets embedded in the iPhone app.
   The phone pushes a trimmed, lzfse-compressed snapshot over WatchConnectivity
@@ -33,7 +35,7 @@ bridge is a `requireOptionalNativeModule`, so every call no-ops there.
 ## IRN app variant
 
 `APP_VARIANT=irn` builds the same code as IRN's old store listing (`no.irn.prayertimes`, app group
-`group.no.irn.prayertimes`, no CarPlay until IRN's Apple team holds the entitlement). `app.config.js`
+`group.no.irn.prayertimes`). `app.config.js`
 switches the IDs, Swift derives the app group from the bundle ID, and JS reads store IDs from
 `src/lib/appIdentity.ts`. EAS build profile `irn-production`, submit profile `irn-testing`. Switching
 variants locally needs `npx expo prebuild --clean`. People whose old IRN app updated into this one
