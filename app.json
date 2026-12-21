@@ -73,6 +73,7 @@
           }
         }
       ],
+      "./plugins/withPostHogSymbolsLast",
       "@bacons/apple-targets",
       [
         "expo-splash-screen",
