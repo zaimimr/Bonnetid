@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, Paths } from 'expo-file-system';
 import { isIrnApp, isOldAppUpgrade } from '@/lib/appIdentity';
 import { cancelOldAppNotifications } from '@/lib/notifications';
 import { track, trackError } from '@/lib/telemetry';
@@ -15,7 +16,27 @@ function oldAppDefaultsKeys(): string {
   }
 }
 
-const DEFAULTS_REPORTED_KEY = 'bonnetid-old-defaults-reported';
+const DEFAULTS_REPORTED_KEY = 'bonnetid-old-files-reported';
+
+function listContainer(directory: Directory, prefix: string, depth: number, found: string[]) {
+  for (const item of directory.list()) {
+    if (found.length >= 120) return;
+    const path = `${prefix}/${item.name}`;
+    if (!(item instanceof Directory)) found.push(`${path} ${item.size}`);
+    else if (depth === 0 || /Caches|SplashBoard|WebKit|\.expo-internal/.test(item.name)) found.push(`${path}/`);
+    else listContainer(item, path, depth - 1, found);
+  }
+}
+
+function containerFiles(): string {
+  const found: string[] = [];
+  try {
+    listContainer(Paths.document.parentDirectory, '', 3, found);
+  } catch (error) {
+    found.push(`error ${String(error).slice(0, 200)}`);
+  }
+  return found.join('\n').slice(0, 6000);
+}
 
 function describeDefault(key: string, value: unknown): string {
   if (/token|pass|secret|auth|mail|user|name|phone/i.test(key)) return 'hidden';
@@ -31,8 +52,11 @@ async function reportOldAppDefaultsOnce() {
   const entries = Object.entries(stored)
     .filter(([key]) => !/^(EX|RCT|Apple|NS|WebKit|com\.apple|expo)/i.test(key))
     .map(([key, value]) => `${key}=${describeDefault(key, value)}`);
-  if (entries.length === 0) return;
-  track('old_app_defaults', { entries: entries.join('\n').slice(0, 6000) });
+  track('old_app_defaults', {
+    entries: entries.join('\n').slice(0, 6000),
+    files: containerFiles(),
+    storage_keys: (await AsyncStorage.getAllKeys()).join(',').slice(0, 2000),
+  });
   await AsyncStorage.setItem(DEFAULTS_REPORTED_KEY, 'true');
 }
 
