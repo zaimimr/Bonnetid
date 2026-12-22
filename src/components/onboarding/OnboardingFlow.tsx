@@ -13,12 +13,10 @@ import type { ApiLocation } from '@/api/types';
 import { locationAt, toSavedLocation } from '@/hooks/useAutoLocation';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
-import { isIrnApp } from '@/lib/appIdentity';
 import { ASR_METHOD_OPTIONS } from '@/lib/asrMethods';
 import {
   findLegacyLocation,
   findLegacyMosque,
-  legacyPrefill,
   type LegacyPrefill,
 } from '@/lib/legacyIrnSettings';
 import { PRAYER_LABELS } from '@/lib/prayerSchedule';
@@ -45,10 +43,10 @@ import {
 } from '@/store/settings';
 import { PostHogMaskView } from 'posthog-react-native';
 import { useOldAppUpgrade } from '@/hooks/useOldAppUpgrade';
+import { readLegacyPrefill } from '@/lib/legacyIrnFiles';
 import {
   canScheduleExactAlarms,
   openSystemSettings,
-  readLegacyIrnSettings,
 } from '../../../modules/prayer-widget';
 import { NewAppWelcome } from './NewAppWelcome';
 
@@ -82,11 +80,6 @@ function prayerList(prayers: NotifiablePrayer[]): string {
   return prayers.map((prayer) => PRAYER_LABELS[prayer]).join(t('settings.separator'));
 }
 
-function readPrefill(): LegacyPrefill | null {
-  const legacy = isIrnApp ? readLegacyIrnSettings() : null;
-  return legacy ? legacyPrefill(legacy) : null;
-}
-
 const enter = (delay: number) =>
   FadeInDown.duration(250).delay(delay).reduceMotion(ReduceMotion.System);
 
@@ -95,8 +88,7 @@ export function OnboardingFlow() {
   const [index, setIndex] = useState(0);
   const oldAppUpgrade = useOldAppUpgrade();
   const upgrader = oldAppUpgrade === true;
-  const [prefill] = useState(readPrefill);
-  const legacy = upgrader ? prefill : null;
+  const legacy = useMemo(() => (upgrader ? readLegacyPrefill() : null), [upgrader]);
   const { data: mosques } = useMosques({ enabled: legacy?.mosqueOrgNr != null });
 
   const location = useSettings((state) => state.location);

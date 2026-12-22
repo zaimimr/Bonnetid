@@ -1,6 +1,8 @@
 import type { LegacyIrnSettings } from '../../modules/prayer-widget/index.ts';
 import type { Mosque } from '../api/types.ts';
 import type { AsrMethodPreference, NotifiablePrayer, SavedMosque } from '../store/settings.ts';
+import type { PlistValue } from './binaryPlist.ts';
+import { legacyLocationIso } from './legacyIrnLocations.ts';
 import type { NotificationSoundKey } from './notificationSounds.ts';
 
 const PRAYERS: NotifiablePrayer[] = ['fajr', 'duhr', 'asr', 'maghrib', 'isha'];
@@ -28,6 +30,30 @@ export function legacyPrefill(legacy: LegacyIrnSettings): LegacyPrefill {
     notificationsEnabled: enabled,
     notificationPrayers: enabled ? notificationPrayers : null,
     notificationSound: modes.includes('adhan') ? 'adhan' : modes.includes('beep') ? 'default' : null,
+  };
+}
+
+const IOS_PRAYER_KEYS: Record<NotifiablePrayer, string> = {
+  fajr: 'fajr',
+  duhr: 'dhuhr',
+  asr: 'asr',
+  maghrib: 'maghrib',
+  isha: 'isha',
+};
+
+export function legacyIosPrefill(prefs: Record<string, PlistValue>): LegacyPrefill {
+  const notificationPrayers = Object.fromEntries(
+    PRAYERS.map((prayer) => [prayer, prefs[IOS_PRAYER_KEYS[prayer]] !== 0]),
+  ) as Record<NotifiablePrayer, boolean>;
+  const enabled = PRAYERS.some((prayer) => notificationPrayers[prayer]);
+
+  return {
+    locationIso: legacyLocationIso(prefs.location),
+    mosqueOrgNr: typeof prefs.mosque === 'string' && prefs.mosque !== '' ? prefs.mosque : null,
+    asrMethod: 'irn',
+    notificationsEnabled: enabled,
+    notificationPrayers: enabled ? notificationPrayers : null,
+    notificationSound: null,
   };
 }
 

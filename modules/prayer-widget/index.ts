@@ -38,7 +38,6 @@ type PrayerWidgetNativeModule = {
   stopLegacyAdhanBridge?: () => void;
   readLegacyGroupSnapshot?: () => string | null;
   markLegacyGroup?: (key: string, at: number) => void;
-  readOwnDefaults?: () => string | null;
 };
 
 export type LegacyAdhanMode = 'off' | 'adhan' | 'beep';
@@ -186,14 +185,6 @@ export function markLegacyGroup(key: string, at: number) {
     native?.markLegacyGroup?.(key, at);
   } catch {
     return;
-  }
-}
-
-export function readOwnDefaults(): string | null {
-  try {
-    return native?.readOwnDefaults?.() ?? null;
-  } catch {
-    return null;
   }
 }
 

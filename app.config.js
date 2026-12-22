@@ -1,5 +1,5 @@
 const IRN_APP_ID = 'no.irn.prayertimes';
-const LEGACY_IOS_VERSION = '2.0.1';
+const IOS_VERSION = '2.0.1';
 const LEGACY_IOS_NAME = 'Bønnetid (gammel)';
 const IRN_LAUNCHER = `${IRN_APP_ID}.SplashActivity`;
 const USE_EXACT_ALARM = 'android.permission.USE_EXACT_ALARM';
@@ -24,6 +24,8 @@ const irnVariant = (config) => {
     scheme: [config.scheme, IRN_APP_ID],
     ios: {
       ...ios,
+      version: IOS_VERSION,
+      runtimeVersion: config.version,
       bundleIdentifier: IRN_APP_ID,
       entitlements: {
         ...ios.entitlements,
@@ -44,7 +46,7 @@ const legacyIos = (config) => ({
   ...config,
   ios: {
     ...config.ios,
-    version: LEGACY_IOS_VERSION,
+    version: IOS_VERSION,
     runtimeVersion: config.version,
     icon: {
       light: './assets/images/icon-legacy.png',

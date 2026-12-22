@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { LegacyIrnSettings } from '../../modules/prayer-widget/index.ts';
-import { findLegacyLocation, findLegacyMosque, legacyPrefill } from './legacyIrnSettings.ts';
+import { findLegacyLocation, findLegacyMosque, legacyIosPrefill, legacyPrefill } from './legacyIrnSettings.ts';
 
 const base: LegacyIrnSettings = {
   locationIso: 'NO0301',
@@ -84,4 +84,25 @@ test('findLegacyMosque returns a saved mosque or null', () => {
   assert.equal(findLegacyMosque(mosques, '000000000'), null);
   assert.equal(findLegacyMosque(mosques, null), null);
   assert.equal(findLegacyMosque(undefined, '971234567'), null);
+});
+
+const iosPrefs = { mosque: '989138952', fajr: 2, location: 190, dhuhr: 2, asr: 2, maghrib: 2, isha: 2, auto: 0 };
+
+test('the old iOS app preferences give city, mosque and the prayers with a reminder', () => {
+  assert.deepEqual(legacyIosPrefill({ ...iosPrefs, fajr: 0, isha: 0 }), {
+    locationIso: 'NO3907',
+    mosqueOrgNr: '989138952',
+    asrMethod: 'irn',
+    notificationsEnabled: true,
+    notificationPrayers: { fajr: false, duhr: true, asr: true, maghrib: true, isha: false },
+    notificationSound: null,
+  });
+});
+
+test('old iOS preferences with every reminder off and no mosque or known city', () => {
+  const prefill = legacyIosPrefill({ fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, location: 99999, mosque: '' });
+  assert.equal(prefill.notificationsEnabled, false);
+  assert.equal(prefill.notificationPrayers, null);
+  assert.equal(prefill.locationIso, null);
+  assert.equal(prefill.mosqueOrgNr, null);
 });
