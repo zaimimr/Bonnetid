@@ -8,6 +8,7 @@ import {
   readSharedHandoff,
   handoffPlaces,
   handoffStage,
+  newAppIsLive,
   readHandoffPayload,
 } from './handoff.ts';
 
@@ -167,4 +168,11 @@ test('a snapshot without a finished setup is not imported', () => {
   assert.equal(readSharedHandoff(JSON.stringify({ version: 3, days: [] })), null);
   const unfinished = buildSharedHandoff(stored());
   assert.equal(readSharedHandoff(JSON.stringify({ handoff: unfinished })), null);
+});
+
+test('the farewell waits until the new app is in the store', () => {
+  assert.equal(newAppIsLive({ resultCount: 1, results: [{ version: '1.8.3' }] }), false);
+  assert.equal(newAppIsLive({ resultCount: 1, results: [{ version: '2.0.0' }] }), true);
+  assert.equal(newAppIsLive({ resultCount: 0, results: [] }), false);
+  assert.equal(newAppIsLive(null), false);
 });

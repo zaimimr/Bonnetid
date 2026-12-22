@@ -20,6 +20,8 @@ export const IRN_APP_STORE_URL =
     ? 'https://apps.apple.com/app/id1615293231'
     : `https://play.google.com/store/apps/details?id=${IRN_APP_ID}`;
 
+export const IRN_APP_LOOKUP_URL = 'https://itunes.apple.com/lookup?id=1615293231&country=no';
+
 export async function isOldAppUpgrade(): Promise<boolean> {
   if (!isIrnApp) return false;
   if (readLegacyIrnSettings()) return true;

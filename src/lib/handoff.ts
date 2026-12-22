@@ -109,6 +109,13 @@ export function handoffPlaces(payload: HandoffPayload): string[] {
     .filter((name): name is string => name != null && name.length > 0);
 }
 
+export function newAppIsLive(lookup: unknown): boolean {
+  if (!isRecord(lookup) || !Array.isArray(lookup.results)) return false;
+  const listing: unknown = lookup.results[0];
+  if (!isRecord(listing) || typeof listing.version !== 'string') return false;
+  return Number.parseInt(listing.version, 10) >= 2;
+}
+
 export type HandoffStage = 'nudge' | 'lock';
 
 export function handoffStage(

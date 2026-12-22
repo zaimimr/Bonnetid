@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeatureFlagResult } from 'posthog-react-native';
 import { Icon } from '@/components/icons';
 import { AppText, Button, Card, Divider, ListRow, Sheet } from '@/components/ui';
+import { useNewAppLive } from '@/hooks/useNewAppLive';
 import { useResponsive } from '@/hooks/useResponsive';
 import { IRN_APP_STORE_URL, isIrnApp } from '@/lib/appIdentity';
 import { MOVED_LOG_KEY, handoffStage } from '@/lib/handoff';
@@ -144,7 +145,8 @@ export function FarewellHost() {
   const interruption = useSession((state) => state.interruption);
   const [dismissed, setDismissed] = useState(false);
   const [notInstalled, setNotInstalled] = useState(false);
-  const activeStage = isIrnApp ? null : stage;
+  const newAppLive = useNewAppLive(!isIrnApp && stage != null);
+  const activeStage = newAppLive ? stage : null;
 
   useEffect(() => {
     if (activeStage == null) return;
