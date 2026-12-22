@@ -49,6 +49,14 @@ event carries `app_listing` (`irn` or `legacy`), also set for flag evaluation, s
 `app_listing = legacy` and ramp by rollout percentage. The IRN app imports it in
 `src/app/handoff.tsx` only before onboarding is done; `src/lib/handoff.ts` validates the payload.
 
+On iOS the move needs no transfer step. Both apps are on IRN's team, so the old app writes the same payload
+into its widget snapshot (`handoff` field, `useSharedHandoff`), and the IRN build, which also holds
+`group.no.irn.bonnetid`, reads it on first launch (`sharedHandoffPayload`) and skips onboarding. It then leaves
+`MOVED_LOG_KEY` in the old app's prayer log, which makes the old app turn its notifications off. The farewell
+only shows once the store lookup says version 2 of the IRN app is live (`useNewAppLive`).
+`scripts/retire-old-ios-listing.mjs` (launchd, daily) removes the old listing from sale from 12 Jan 2027.
+The tvOS app on IRN's listing is built from `tv/` with `APP_VARIANT=irn` and has its own version (3.0.0).
+
 ## Commands
 
 - `npm start` - dev server
