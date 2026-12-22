@@ -6,6 +6,8 @@ export type HandoffKey = (typeof HANDOFF_KEYS)[number];
 export type HandoffPayload = Partial<Record<HandoffKey, string>>;
 
 export const MAX_HANDOFF_LENGTH = 512 * 1024;
+export const MAX_SHARED_HANDOFF_LENGTH = 48 * 1024;
+export const MOVED_LOG_KEY = '2099-01-01|moved';
 
 const PRIVATE_SETTINGS = ['supportTicketId', 'supportSessionId', 'handoffSent'];
 const PLACE_FIELDS: Record<string, string[]> = {
@@ -73,6 +75,30 @@ export function readHandoffPayload(data: string): HandoffPayload | null {
   if (!isRecord(raw)) return null;
   const payload = buildHandoffPayload(raw);
   return payload['bonnetid-settings'] ? payload : null;
+}
+
+export function buildSharedHandoff(stored: Record<string, unknown>): HandoffPayload | null {
+  const payload = buildHandoffPayload(stored);
+  if (!payload['bonnetid-settings']) return null;
+  for (const optional of ['bonnetid-tasbih', 'bonnetid-prayer-log'] as const) {
+    if (JSON.stringify(payload).length <= MAX_SHARED_HANDOFF_LENGTH) return payload;
+    delete payload[optional];
+  }
+  return JSON.stringify(payload).length <= MAX_SHARED_HANDOFF_LENGTH ? payload : null;
+}
+
+export function readSharedHandoff(snapshotJson: string | null): HandoffPayload | null {
+  if (!snapshotJson) return null;
+  let snapshot: unknown;
+  try {
+    snapshot = JSON.parse(snapshotJson);
+  } catch {
+    return null;
+  }
+  if (!isRecord(snapshot) || !isRecord(snapshot.handoff)) return null;
+  const payload = readHandoffPayload(JSON.stringify(snapshot.handoff));
+  const settings = parsePersisted(payload?.['bonnetid-settings'])?.state;
+  return payload && settings?.onboardingDone === true ? payload : null;
 }
 
 export function handoffPlaces(payload: HandoffPayload): string[] {

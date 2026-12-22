@@ -60,6 +60,7 @@
   "newAppThanks": "شكرًا جزيلًا على دعمكم، فهو يعني لنا الكثير. أخبرنا برأيك في أي وقت.",
   "carriedOver": "إعداداتك انتقلت معك",
   "carriedOverFallback": "الإشعارات وسجل الصلاة والتسبيح",
+  "deleteOldApp": "يمكنك حذف التطبيق القديم.",
   "adhanOn": "الأذان مفعّل",
   "adhanOff": "الأذان متوقف",
   "notificationsAreOnForPrayers": "الإشعارات مفعّلة لهذه الصلوات: {{prayers}}",

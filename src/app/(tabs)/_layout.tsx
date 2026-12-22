@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/icons';
@@ -12,6 +12,7 @@ import { useOnboardingDone, useSettings, useSettingsHydrated } from '@/store/set
 import { useSupportThread } from '@/hooks/useSupportThread';
 import { useTheme } from '@/theme';
 import { duration } from '@/theme/tokens';
+import { sharedHandoffPayload } from '@/lib/handoffTransfer';
 import { t } from '@/lib/i18n';
 
 const isAndroid = Platform.OS === 'android';
@@ -30,7 +31,9 @@ export default function TabsLayout() {
   const reduceMotion = useReducedMotion();
   const setEditing = useHomeEdit((state) => state.setEditing);
 
-  if (hydrated && !onboardingDone) return <OnboardingFlow />;
+  if (hydrated && !onboardingDone) {
+    return sharedHandoffPayload() ? <Redirect href="/handoff" /> : <OnboardingFlow />;
+  }
 
   const visible = [
     'index',

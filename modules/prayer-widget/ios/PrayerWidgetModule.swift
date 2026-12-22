@@ -7,6 +7,7 @@ let appGroupIdentifier = "group." + (Bundle.main.bundleIdentifier ?? "no.irn.bon
   .split(separator: ".").prefix(3).joined(separator: ".")
 let snapshotKey = "prayer_snapshot_v1"
 private let logKey = "prayer_log_v1"
+private let legacyGroupIdentifier = "group.no.irn.bonnetid"
 
 struct PrayerActivityState: Record {
   @Field var locationName: String = ""
@@ -57,6 +58,36 @@ public class PrayerWidgetModule: Module {
 
     Function("setNotificationQueue") { (json: String) in
       PrayerBackgroundRefresh.setQueue(json)
+    }
+
+    Function("readLegacyGroupSnapshot") { () -> String? in
+      guard appGroupIdentifier != legacyGroupIdentifier else { return nil }
+      return UserDefaults(suiteName: legacyGroupIdentifier)?.string(forKey: snapshotKey)
+    }
+
+    Function("markLegacyGroup") { (key: String, at: Double) in
+      guard
+        appGroupIdentifier != legacyGroupIdentifier,
+        let defaults = UserDefaults(suiteName: legacyGroupIdentifier)
+      else { return }
+      let stored = defaults.string(forKey: logKey)?.data(using: .utf8)
+      var log = stored.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+      log[key] = ["status": NSNull(), "at": at]
+      guard
+        let data = try? JSONSerialization.data(withJSONObject: log),
+        let json = String(data: data, encoding: .utf8)
+      else { return }
+      defaults.set(json, forKey: logKey)
+    }
+
+    Function("readOwnDefaults") { () -> String? in
+      guard
+        let domain = Bundle.main.bundleIdentifier,
+        let stored = UserDefaults.standard.persistentDomain(forName: domain)
+      else { return nil }
+      let plain = stored.filter { JSONSerialization.isValidJSONObject([$0.value]) }
+      guard let data = try? JSONSerialization.data(withJSONObject: plain) else { return nil }
+      return String(data: data, encoding: .utf8)
     }
 
     Function("isTestFlight") { () -> Bool in

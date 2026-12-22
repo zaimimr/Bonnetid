@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MAX_HANDOFF_LENGTH,
+  MAX_SHARED_HANDOFF_LENGTH,
   buildHandoffPayload,
+  buildSharedHandoff,
+  readSharedHandoff,
   handoffPlaces,
   handoffStage,
   readHandoffPayload,
@@ -116,4 +119,52 @@ test('handoffStage reads the lock variant and treats every other on value as a n
   assert.equal(handoffStage({ enabled: true, variant: 'lock' }), 'lock');
   assert.equal(handoffStage({ enabled: true, variant: 'nudge' }), 'nudge');
   assert.equal(handoffStage({ enabled: true }), 'nudge');
+});
+
+function onboarded(extra: Record<string, unknown> = {}) {
+  return {
+    ...stored(),
+    'bonnetid-settings': JSON.stringify({
+      ...settings,
+      state: { ...settings.state, onboardingDone: true, ...extra },
+    }),
+  };
+}
+
+test('the shared handoff round-trips through a widget snapshot', () => {
+  const handoff = buildSharedHandoff(onboarded());
+  assert.ok(handoff);
+  const read = readSharedHandoff(JSON.stringify({ version: 3, days: [], handoff }));
+  assert.deepEqual(read, handoff);
+  assert.deepEqual(handoffPlaces(read!), ['Oslo', 'Al-Noor']);
+});
+
+test('the shared handoff needs settings', () => {
+  assert.equal(buildSharedHandoff({ 'bonnetid-tasbih': JSON.stringify(tasbih) }), null);
+});
+
+test('an oversized shared handoff drops tasbih first, then the prayer log', () => {
+  const bigTasbih = JSON.stringify({ state: { note: 'x'.repeat(MAX_SHARED_HANDOFF_LENGTH) }, version: 2 });
+  const withoutTasbih = buildSharedHandoff({ ...onboarded(), 'bonnetid-tasbih': bigTasbih });
+  assert.deepEqual(Object.keys(withoutTasbih!), ['bonnetid-settings', 'bonnetid-prayer-log']);
+
+  const bigLog = Object.fromEntries(
+    Array.from({ length: 2000 }, (_, day) => [`2026-01-01|p${day}`, { status: 'prayed', at: day }]),
+  );
+  const onlySettings = buildSharedHandoff({
+    ...onboarded(),
+    'bonnetid-tasbih': bigTasbih,
+    'bonnetid-prayer-log': JSON.stringify({ state: { log: bigLog }, version: 1 }),
+  });
+  assert.deepEqual(Object.keys(onlySettings!), ['bonnetid-settings']);
+
+  assert.equal(buildSharedHandoff(onboarded({ note: 'x'.repeat(MAX_SHARED_HANDOFF_LENGTH) })), null);
+});
+
+test('a snapshot without a finished setup is not imported', () => {
+  assert.equal(readSharedHandoff(null), null);
+  assert.equal(readSharedHandoff('not json'), null);
+  assert.equal(readSharedHandoff(JSON.stringify({ version: 3, days: [] })), null);
+  const unfinished = buildSharedHandoff(stored());
+  assert.equal(readSharedHandoff(JSON.stringify({ handoff: unfinished })), null);
 });

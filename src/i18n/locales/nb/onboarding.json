@@ -60,6 +60,7 @@
   "newAppThanks": "Tusen takk for all støtte, det betyr mye for oss. Si gjerne fra hva du synes, når som helst.",
   "carriedOver": "Innstillingene dine er med",
   "carriedOverFallback": "Varsler, bønnelogg og tasbih",
+  "deleteOldApp": "Du kan slette den gamle appen.",
   "adhanOn": "Adhan er på",
   "adhanOff": "Adhan er av",
   "notificationsAreOnForPrayers": "Varsler er på for {{prayers}}",

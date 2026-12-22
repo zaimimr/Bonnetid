@@ -60,6 +60,7 @@
   "newAppThanks": "Thank you so much for all your support, it means a lot to us. Tell us what you think, any time.",
   "carriedOver": "Your settings came along",
   "carriedOverFallback": "Notifications, prayer log and tasbih",
+  "deleteOldApp": "You can delete the old app.",
   "adhanOn": "Adhan is on",
   "adhanOff": "Adhan is off",
   "notificationsAreOnForPrayers": "Notifications are on for {{prayers}}",

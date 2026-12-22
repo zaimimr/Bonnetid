@@ -36,6 +36,9 @@ type PrayerWidgetNativeModule = {
   openSystemSettings?: (kind: SystemSettingsKind) => void;
   readLegacyIrnSettings?: () => LegacyIrnSettings | null;
   stopLegacyAdhanBridge?: () => void;
+  readLegacyGroupSnapshot?: () => string | null;
+  markLegacyGroup?: (key: string, at: number) => void;
+  readOwnDefaults?: () => string | null;
 };
 
 export type LegacyAdhanMode = 'off' | 'adhan' | 'beep';
@@ -167,6 +170,30 @@ export function openSystemSettings(kind: SystemSettingsKind): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function readLegacyGroupSnapshot(): string | null {
+  try {
+    return native?.readLegacyGroupSnapshot?.() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function markLegacyGroup(key: string, at: number) {
+  try {
+    native?.markLegacyGroup?.(key, at);
+  } catch {
+    return;
+  }
+}
+
+export function readOwnDefaults(): string | null {
+  try {
+    return native?.readOwnDefaults?.() ?? null;
+  } catch {
+    return null;
   }
 }
 

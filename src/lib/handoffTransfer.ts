@@ -1,10 +1,17 @@
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { IRN_APP_ID } from './appIdentity';
-import { HANDOFF_KEYS, buildHandoffPayload, type HandoffPayload } from './handoff';
+import { IRN_APP_ID, isIrnApp } from './appIdentity';
+import {
+  HANDOFF_KEYS,
+  MOVED_LOG_KEY,
+  buildHandoffPayload,
+  readSharedHandoff,
+  type HandoffPayload,
+} from './handoff';
 import { usePrayerLog } from '@/store/prayerLog';
 import { useSettings } from '@/store/settings';
 import { useTasbihStore } from '@/store/tasbih';
+import { markLegacyGroup, readLegacyGroupSnapshot } from '../../modules/prayer-widget';
 
 export async function sendHandoff(): Promise<boolean> {
   const stored = Object.fromEntries(await AsyncStorage.multiGet([...HANDOFF_KEYS]));
@@ -19,6 +26,23 @@ export async function sendHandoff(): Promise<boolean> {
 
 export function openIrnApp(): Promise<void> {
   return Linking.openURL(`${IRN_APP_ID}://`);
+}
+
+let sharedPayload: HandoffPayload | null | undefined;
+
+export function sharedHandoffPayload(): HandoffPayload | null {
+  if (sharedPayload === undefined) {
+    sharedPayload = isIrnApp ? readSharedHandoff(readLegacyGroupSnapshot()) : null;
+  }
+  return sharedPayload;
+}
+
+export function dropSharedHandoff() {
+  sharedPayload = null;
+}
+
+export function markMovedInOldApp() {
+  markLegacyGroup(MOVED_LOG_KEY, Date.now());
 }
 
 type RestorableStore = {

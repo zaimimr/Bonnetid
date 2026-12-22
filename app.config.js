@@ -14,7 +14,8 @@ const scheduleExactAlarm = (config) => ({
 });
 
 const irnVariant = (config) => {
-  const { appleTeamId, ...ios } = config.ios;
+  const { ios } = config;
+  const legacyGroups = ios.entitlements['com.apple.security.application-groups'];
 
   return {
     ...config,
@@ -24,7 +25,7 @@ const irnVariant = (config) => {
       bundleIdentifier: IRN_APP_ID,
       entitlements: {
         ...ios.entitlements,
-        'com.apple.security.application-groups': [`group.${IRN_APP_ID}`],
+        'com.apple.security.application-groups': [`group.${IRN_APP_ID}`, ...legacyGroups],
       },
     },
     android: { ...config.android, package: IRN_APP_ID },

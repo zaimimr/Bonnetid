@@ -5,7 +5,12 @@ import { Screen } from '@/components/ui';
 import { NewAppWelcome } from '@/components/onboarding/NewAppWelcome';
 import { isIrnApp } from '@/lib/appIdentity';
 import { handoffPlaces, readHandoffPayload } from '@/lib/handoff';
-import { applyHandoff } from '@/lib/handoffTransfer';
+import {
+  applyHandoff,
+  dropSharedHandoff,
+  markMovedInOldApp,
+  sharedHandoffPayload,
+} from '@/lib/handoffTransfer';
 import { t } from '@/lib/i18n';
 import { requestNotificationPermission } from '@/lib/notifications';
 import { track, trackError } from '@/lib/telemetry';
@@ -21,19 +26,25 @@ export default function HandoffScreen() {
 function HandoffImport() {
   const { data } = useLocalSearchParams<{ data?: string }>();
   const router = useRouter();
-  const [payload] = useState(() =>
-    isIrnApp && typeof data === 'string' && !useSettings.getState().onboardingDone
-      ? readHandoffPayload(data)
-      : null,
-  );
+  const shared = typeof data !== 'string';
+  const [payload] = useState(() => {
+    if (!isIrnApp || useSettings.getState().onboardingDone) return null;
+    return typeof data === 'string' ? readHandoffPayload(data) : sharedHandoffPayload();
+  });
 
   useEffect(() => {
     if (!payload) return;
     applyHandoff(payload).then(
-      () => track('handoff_imported'),
-      (error) => trackError(error, 'handoff_import'),
+      () => {
+        if (shared) markMovedInOldApp();
+        track('handoff_imported', { source: shared ? 'shared' : 'link' });
+      },
+      (error) => {
+        dropSharedHandoff();
+        trackError(error, 'handoff_import');
+      },
     );
-  }, [payload]);
+  }, [payload, shared]);
 
   if (!payload) return <Redirect href="/" />;
 
@@ -48,7 +59,10 @@ function HandoffImport() {
     <Screen edges={['top', 'bottom']}>
       <View style={{ flex: 1, paddingTop: spacing.xl }}>
         <NewAppWelcome
-          carriedOver={handoffPlaces(payload).join(' · ') || t('onboarding.carriedOverFallback')}
+          carriedOver={[
+            handoffPlaces(payload).join(' · ') || t('onboarding.carriedOverFallback'),
+            ...(shared ? [t('onboarding.deleteOldApp')] : []),
+          ].join('\n')}
           onNext={start}
         />
       </View>

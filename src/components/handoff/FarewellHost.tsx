@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, Linking, Modal, View } from 'react-native';
+import { BackHandler, Linking, Modal, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeatureFlagResult } from 'posthog-react-native';
 import { Icon } from '@/components/icons';
 import { AppText, Button, Card, Divider, ListRow, Sheet } from '@/components/ui';
 import { useResponsive } from '@/hooks/useResponsive';
 import { IRN_APP_STORE_URL, isIrnApp } from '@/lib/appIdentity';
-import { handoffStage } from '@/lib/handoff';
+import { MOVED_LOG_KEY, handoffStage } from '@/lib/handoff';
 import { openIrnApp, sendHandoff } from '@/lib/handoffTransfer';
 import { t } from '@/lib/i18n';
 import { posthog, track } from '@/lib/telemetry';
+import { usePrayerLog } from '@/store/prayerLog';
 import { useSession } from '@/store/session';
 import { useOnboardingDone, useSettings } from '@/store/settings';
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
+import { prayerWidgetAvailable } from '../../../modules/prayer-widget';
+
+const importsAutomatically = Platform.OS === 'ios' && prayerWidgetAvailable;
 
 function StepNumber({ value }: { value: number }) {
   const theme = useTheme();
@@ -45,6 +49,16 @@ function openNewApp() {
 
 function FarewellSteps({ notInstalled, onTransfer }: { notInstalled: boolean; onTransfer: () => void }) {
   const theme = useTheme();
+  if (importsAutomatically) {
+    return (
+      <View style={{ gap: spacing.lg }}>
+        <AppText size="md" tone="textSecondary">
+          {t('irn.movedBody')} {t('irn.movedAuto')}
+        </AppText>
+        <Button label={t('irn.movedDownload')} size="lg" fullWidth onPress={openStore} />
+      </View>
+    );
+  }
   return (
     <View style={{ gap: spacing.lg }}>
       <AppText size="md" tone="textSecondary">
@@ -141,6 +155,17 @@ export function FarewellHost() {
     if (!claimed && activeStage === 'nudge') return;
     track('handoff_shown', { stage: activeStage, sent: useSettings.getState().handoffSent });
   }, [activeStage, onboardingDone, openedFromNotification, splashHidden]);
+
+  const movedInNewApp = usePrayerLog((state) => MOVED_LOG_KEY in state.log);
+
+  useEffect(() => {
+    if (isIrnApp || !movedInNewApp || handoffSent) return;
+    const settings = useSettings.getState();
+    settings.setNotificationsEnabled(false);
+    settings.setLiveActivityEnabled(false);
+    settings.markHandoffSent();
+    track('handoff_detected');
+  }, [movedInNewApp, handoffSent]);
 
   const transfer = async () => {
     setNotInstalled(false);

@@ -10,6 +10,7 @@ import { useHijriMonth, useMosque, useMosqueJamatPeriods, useMosques } from '@/a
 import type { PrayerDay } from '@/api/types';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
+import { useSharedHandoff } from '@/hooks/useSharedHandoff';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
 import { formatHijri } from '@/lib/hijri';
 import { resolveActivityWindow } from '@/lib/liveActivityWindow';
@@ -170,10 +171,12 @@ export function useWidgetSync(now: Date) {
   );
 
   // `now` ticks every second in the app; the payload only matters when the times change.
+  const handoff = useSharedHandoff();
+
   const payloadKey = useMemo(() => {
     const { generatedAt: _ignored, mosques: written, ...rest } = snapshot;
-    return JSON.stringify({ ...rest, mosques: written.length });
-  }, [snapshot]);
+    return JSON.stringify({ ...rest, mosques: written.length, handoff });
+  }, [snapshot, handoff]);
 
   const lastWritten = useRef<string | null>(null);
 
@@ -183,11 +186,11 @@ export function useWidgetSync(now: Date) {
     if (lastWritten.current === payloadKey) return;
     lastWritten.current = payloadKey;
     try {
-      setPrayerSnapshot(snapshot);
+      setPrayerSnapshot(handoff ? { ...snapshot, handoff } : snapshot);
     } catch (error) {
       trackError(error, 'widget_snapshot');
     }
-  }, [payloadKey, snapshot]);
+  }, [payloadKey, snapshot, handoff]);
 
   const syncActivity = useLiveActivitySync(location.name, days, now);
 
