@@ -1,4 +1,6 @@
 const IRN_APP_ID = 'no.irn.prayertimes';
+const LEGACY_IOS_VERSION = '2.0.1';
+const LEGACY_IOS_NAME = 'Bønnetid (gammel)';
 const IRN_LAUNCHER = `${IRN_APP_ID}.SplashActivity`;
 const USE_EXACT_ALARM = 'android.permission.USE_EXACT_ALARM';
 const SCHEDULE_EXACT_ALARM = 'android.permission.SCHEDULE_EXACT_ALARM';
@@ -38,7 +40,22 @@ const irnVariant = (config) => {
   };
 };
 
+const legacyIos = (config) => ({
+  ...config,
+  ios: {
+    ...config.ios,
+    version: LEGACY_IOS_VERSION,
+    runtimeVersion: config.version,
+    icon: {
+      light: './assets/images/icon-legacy.png',
+      dark: './assets/images/icon-legacy-dark.png',
+      tinted: './assets/images/icon-legacy-tinted.png',
+    },
+    infoPlist: { ...config.ios.infoPlist, CFBundleDisplayName: LEGACY_IOS_NAME },
+  },
+});
+
 module.exports = ({ config }) => {
   const alarmConfig = process.env.EXACT_ALARM === 'schedule' ? scheduleExactAlarm(config) : config;
-  return process.env.APP_VARIANT === 'irn' ? irnVariant(alarmConfig) : alarmConfig;
+  return process.env.APP_VARIANT === 'irn' ? irnVariant(alarmConfig) : legacyIos(alarmConfig);
 };
