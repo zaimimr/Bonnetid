@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Directory, Paths } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { isIrnApp, isOldAppUpgrade } from '@/lib/appIdentity';
 import { cancelOldAppNotifications } from '@/lib/notifications';
 import { track, trackError } from '@/lib/telemetry';
@@ -16,46 +16,19 @@ function oldAppDefaultsKeys(): string {
   }
 }
 
-const DEFAULTS_REPORTED_KEY = 'bonnetid-old-files-reported';
-
-function listContainer(directory: Directory, prefix: string, depth: number, found: string[]) {
-  for (const item of directory.list()) {
-    if (found.length >= 120) return;
-    const path = `${prefix}/${item.name}`;
-    if (!(item instanceof Directory)) found.push(`${path} ${item.size}`);
-    else if (depth === 0 || /Caches|SplashBoard|WebKit|\.expo-internal/.test(item.name)) found.push(`${path}/`);
-    else listContainer(item, path, depth - 1, found);
-  }
-}
-
-function containerFiles(): string {
-  const found: string[] = [];
-  try {
-    listContainer(Paths.document.parentDirectory, '', 3, found);
-  } catch (error) {
-    found.push(`error ${String(error).slice(0, 200)}`);
-  }
-  return found.join('\n').slice(0, 6000);
-}
-
-function describeDefault(key: string, value: unknown): string {
-  if (/token|pass|secret|auth|mail|user|name|phone/i.test(key)) return 'hidden';
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (typeof value === 'string') return value.length <= 8 ? value : `string(${value.length})`;
-  return Array.isArray(value) ? `array(${value.length})` : typeof value;
-}
+const DEFAULTS_REPORTED_KEY = 'bonnetid-old-format-reported';
 
 async function reportOldAppDefaultsOnce() {
   if (!isIrnApp || Platform.OS !== 'ios') return;
   if ((await AsyncStorage.getItem(DEFAULTS_REPORTED_KEY)) === 'true') return;
-  const stored: Record<string, unknown> = JSON.parse(readOwnDefaults() ?? '{}');
-  const entries = Object.entries(stored)
-    .filter(([key]) => !/^(EX|RCT|Apple|NS|WebKit|com\.apple|expo)/i.test(key))
-    .map(([key, value]) => `${key}=${describeDefault(key, value)}`);
+  const location = new File(Paths.document, 'prayertimes', 'location.json');
+  if (!location.exists) return;
+  const locations = new File(Paths.document, 'prayertimes', 'locations.json');
+  const prefs = new File(Paths.document.parentDirectory, 'Library', 'Preferences', 'irn1.plist');
   track('old_app_defaults', {
-    entries: entries.join('\n').slice(0, 6000),
-    files: containerFiles(),
-    storage_keys: (await AsyncStorage.getAllKeys()).join(',').slice(0, 2000),
+    location: location.textSync().slice(0, 400),
+    locations: locations.exists ? locations.textSync().slice(0, 700) : '',
+    prefs: prefs.exists && prefs.size < 4000 ? await prefs.base64() : '',
   });
   await AsyncStorage.setItem(DEFAULTS_REPORTED_KEY, 'true');
 }
