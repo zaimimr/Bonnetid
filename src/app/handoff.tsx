@@ -11,6 +11,7 @@ import {
   markMovedInOldApp,
   sharedHandoffPayload,
 } from '@/lib/handoffTransfer';
+import { useOldAppUpgrade } from '@/hooks/useOldAppUpgrade';
 import { t } from '@/lib/i18n';
 import { requestNotificationPermission } from '@/lib/notifications';
 import { track, trackError } from '@/lib/telemetry';
@@ -26,6 +27,7 @@ export default function HandoffScreen() {
 function HandoffImport() {
   const { data } = useLocalSearchParams<{ data?: string }>();
   const router = useRouter();
+  useOldAppUpgrade();
   const shared = typeof data !== 'string';
   const [payload] = useState(() => {
     if (!isIrnApp || useSettings.getState().onboardingDone) return null;
