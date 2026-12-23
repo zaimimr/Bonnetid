@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const OLD_APP_ID = '6792056685';
 const NEW_APP_LOOKUP = 'https://itunes.apple.com/lookup?id=1615293231&country=no';
-const RETIRE_FROM = new Date('2027-01-12T08:00:00+01:00');
+const RETIRE_FROM = new Date('2026-12-22T08:00:00+01:00');
 const KEY_ID = '8R27M2C973';
 const ISSUER_ID = 'da75a7a2-5253-4ab7-9835-1a030d3ed361';
 const KEY_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '.secrets', `AuthKey_${KEY_ID}.p8`);
