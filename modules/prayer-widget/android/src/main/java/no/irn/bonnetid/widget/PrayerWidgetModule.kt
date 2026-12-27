@@ -62,6 +62,15 @@ class PrayerWidgetModule : Module() {
       LegacyIrnSettings.read(context)?.toMap()
     }
 
+    Function("readLegacyGroupSnapshot") {
+      appContext.reactContext?.let { HandoffPeer.readSnapshot(it) }
+    }
+
+    Function("markLegacyGroup") { key: String, _: Double ->
+      appContext.reactContext?.let { HandoffPeer.mark(it, key) }
+      Unit
+    }
+
     Function("stopLegacyAdhanBridge") {
       appContext.reactContext?.let { LegacyAdhanBridge.stop(it) }
       Unit

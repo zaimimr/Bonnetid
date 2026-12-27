@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, Linking, Modal, Platform, View } from 'react-native';
+import { BackHandler, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeatureFlagResult } from 'posthog-react-native';
 import { Icon } from '@/components/icons';
@@ -18,7 +18,7 @@ import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 import { prayerWidgetAvailable } from '../../../modules/prayer-widget';
 
-const importsAutomatically = Platform.OS === 'ios' && prayerWidgetAvailable;
+const importsAutomatically = prayerWidgetAvailable;
 
 function StepNumber({ value }: { value: number }) {
   const theme = useTheme();

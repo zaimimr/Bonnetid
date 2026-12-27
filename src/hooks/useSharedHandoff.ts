@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isIrnApp } from '@/lib/appIdentity';
 import { HANDOFF_KEYS, buildSharedHandoff, type HandoffPayload } from '@/lib/handoff';
 import { useSettings } from '@/store/settings';
 
-const sharesWithIrnApp = Platform.OS === 'ios' && !isIrnApp;
-
 export function useSharedHandoff(): HandoffPayload | null {
   const handoffSent = useSettings((state) => state.handoffSent);
   const [payload, setPayload] = useState<HandoffPayload | null>(null);
-  const active = sharesWithIrnApp && !handoffSent;
+  const active = !isIrnApp && !handoffSent;
 
   useEffect(() => {
     if (!active) return;
