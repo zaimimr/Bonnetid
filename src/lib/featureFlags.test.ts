@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FEATURE_FLAGS, OPT_IN_FLAGS, featureEnabled, featureResultEnabled, flagEnabled } from './featureFlags.ts';
+import { FEATURE_FLAGS, OPT_IN_FLAGS, featureEnabled, featureResultEnabled, flagEnabled, flagPending } from './featureFlags.ts';
 
 test('unknown flag value means enabled', () => {
   assert.equal(flagEnabled(undefined), true);
@@ -35,4 +35,11 @@ test('opt-in flags stay off until PostHog answers true', () => {
 test('ordinary flags keep their default on', () => {
   assert.equal(featureEnabled('duas', undefined), true);
   assert.equal(featureEnabled('duas', { enabled: false }), false);
+});
+
+test('only an opt-in flag without an answer is pending', () => {
+  assert.equal(flagPending('halal-scanner', undefined), true);
+  assert.equal(flagPending('halal-scanner', { enabled: false }), false);
+  assert.equal(flagPending('halal-scanner', { enabled: true }), false);
+  assert.equal(flagPending('tasbih', undefined), false);
 });

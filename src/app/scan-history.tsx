@@ -37,7 +37,9 @@ function ScanHistoryScreen() {
               {index > 0 && <Divider />}
               <HistoryRow
                 entry={entry}
-                onPress={() => router.push({ pathname: '/scan/[barcode]', params: { barcode: entry.barcode } })}
+                onPress={() =>
+                  router.push({ pathname: '/scan/[barcode]', params: { barcode: entry.barcode, source: 'history' } })
+                }
               />
             </View>
           ))}

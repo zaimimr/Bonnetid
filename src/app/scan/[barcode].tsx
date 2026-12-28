@@ -49,7 +49,8 @@ export default function ScanResultRoute() {
 }
 
 function ScanResultScreen() {
-  const { barcode } = useLocalSearchParams<{ barcode: string }>();
+  const { barcode, source } = useLocalSearchParams<{ barcode: string; source?: string }>();
+  const revisit = source === 'history';
   const code = String(barcode ?? '');
   const { data, isPending, error, refetch } = useScannedProduct(code);
   const recordScan = useScanHistory((state) => state.recordScan);
@@ -65,7 +66,7 @@ function ScanResultScreen() {
   }, [data]);
 
   useEffect(() => {
-    if (!data || !result) return;
+    if (!data || !result || revisit) return;
     recordScan({
       barcode: data.barcode,
       name: data.name,
@@ -74,13 +75,13 @@ function ScanResultScreen() {
       at: Date.now(),
     });
     track('halal_verdict_shown', { verdict: result.verdict, basis: result.basis });
-  }, [data, result, recordScan]);
+  }, [data, result, revisit, recordScan]);
 
   useEffect(() => {
-    if (!missing) return;
+    if (!missing || revisit) return;
     recordScan({ barcode: code, name: null, brand: null, verdict: null, at: Date.now() });
     track('halal_product_missing');
-  }, [missing, code, recordScan]);
+  }, [missing, revisit, code, recordScan]);
 
   if (data && result) return <ResultView product={data} result={result} />;
 

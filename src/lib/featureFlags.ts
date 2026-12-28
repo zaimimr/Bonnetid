@@ -18,3 +18,7 @@ export function featureEnabled(flag: FeatureFlag | OptInFlag, result: FlagResult
   if ((OPT_IN_FLAGS as readonly string[]).includes(flag)) return result?.enabled === true;
   return featureResultEnabled(result);
 }
+
+export function flagPending(flag: FeatureFlag | OptInFlag, result: FlagResult): boolean {
+  return (OPT_IN_FLAGS as readonly string[]).includes(flag) && result === undefined;
+}

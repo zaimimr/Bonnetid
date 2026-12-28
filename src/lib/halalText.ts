@@ -1,4 +1,5 @@
-const LETTERS = 'a-z0-9æøåäöüéèêáàâçñ';
+const LETTERS = 'a-z0-9ß-öø-ÿœšžłčřě';
+const SEGMENT_BREAK = /[,;:()[\]{}•·*\n]|\.(?=\s|$)/;
 const NON_LETTER = new RegExp(`[^${LETTERS}]+`, 'g');
 const E_NUMBER = /\be[\s\-.]?(\d{3}[a-z]?)\b/g;
 
@@ -21,6 +22,30 @@ export function normalizeIngredientText(input: string): string {
 export function tokenize(input: string): string[] {
   const normalized = normalizeIngredientText(input);
   return normalized.length === 0 ? [] : normalized.split(' ');
+}
+
+export function tokenizeSegments(input: string): string[][] {
+  return input
+    .toLowerCase()
+    .replace(E_NUMBER, 'e$1')
+    .split(SEGMENT_BREAK)
+    .map(tokenize)
+    .filter((segment) => segment.length > 0);
+}
+
+export function maskPhrases(segments: string[][], phrases: Term[]): string[] {
+  const phraseTokens = phrases.map((phrase) => tokenize(phrase.text)).filter((tokens) => tokens.length > 0);
+  return segments.flatMap((segment) => {
+    const masked = [...segment];
+    for (const phrase of phraseTokens) {
+      for (let index = 0; index + phrase.length <= segment.length; index += 1) {
+        if (phrase.every((token, offset) => segment[index + offset] === token)) {
+          masked.fill('', index, index + phrase.length);
+        }
+      }
+    }
+    return masked;
+  });
 }
 
 function matchesWord(tokens: string[], termTokens: string[]): string | null {

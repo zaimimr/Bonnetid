@@ -15,7 +15,7 @@
   "verdict": {
     "clear": {
       "title": "Nothing found",
-      "summary": "We recognised every single ingredient, and none of them is a problem."
+      "summary": "We found nothing problematic in the ingredient list."
     },
     "uncertain": {
       "title": "Uncertain",
@@ -90,6 +90,10 @@
     "alcohol-carrier": {
       "label": "Alcohol or ethanol",
       "reason": "Alcohol is listed. Many scholars permit alcohol as a carrier or solvent in flavourings, but the ingredient list does not tell that apart from drinkable alcohol."
+    },
+    "alcohol-free-drink": {
+      "label": "Alcohol-free beer or wine",
+      "reason": "Alcohol-free beer and wine are often made from ordinary beer or wine and can hold traces of alcohol. Scholars disagree on whether it is permitted."
     },
     "animal-fat": {
       "label": "Animal fat",

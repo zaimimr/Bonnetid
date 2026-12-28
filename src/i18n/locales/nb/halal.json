@@ -15,7 +15,7 @@
   "verdict": {
     "clear": {
       "title": "Ingen funn",
-      "summary": "Vi kjente igjen hver eneste ingrediens, og ingen av dem er problematiske."
+      "summary": "Vi fant ingenting problematisk i ingredienslisten."
     },
     "uncertain": {
       "title": "Usikker",
@@ -90,6 +90,10 @@
     "alcohol-carrier": {
       "label": "Alkohol eller etanol",
       "reason": "Alkohol er oppført. Mange lærde tillater alkohol som bærer eller løsemiddel i aroma, men ingredienslisten skiller ikke det fra drikkbar alkohol."
+    },
+    "alcohol-free-drink": {
+      "label": "Alkoholfritt øl eller vin",
+      "reason": "Alkoholfritt øl og alkoholfri vin lages ofte av vanlig øl eller vin og kan inneholde rester av alkohol. Lærde er uenige om det er tillatt."
     },
     "animal-fat": {
       "label": "Animalsk fett",

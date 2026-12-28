@@ -15,6 +15,7 @@ export const HALAL_RULE_IDS = [
   'e920-cystein',
   'rennet',
   'alcohol-carrier',
+  'alcohol-free-drink',
   'animal-fat',
   'whey',
   'aroma',
@@ -39,13 +40,32 @@ function compound(...texts: string[]): Term[] {
   return texts.map((text) => ({ text, match: 'compound' as const }));
 }
 
-const VEGETARIAN_CLAIM = word(
-  'vegansk',
-  'vegetarisk',
-  'vegan',
-  'vegetarian',
-  'plantebasert',
-  'plant based',
+const ALCOHOL_FREE_DRINK = word(
+  'alkoholfri øl',
+  'alkoholfritt øl',
+  'alkoholfri vin',
+  'alkoholfri rødvin',
+  'alkoholfri hvitvin',
+  'øl uten alkohol',
+  'vin uten alkohol',
+  'alcohol free beer',
+  'alcohol free wine',
+  'non alcoholic beer',
+  'non alcoholic wine',
+);
+
+const PLANT_GELATIN = word(
+  'gelatinfri',
+  'gelatin free',
+  'gelatine free',
+  'vegansk gelatin',
+  'vegetarisk gelatin',
+  'vegetabilsk gelatin',
+  'plantebasert gelatin',
+  'vegan gelatin',
+  'vegan gelatine',
+  'vegetarian gelatin',
+  'vegetarian gelatine',
 );
 
 export const HALAL_RULES: HalalRule[] = [
@@ -78,7 +98,7 @@ export const HALAL_RULES: HalalRule[] = [
       'brandy',
       'alkoholholdig',
     ),
-    negatedBy: word('alkoholfri', 'alcohol free', 'uten alkohol', 'vineddik', 'wine vinegar'),
+    negatedBy: [...ALCOHOL_FREE_DRINK, ...word('wine vinegar', 'vin eddik')],
   },
   {
     id: 'e542',
@@ -89,7 +109,7 @@ export const HALAL_RULES: HalalRule[] = [
     id: 'gelatin',
     severity: 'uncertain',
     terms: compound('gelatin', 'gelatine'),
-    negatedBy: [...word('gelatinfri', 'gelatin free'), ...VEGETARIAN_CLAIM],
+    negatedBy: PLANT_GELATIN,
   },
   {
     id: 'e441',
@@ -137,7 +157,12 @@ export const HALAL_RULES: HalalRule[] = [
     id: 'alcohol-carrier',
     severity: 'uncertain',
     terms: word('alkohol', 'etanol', 'ethanol', 'alcohol', 'ethyl alcohol', 'etylalkohol'),
-    negatedBy: word('alkoholfri', 'alcohol free', 'uten alkohol', 'etanolfri'),
+    negatedBy: word('alcohol free', 'alkohol fri', 'uten alkohol'),
+  },
+  {
+    id: 'alcohol-free-drink',
+    severity: 'uncertain',
+    terms: ALCOHOL_FREE_DRINK,
   },
   {
     id: 'animal-fat',

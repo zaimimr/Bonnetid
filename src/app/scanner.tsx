@@ -8,6 +8,7 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { Disclaimer } from '@/components/halal/Disclaimer';
 import { AppText, Button, EmptyState, Screen } from '@/components/ui';
 import { isValidBarcode } from '@/api/openFoodFacts';
+import { normalizeScannedBarcode } from '@/lib/barcode';
 import { t } from '@/lib/i18n';
 import { track } from '@/lib/telemetry';
 import { useScanHistory } from '@/store/halalScans';
@@ -43,7 +44,7 @@ function ScannerScreen() {
 
   const onBarcodeScanned = useCallback(
     (result: BarcodeScanningResult) => {
-      const barcode = result.data.trim();
+      const barcode = normalizeScannedBarcode(result.data, result.type);
       if (lastScan.current === barcode || !isValidBarcode(barcode)) return;
       lastScan.current = barcode;
       setActive(false);

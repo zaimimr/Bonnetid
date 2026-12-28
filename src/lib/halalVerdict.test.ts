@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HALAL_ALLOWED_TAGS } from './halalAllowlist.ts';
 import { HALAL_RULE_IDS, HALAL_RULES, type HalalRuleId } from './halalRules.ts';
-import { normalizeIngredientText, tokenize } from './halalText.ts';
+import { maskPhrases, normalizeIngredientText, tokenize, tokenizeSegments } from './halalText.ts';
 import {
   evaluateIngredients,
   findRuleMatches,
@@ -29,6 +29,13 @@ const SILENT: [string, HalalRuleId][] = [
   ['solsikkeolje, rapsolje', 'animal-fat'],
   ['romtemperatur lagring', 'alcohol-drink'],
   ['mikrobiell løpe', 'rennet'],
+  ['wine vinegar, salt', 'alcohol-drink'],
+  ['red wine vinegar', 'alcohol-drink'],
+  ['alkoholfritt øl (vann, bygg)', 'alcohol-drink'],
+  ['alcohol-free beer', 'alcohol-drink'],
+  ['alcohol-free beer', 'alcohol-carrier'],
+  ['vegansk gelatin (agar)', 'gelatin'],
+  ['crème fraîche, salt', 'animal-fat'],
 ];
 
 const FIRING: [string, HalalRuleId][] = [
@@ -52,6 +59,8 @@ const FIRING: [string, HalalRuleId][] = [
   ['kalveløpe', 'rennet'],
   ['naturlig aroma (alkohol)', 'alcohol-carrier'],
   ['etanol', 'alcohol-carrier'],
+  ['alkoholfritt øl', 'alcohol-free-drink'],
+  ['non-alcoholic wine', 'alcohol-free-drink'],
   ['rødvin', 'alcohol-drink'],
   ['animalsk fett', 'animal-fat'],
   ['oksetalg', 'animal-fat'],
@@ -111,7 +120,49 @@ test('a finding beats allowlisted tags', () => {
 
 test('avoid wins over uncertain findings and survives an unreadable language', () => {
   assert.equal(evaluateIngredients({ text: 'svinefett, aroma', language: 'nb', tags: ['en:salt'] }).verdict, 'avoid');
-  assert.equal(evaluateIngredients({ text: 'svinefett, salt', language: 'fr', tags: [] }).verdict, 'avoid');
+  assert.equal(evaluateIngredients({ text: 'sel, E542', language: 'fr', tags: [] }).verdict, 'avoid');
+});
+
+test('words are not read in a language we cannot read, e-numbers are', () => {
+  for (const text of ['vinaigre de vin blanc, sel', 'moutarde (eau, vin blanc)', 'ham, lard, pork']) {
+    const result = evaluateIngredients({ text, language: 'fr', tags: ['en:salt'] });
+    assert.deepEqual([result.verdict, result.basis, result.findings], ['uncertain', 'unreadable-language', []], text);
+  }
+  const numbered = evaluateIngredients({ text: 'gélatine, colorant E120, vin', language: null, tags: [] });
+  assert.deepEqual([numbered.verdict, numbered.basis], ['uncertain', 'rules']);
+  assert.deepEqual(numbered.findings.map((finding) => [finding.ruleId, finding.matched]), [['e120-karmin', ['e120']]]);
+});
+
+test('an exception only covers its own words, never the rest of the list', () => {
+  const cases: [string, string[], string][] = [
+    ['sukker, rødvin, wine vinegar', ['en:sugar'], 'avoid'],
+    ['vann, sukker, vineddik, vin', ['en:water'], 'avoid'],
+    ['wine vinegar, wine', ['en:water'], 'avoid'],
+    ['alkoholfritt øl, øl', ['en:water'], 'avoid'],
+    ['alkoholfri, vin', ['en:water'], 'avoid'],
+    ['alkoholfritt øl, vann', ['en:water'], 'uncertain'],
+    ['alcohol free, aroma (alcohol)', ['en:water'], 'uncertain'],
+    ['uten alkohol, etanol', ['en:water'], 'uncertain'],
+    ['vegansk, gelatin', ['en:water'], 'uncertain'],
+    ['vegansk gelatin, fiskegelatin', ['en:water'], 'uncertain'],
+    ['gelatinfri, gelatin', ['en:water'], 'uncertain'],
+    ['mikrobiell løpe, kalveløpe', ['en:water'], 'uncertain'],
+  ];
+  for (const [text, tags, verdict] of cases) {
+    assert.equal(evaluateIngredients({ text, language: 'nb', tags }).verdict, verdict, text);
+  }
+});
+
+test('an exception does not reach across a comma or a bracket', () => {
+  assert.equal(fires('wine, vinegar', 'alcohol-drink'), true);
+  assert.equal(fires('wine (vinegar)', 'alcohol-drink'), true);
+  assert.equal(fires('uten, alkohol', 'alcohol-carrier'), true);
+  assert.deepEqual(tokenizeSegments('Vann, eddik (wine vinegar). E 120'), [['vann'], ['eddik'], ['wine', 'vinegar'], ['e120']]);
+  assert.deepEqual(maskPhrases([['red', 'wine', 'vinegar'], ['wine']], [{ text: 'wine vinegar', match: 'word' }]), ['red', '', '', 'wine']);
+});
+
+test('accented letters stay inside their word', () => {
+  assert.deepEqual(tokenize('Crème fraîche, maïs, Käse, süß'), ['crème', 'fraîche', 'maïs', 'käse', 'süß']);
 });
 
 test('a label in a language we cannot read is never clear', () => {
@@ -140,6 +191,33 @@ test('more label text never improves a verdict', () => {
   for (const [text] of FIRING) {
     const rank = verdictRank(evaluateIngredients({ text: `vann, sukker, ${text}`, language: 'nb', tags }).verdict);
     assert.equal(rank > base, true, text);
+  }
+});
+
+test('text added after a finding never removes it', () => {
+  const additions = [
+    'wine vinegar',
+    'vineddik',
+    'alkoholfri',
+    'alkoholfritt øl',
+    'alcohol free',
+    'uten alkohol',
+    'vegansk',
+    'vegetarian',
+    'plantebasert',
+    'gelatinfri',
+    'vegansk gelatin',
+    'mikrobiell løpe',
+  ];
+  const tags = ['en:water', 'en:sugar'];
+  for (const [text] of FIRING) {
+    const before = verdictRank(evaluateIngredients({ text: `vann, ${text}`, language: 'nb', tags }).verdict);
+    for (const addition of additions) {
+      for (const joined of [`vann, ${text}, ${addition}`, `${addition}, vann, ${text}`, `vann, ${text} (${addition})`]) {
+        const after = verdictRank(evaluateIngredients({ text: joined, language: 'nb', tags }).verdict);
+        assert.equal(after >= before, true, joined);
+      }
+    }
   }
 });
 

@@ -1,6 +1,6 @@
 import { HALAL_ALLOWED_TAGS } from './halalAllowlist.ts';
 import { HALAL_RULES, type HalalRule, type HalalRuleId, type RuleSeverity } from './halalRules.ts';
-import { matchAnyTerm, matchTerm, tokenize } from './halalText.ts';
+import { maskPhrases, matchAnyTerm, tokenize, tokenizeSegments } from './halalText.ts';
 
 export type HalalVerdict = 'clear' | 'uncertain' | 'avoid';
 
@@ -40,14 +40,12 @@ export function isReadableLanguage(language: string | null): boolean {
 }
 
 export function findRuleMatches(source: IngredientSource, rules: HalalRule[]): VerdictFinding[] {
-  const tokens = tokenize(source.text);
-  if (tokens.length === 0) return [];
+  const segments = tokenizeSegments(source.text);
+  if (segments.length === 0) return [];
 
   const findings: VerdictFinding[] = [];
   for (const rule of rules) {
-    const negated = rule.negatedBy?.some((term) => matchTerm(tokens, term) !== null) ?? false;
-    if (negated) continue;
-    const matched = matchAnyTerm(tokens, rule.terms);
+    const matched = matchAnyTerm(maskPhrases(segments, rule.negatedBy ?? []), rule.terms);
     if (matched.length === 0) continue;
     findings.push({
       ruleId: rule.id,
@@ -56,6 +54,16 @@ export function findRuleMatches(source: IngredientSource, rules: HalalRule[]): V
     });
   }
   return findings;
+}
+
+function isENumber(token: string): boolean {
+  return /^e\d{3}[a-z]?$/.test(token);
+}
+
+export function languageNeutralFindings(findings: VerdictFinding[]): VerdictFinding[] {
+  return findings
+    .map((finding) => ({ ...finding, matched: finding.matched.filter(isENumber) }))
+    .filter((finding) => finding.matched.length > 0);
 }
 
 export function unrecognisedTags(tags: string[], allowlist: ReadonlySet<string>): string[] {
@@ -78,7 +86,9 @@ export function evaluateIngredients(
     return { verdict: 'uncertain', basis: 'no-ingredients', findings: [], unrecognised: [] };
   }
 
-  const findings = findRuleMatches(source, rules);
+  const readable = isReadableLanguage(source.language);
+  const allFindings = findRuleMatches(source, rules);
+  const findings = readable ? allFindings : languageNeutralFindings(allFindings);
 
   if (findings.some((finding) => finding.severity === 'avoid')) {
     return { verdict: 'avoid', basis: 'rules', findings, unrecognised: [] };
@@ -88,7 +98,7 @@ export function evaluateIngredients(
     return { verdict: 'uncertain', basis: 'rules', findings, unrecognised: [] };
   }
 
-  if (!isReadableLanguage(source.language)) {
+  if (!readable) {
     return { verdict: 'uncertain', basis: 'unreadable-language', findings, unrecognised: [] };
   }
 
