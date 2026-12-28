@@ -32,6 +32,14 @@
     "title": "Hajj and Dhul Hijjah",
     "description": "Talbiyah, Arafah, takbir and qurbani"
   },
+  "morning": {
+    "title": "Morning",
+    "description": "Adhkar after Fajr"
+  },
+  "evening": {
+    "title": "Evening",
+    "description": "Adhkar after Asr"
+  },
   "answerMuezzin": {
     "title": "When the muezzin calls",
     "meaning": "There is no might and no power except with Allah.",
@@ -82,13 +90,15 @@
   "ayatAlKursi": {
     "title": "Ayat al-Kursi",
     "meaning": "Allah, there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
-    "source": "Quran 2:255. After the prayer: an-Nasa'i, as-Sunan al-Kubra 9848"
+    "source": "Quran 2:255. After the prayer: an-Nasa'i, as-Sunan al-Kubra 9848",
+    "sourceDaytime": "Quran 2:255. Morning and evening: al-Hakim, al-Mustadrak 1/562"
   },
   "muawwidhat": {
     "title": "The last three surahs",
     "meaning": "Al-Ikhlas: Say, He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born. Nor is there to Him any equivalent.\n\nAl-Falaq: Say, I seek refuge in the Lord of daybreak, from the evil of that which He created, and from the evil of darkness when it settles, and from the evil of the blowers in knots, and from the evil of an envier when he envies.\n\nAn-Nas: Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer, who whispers into the breasts of mankind, from among the jinn and mankind.",
     "note": "Recited once after every prayer.",
-    "source": "Quran 112-114. After the prayer: Sunan Abi Dawud 1523, Jami' at-Tirmidhi 2903"
+    "source": "Quran 112-114. After the prayer: Sunan Abi Dawud 1523, Jami' at-Tirmidhi 2903",
+    "sourceDaytime": "Quran 112-114. Morning and evening: Sunan Abi Dawud 5082, Jami' at-Tirmidhi 3575"
   },
   "helpMeRemember": {
     "title": "Help me remember You",
@@ -150,5 +160,45 @@
     "meaning": "May Allah accept from us and from you.",
     "note": "The Companions greeted each other like this when they met on Eid.",
     "source": "Fath al-Bari, from Jubayr ibn Nufayr"
+  },
+  "morningByYou": {
+    "title": "Allahumma bika asbahna",
+    "meaning": "O Allah, by You we enter the morning, and by You we enter the evening. By You we live, and by You we die, and to You is the resurrection."
+  },
+  "morningKingdom": {
+    "title": "Asbahna wa asbahal-mulku lillah",
+    "meaning": "We have entered the morning, and the dominion belongs to Allah this morning. All praise belongs to Allah. None has the right to be worshipped except Allah alone, without partner. His is the dominion and His is the praise, and He is over all things competent. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the hardship of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave."
+  },
+  "eveningByYou": {
+    "title": "Allahumma bika amsayna",
+    "meaning": "O Allah, by You we enter the evening, and by You we enter the morning. By You we live, and by You we die, and to You is the final return."
+  },
+  "eveningKingdom": {
+    "title": "Amsayna wa amsal-mulku lillah",
+    "meaning": "We have entered the evening, and the dominion belongs to Allah this evening. All praise belongs to Allah. None has the right to be worshipped except Allah alone, without partner. His is the dominion and His is the praise, and He is over all things competent. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the hardship of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave."
+  },
+  "sayyidAlIstighfar": {
+    "title": "Sayyid al-istighfar",
+    "meaning": "O Allah, You are my Lord. None has the right to be worshipped except You. You created me, and I am Your servant. I keep to my covenant with You and my promise to You as best I can. I seek refuge in You from the evil I have done. I acknowledge Your favour upon me, and I acknowledge my sin. So forgive me, for none forgives sins except You."
+  },
+  "protectionInHisName": {
+    "title": "Protection in Allah's name",
+    "meaning": "In the name of Allah, with whose name nothing on earth or in the heavens can harm, and He is the All-Hearing, the All-Knowing."
+  },
+  "pleasedWithAllah": {
+    "title": "Pleased with Allah",
+    "meaning": "I am pleased with Allah as Lord, with Islam as religion and with Muhammad as prophet."
+  },
+  "praiseHundred": {
+    "title": "Subhanallahi wa bihamdih",
+    "meaning": "Glory be to Allah, and praise be to Him."
+  },
+  "praiseAsHisCreation": {
+    "title": "Subhanallahi wa bihamdih, 'adada khalqih",
+    "meaning": "Glory be to Allah, and praise be to Him, as many times as the number of His creation, as much as pleases Him, as much as the weight of His throne and as much as the ink of His words."
+  },
+  "refugeInHisWords": {
+    "title": "Refuge in Allah's perfect words",
+    "meaning": "I seek refuge in the perfect words of Allah from the evil of what He has created."
   }
 }

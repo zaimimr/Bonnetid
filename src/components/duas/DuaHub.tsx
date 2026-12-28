@@ -9,14 +9,16 @@ import { ArabicText } from '@/components/duas/ArabicText';
 import { AppText, Card, IconTile, ListRow } from '@/components/ui';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEidMode } from '@/hooks/useEidMode';
-import { useFeature } from '@/hooks/useFeature';
+import { useFeature, useOptInFeature } from '@/hooks/useFeature';
 import { useHijriSeasonNow } from '@/hooks/useHijriSeason';
 import { useMosquePresence } from '@/hooks/useMosquePresence';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { zoneFor } from '@/hooks/usePrayerMonth';
 import {
   DUA_CATEGORIES,
+  daytimeDuaCategory,
   duaCategoryForNow,
+  isDaytimeCategory,
   duasIn,
   type DuaCategory,
   type DuaCategoryId,
@@ -104,6 +106,7 @@ function useHubCategories() {
   const { nextPrayer, todaySchedule } = usePrayerDay(now);
   const presence = useMosquePresence();
   const location = useActiveLocation();
+  const daytimeEnabled = useOptInFeature('dua-morning-evening');
   const { isoDate } = useActiveDayKeys(now);
   const presenceDetails = useMosque(presence?.mosque.org_nr ?? '', { enabled: presence != null });
   const presencePeriods = useMosqueJamatPeriods(presence?.mosque.org_nr ?? '', {
@@ -124,17 +127,19 @@ function useHubCategories() {
 
   const visible = DUA_CATEGORIES.filter(
     (entry) =>
-      !entry.season ||
-      entry.season === status?.id ||
-      (entry.season === 'eid' && (status != null || eidMode != null)),
+      (daytimeEnabled || !isDaytimeCategory(entry.id)) &&
+      (!entry.season ||
+        entry.season === status?.id ||
+        (entry.season === 'eid' && (status != null || eidMode != null))),
   );
-  const nowId = duaCategoryForNow({
-    eid: eidMode != null,
-    sinceAdhanMs: current ? now.getTime() - current.date.getTime() : null,
-    jamatAfterAdhanMs: current && jamatAt ? jamatAt.getTime() - current.date.getTime() : null,
-    atMosque: presence != null,
-    activeSeason: status?.isActive ? status.id : null,
-  });
+  const nowId =
+    duaCategoryForNow({
+      eid: eidMode != null,
+      sinceAdhanMs: current ? now.getTime() - current.date.getTime() : null,
+      jamatAfterAdhanMs: current && jamatAt ? jamatAt.getTime() - current.date.getTime() : null,
+      atMosque: presence != null,
+      activeSeason: status?.isActive ? status.id : null,
+    }) ?? (daytimeEnabled ? daytimeDuaCategory(todaySchedule, now.getTime()) : null);
   const featured = visible.find((entry) => entry.id === nowId) ?? null;
   return { featured, others: visible.filter((entry) => entry.id !== featured?.id) };
 }

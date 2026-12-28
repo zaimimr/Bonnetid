@@ -3,9 +3,9 @@ import json, os, re
 H = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(H, '..', '..', '..', 'src', 'components', 'duas', 'duaArtData.ts')
 SCENES = {'after-adhan': 'adhan', 'wudu-mosque': 'wudu', 'after-salah': 'etterBonnen',
-          'ramadan': 'ramadan', 'eid': 'eid', 'hajj': 'hajj'}
+          'ramadan': 'ramadan', 'eid': 'eid', 'hajj': 'hajj', 'morning': 'morgen', 'evening': 'kveld'}
 ROLES = {'#0E5A46': '{ink}', '#0C6B52': '{ink}', '#BF9C55': '{gold}', '#E6D8AC': '{goldSoft}',
-         '#E6D9BF': '{goldSoft}', '#D3E4DA': '{greenSoft}'}
+         '#E6D9BF': '{goldSoft}', '#D3E4DA': '{greenSoft}', '#D3A462': '{gold}', '#D6A383': '{gold}'}
 
 src = open(os.path.join(H, 'line3.js')).read()
 line = json.loads(src[src.index('=') + 1:].strip().rstrip(';'))

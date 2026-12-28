@@ -32,6 +32,14 @@
     "title": "Hajj og Dhul-Hijjah",
     "description": "Talbiyah, Arafah, takbir og qurbani"
   },
+  "morning": {
+    "title": "Morgen",
+    "description": "Adhkar etter Fajr"
+  },
+  "evening": {
+    "title": "Kveld",
+    "description": "Adhkar etter Asr"
+  },
   "answerMuezzin": {
     "title": "Når muezzinen kaller",
     "meaning": "Det finnes ingen kraft og ingen styrke unntatt hos Allah.",
@@ -82,13 +90,15 @@
   "ayatAlKursi": {
     "title": "Ayat al-Kursi",
     "meaning": "Allah, ingen har rett til å tilbes unntatt Ham, Den Levende, Den som opprettholder alt. Verken slummer eller søvn tar Ham. Hans er alt i himlene og på jorden. Hvem kan gå i forbønn hos Ham uten Hans tillatelse? Han vet hva som ligger foran dem og hva som ligger bak dem, og de fatter ingenting av Hans kunnskap unntatt det Han vil. Hans trone omfatter himlene og jorden, og å bevare dem tretter Ham ikke. Han er Den Opphøyde, Den Veldige.",
-    "source": "Koranen 2:255. Etter bønnen: an-Nasa'i, as-Sunan al-Kubra 9848"
+    "source": "Koranen 2:255. Etter bønnen: an-Nasa'i, as-Sunan al-Kubra 9848",
+    "sourceDaytime": "Koranen 2:255. Morgen og kveld: al-Hakim, al-Mustadrak 1/562"
   },
   "muawwidhat": {
     "title": "De tre siste surene",
     "meaning": "Al-Ikhlas: Si: Han er Allah, Den Ene. Allah, Den alle trenger. Han har ikke fått barn og er ikke født. Og ingen er Hans like.\n\nAl-Falaq: Si: Jeg søker tilflukt hos morgengryets Herre, mot ondskapen i det Han har skapt, mot ondskapen i mørket når det senker seg, mot ondskapen hos dem som blåser på knuter, og mot ondskapen hos den misunnelige når han misunner.\n\nAn-Nas: Si: Jeg søker tilflukt hos menneskenes Herre, menneskenes Konge, menneskenes Gud, mot ondskapen hos hviskeren som trekker seg unna, han som hvisker i menneskenes bryst, blant jinn og mennesker.",
     "note": "Leses én gang etter hver bønn.",
-    "source": "Koranen 112-114. Etter bønnen: Sunan Abi Dawud 1523, Jami' at-Tirmidhi 2903"
+    "source": "Koranen 112-114. Etter bønnen: Sunan Abi Dawud 1523, Jami' at-Tirmidhi 2903",
+    "sourceDaytime": "Koranen 112-114. Morgen og kveld: Sunan Abi Dawud 5082, Jami' at-Tirmidhi 3575"
   },
   "helpMeRemember": {
     "title": "Hjelp meg å minnes Deg",
@@ -150,5 +160,45 @@
     "meaning": "Må Allah ta imot fra oss og fra dere.",
     "note": "Følgesvennene hilste hverandre slik når de møttes på Eid.",
     "source": "Fath al-Bari, fra Jubayr ibn Nufayr"
+  },
+  "morningByYou": {
+    "title": "Allahumma bika asbahna",
+    "meaning": "Allah, ved Deg går vi inn i morgenen, og ved Deg går vi inn i kvelden. Ved Deg lever vi, og ved Deg dør vi, og til Deg er oppstandelsen."
+  },
+  "morningKingdom": {
+    "title": "Asbahna wa asbahal-mulku lillah",
+    "meaning": "Vi har gått inn i morgenen, og herredømmet tilhører Allah denne morgenen. All lovprisning tilhører Allah. Ingen har rett til å tilbes unntatt Allah alene, uten partner. Hans er herredømmet og Hans er lovprisningen, og Han har makt over alle ting. Min Herre, jeg ber Deg om det gode i denne dagen og det gode som kommer etter den, og jeg søker tilflukt hos Deg mot det onde i denne dagen og det onde som kommer etter den. Min Herre, jeg søker tilflukt hos Deg mot latskap og en tung alderdom. Min Herre, jeg søker tilflukt hos Deg mot straff i Ilden og straff i graven."
+  },
+  "eveningByYou": {
+    "title": "Allahumma bika amsayna",
+    "meaning": "Allah, ved Deg går vi inn i kvelden, og ved Deg går vi inn i morgenen. Ved Deg lever vi, og ved Deg dør vi, og til Deg er hjemkomsten."
+  },
+  "eveningKingdom": {
+    "title": "Amsayna wa amsal-mulku lillah",
+    "meaning": "Vi har gått inn i kvelden, og herredømmet tilhører Allah denne kvelden. All lovprisning tilhører Allah. Ingen har rett til å tilbes unntatt Allah alene, uten partner. Hans er herredømmet og Hans er lovprisningen, og Han har makt over alle ting. Min Herre, jeg ber Deg om det gode i denne natten og det gode som kommer etter den, og jeg søker tilflukt hos Deg mot det onde i denne natten og det onde som kommer etter den. Min Herre, jeg søker tilflukt hos Deg mot latskap og en tung alderdom. Min Herre, jeg søker tilflukt hos Deg mot straff i Ilden og straff i graven."
+  },
+  "sayyidAlIstighfar": {
+    "title": "Sayyid al-istighfar",
+    "meaning": "Allah, Du er min Herre. Ingen har rett til å tilbes unntatt Deg. Du skapte meg, og jeg er Din tjener. Jeg holder meg til min pakt med Deg og mitt løfte til Deg så godt jeg kan. Jeg søker tilflukt hos Deg mot det onde jeg har gjort. Jeg erkjenner Din nåde mot meg, og jeg erkjenner min synd. Tilgi meg, for ingen tilgir synder unntatt Du."
+  },
+  "protectionInHisName": {
+    "title": "Beskyttelse i Allahs navn",
+    "meaning": "I Allahs navn. Med Hans navn kan ingenting skade, verken på jorden eller i himmelen, og Han er Den Hørende, Den Allvitende."
+  },
+  "pleasedWithAllah": {
+    "title": "Tilfreds med Allah",
+    "meaning": "Jeg er tilfreds med Allah som Herre, med islam som religion og med Muhammad som profet."
+  },
+  "praiseHundred": {
+    "title": "Subhanallahi wa bihamdih",
+    "meaning": "Allah er hevet over alle mangler, og all lovprisning tilhører Ham."
+  },
+  "praiseAsHisCreation": {
+    "title": "Subhanallahi wa bihamdih, 'adada khalqih",
+    "meaning": "Allah er hevet over alle mangler, og all lovprisning tilhører Ham, like mange ganger som tallet på Hans skapninger, så mye som behager Ham, så tungt som Hans trone veier og så mye som blekket til Hans ord."
+  },
+  "refugeInHisWords": {
+    "title": "Tilflukt i Allahs fullkomne ord",
+    "meaning": "Jeg søker tilflukt i Allahs fullkomne ord mot det onde i det Han har skapt."
   }
 }

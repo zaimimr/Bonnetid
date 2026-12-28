@@ -32,6 +32,14 @@
     "title": "الحج وذو الحجة",
     "description": "التلبية وعرفة والتكبير والأضحية"
   },
+  "morning": {
+    "title": "أذكار الصباح",
+    "description": "بعد الفجر"
+  },
+  "evening": {
+    "title": "أذكار المساء",
+    "description": "بعد العصر"
+  },
   "answerMuezzin": {
     "title": "عند سماع المؤذن",
     "meaning": "",
@@ -82,13 +90,15 @@
   "ayatAlKursi": {
     "title": "آية الكرسي",
     "meaning": "",
-    "source": "القرآن 2:255. بعد الصلاة: النسائي، السنن الكبرى 9848"
+    "source": "القرآن 2:255. بعد الصلاة: النسائي، السنن الكبرى 9848",
+    "sourceDaytime": "القرآن 2:255. الصباح والمساء: الحاكم، المستدرك 1/562"
   },
   "muawwidhat": {
     "title": "المعوذات",
     "meaning": "",
     "note": "تُقرأ مرة واحدة بعد كل صلاة.",
-    "source": "القرآن 112-114. بعد الصلاة: سنن أبي داود 1523، جامع الترمذي 2903"
+    "source": "القرآن 112-114. بعد الصلاة: سنن أبي داود 1523، جامع الترمذي 2903",
+    "sourceDaytime": "القرآن 112-114. الصباح والمساء: سنن أبي داود 5082، جامع الترمذي 3575"
   },
   "helpMeRemember": {
     "title": "أعنّي على ذكرك",
@@ -150,5 +160,45 @@
     "meaning": "",
     "note": "كان الصحابة يهنّئ بعضهم بعضًا بهذا إذا التقوا يوم العيد.",
     "source": "فتح الباري، عن جبير بن نفير"
+  },
+  "morningByYou": {
+    "title": "اللهم بك أصبحنا",
+    "meaning": ""
+  },
+  "morningKingdom": {
+    "title": "أصبحنا وأصبح الملك لله",
+    "meaning": ""
+  },
+  "eveningByYou": {
+    "title": "اللهم بك أمسينا",
+    "meaning": ""
+  },
+  "eveningKingdom": {
+    "title": "أمسينا وأمسى الملك لله",
+    "meaning": ""
+  },
+  "sayyidAlIstighfar": {
+    "title": "سيد الاستغفار",
+    "meaning": ""
+  },
+  "protectionInHisName": {
+    "title": "بسم الله الذي لا يضر مع اسمه شيء",
+    "meaning": ""
+  },
+  "pleasedWithAllah": {
+    "title": "رضيت بالله ربًّا",
+    "meaning": ""
+  },
+  "praiseHundred": {
+    "title": "سبحان الله وبحمده",
+    "meaning": ""
+  },
+  "praiseAsHisCreation": {
+    "title": "سبحان الله وبحمده عدد خلقه",
+    "meaning": ""
+  },
+  "refugeInHisWords": {
+    "title": "أعوذ بكلمات الله التامات",
+    "meaning": ""
   }
 }
