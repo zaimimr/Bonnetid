@@ -15,6 +15,7 @@
   "hasNotAddedTimes": "{{name}} نے ابھی عید کی نماز کے اوقات شامل نہیں کیے۔",
   "fridayPrayer": "نمازِ جمعہ",
   "contact": "رابطہ",
+  "reportWrongTime": "غلط وقت کی اطلاع دیں",
   "areYouMosqueAdmin": "کیا آپ مسجد کے منتظم ہیں؟",
   "jamaatTimesApplyTo": "جماعت کے اوقات {{start_date}} سے {{end_date}} تک",
   "updated": "تازہ کاری {{updatedLabel}}",

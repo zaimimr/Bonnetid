@@ -34,6 +34,7 @@ export type MosqueJummah = {
   id: number;
   mosque: string | null;
   jummah: string;
+  updated_at?: string | null;
 };
 
 export type MosqueJamat = {

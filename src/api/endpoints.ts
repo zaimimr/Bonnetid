@@ -213,11 +213,12 @@ function toAsrMethod(value: number | null): Mosque['asr_method'] {
   return 'NONE';
 }
 
-function toJummah(row: { id: number; mosque_id: string | null; jummah: string }): MosqueJummah {
+function toJummah(row: JummahRow): MosqueJummah {
   return {
     id: row.id,
     mosque: row.mosque_id,
     jummah: hhmm(row.jummah) ?? row.jummah,
+    updated_at: row.updated_at ?? null,
   };
 }
 
@@ -287,7 +288,7 @@ function toMosque(
   };
 }
 
-type JummahRow = { id: number; mosque_id: string | null; jummah: string };
+type JummahRow = { id: number; mosque_id: string | null; jummah: string; updated_at?: string | null };
 
 type JamatEmbedRow = JamatPeriodRow & { mosque_jummah: JummahRow[] };
 
@@ -297,7 +298,7 @@ type MosqueEmbedRow = MosqueRow & {
   mosque_jamatperiode: JamatEmbedRow[];
 };
 
-const MOSQUE_EMBED_COLUMNS = `${MOSQUE_COLUMNS}, location_postnumber(post_no, post_name, location_iso), mosque_jummah(id, mosque_id, jummah, jamat_id), mosque_jamatperiode(${JAMAT_COLUMNS}, mosque_jummah(id, mosque_id, jummah))`;
+const MOSQUE_EMBED_COLUMNS = `${MOSQUE_COLUMNS}, location_postnumber(post_no, post_name, location_iso), mosque_jummah(id, mosque_id, jummah, jamat_id, updated_at), mosque_jamatperiode(${JAMAT_COLUMNS}, mosque_jummah(id, mosque_id, jummah, updated_at))`;
 
 function mergeJummah(...lists: MosqueJummah[][]): MosqueJummah[] {
   const byTime = new Map<string, MosqueJummah>();
@@ -357,7 +358,7 @@ export async function fetchMosque(orgNr: string): Promise<Mosque> {
 export async function fetchMosqueJamatPeriods(orgNr: string): Promise<MosqueJamat[]> {
   const { data, error } = await supabase
     .from('mosque_jamatperiode')
-    .select(`${JAMAT_COLUMNS}, mosque_jummah(id, mosque_id, jummah)`)
+    .select(`${JAMAT_COLUMNS}, mosque_jummah(id, mosque_id, jummah, updated_at)`)
     .eq('mosque_id', orgNr)
     .order('start_date');
   if (error) throw error;

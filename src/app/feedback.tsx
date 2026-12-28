@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import * as Device from 'expo-device';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { AppText, Button, Card, SegmentedControl, Screen, TextField } from '@/components/ui';
 import { useRefresh } from '@/hooks/useRefresh';
@@ -13,7 +13,7 @@ import { useActiveLocation, useActiveMosque, useIsCalculatedMode } from '@/store
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 
-const KINDS: { value: FeedbackKind; label: string }[] = [
+const KINDS: { value: Exclude<FeedbackKind, 'Feil tid'>; label: string }[] = [
   { value: 'Feil', label: t('feedback.bug') },
   { value: 'Forslag', label: t('feedback.idea') },
   { value: 'Ros', label: t('feedback.praise') },
@@ -37,14 +37,16 @@ export default function FeedbackScreen() {
   const location = useActiveLocation();
   const calculated = useIsCalculatedMode();
   const mosque = useActiveMosque();
-  const [kind, setKind] = useState<FeedbackKind>('Forslag');
+  const report = useLocalSearchParams<{ mosque?: string; orgNr?: string; times?: string }>();
+  const reporting = report.mosque != null;
+  const [kind, setKind] = useState<FeedbackKind>(reporting ? 'Feil tid' : 'Forslag');
   const [text, setText] = useState('');
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
 
   useEffect(() => {
-    track('feedback_opened');
-  }, []);
+    track('feedback_opened', { source: reporting ? 'mosque' : 'app' });
+  }, [reporting]);
 
   useEffect(() => {
     if (unread > 0) void markRead();
@@ -53,7 +55,15 @@ export default function FeedbackScreen() {
   const submit = async () => {
     if (status === 'sending') return;
     setStatus('sending');
-    const message = hasTicket
+    const message = reporting
+      ? formatFeedback(kind, text, {
+          moské: report.mosque ?? '',
+          orgnr: report.orgNr ?? '',
+          'viste tider': report.times ?? '',
+          versjon: appVersion(),
+          plattform: `${Platform.OS} ${Platform.Version}`,
+        })
+      : hasTicket
       ? text.trim()
       : formatFeedback(kind, text, {
           versjon: appVersion(),
@@ -125,7 +135,14 @@ export default function FeedbackScreen() {
         )}
 
         <Card rounded="xl" style={{ gap: spacing.md }}>
-          {!hasTicket && <SegmentedControl value={kind} options={KINDS} onChange={setKind} />}
+          {reporting && (
+            <AppText size="sm" tone="textSecondary">
+              {t('feedback.mosqueOwnsTimes')}
+            </AppText>
+          )}
+          {!hasTicket && !reporting && (
+            <SegmentedControl value={kind as (typeof KINDS)[number]['value']} options={KINDS} onChange={setKind} />
+          )}
           <TextField
             multiline
             value={text}
@@ -134,7 +151,9 @@ export default function FeedbackScreen() {
               if (status !== 'sending') setStatus('idle');
             }}
             placeholder={
-              hasTicket
+              reporting
+                ? t('feedback.whichTimeIsWrong')
+                : hasTicket
                 ? t('feedback.writeAReply')
                 : t('feedback.whatWouldYouLike')
             }

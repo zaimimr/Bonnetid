@@ -15,6 +15,7 @@
   "hasNotAddedTimes": "{{name}} har ikke lagt inn tider for Eid-bønnen ennå.",
   "fridayPrayer": "Fredagsbønn",
   "contact": "Kontakt",
+  "reportWrongTime": "Meld feil tid",
   "areYouMosqueAdmin": "Er du moskéadmin?",
   "jamaatTimesApplyTo": "Jamaat gjelder {{start_date}} til {{end_date}}",
   "updated": "Oppdatert {{updatedLabel}}",

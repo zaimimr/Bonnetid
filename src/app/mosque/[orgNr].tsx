@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { ActionSheetIOS, Linking, Platform, Pressable, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { useMosque, useMosqueJamatPeriods, usePrayerTimes } from '@/api/queries';
 import { toPreference, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
@@ -12,7 +12,7 @@ import type { Mosque, MosqueJamat } from '@/api/types';
 import { MosqueAnnouncement } from '@/components/mosque/MosqueAnnouncement';
 import { MosqueLogo } from '@/components/mosque/MosqueLogo';
 import { MosqueSelectAction } from '@/components/mosque/MosqueSelectAction';
-import { AppText, Card, ErrorState, ListRow, Screen, SectionHeader, Skeleton } from '@/components/ui';
+import { AppText, Card, Divider, ErrorState, ListRow, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { openVipps } from '@/lib/mosqueDonations';
 import { mosqueAddressLine } from '@/lib/mosqueAddress';
 import { useFeature } from '@/hooks/useFeature';
@@ -75,6 +75,7 @@ const JAMAT_PRAYERS = ['fajr', 'duhr', 'asr', 'maghrib', 'isha'] as const;
 
 function MosqueDetail({ mosque }: { mosque: Mosque }) {
   const theme = useTheme();
+  const router = useRouter();
   const donationEnabled = useFeature('mosque-donation');
   const { scale, isStacked } = useFontScale();
   const { isWide } = useResponsive();
@@ -376,7 +377,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
 
       {mosque.jummah.length > 0 && (
         <View>
-          <SectionHeader title={JUMUAH} />
+          <SectionHeader title={JUMUAH} subtitle={jummahSubtitle(mosque.jummah)} />
           <Card padding="sm" rounded="xl">
             {mosque.jummah.map((entry, index) => (
               <ListRow
@@ -443,6 +444,26 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
 
       <Card padding="sm" rounded="xl">
         <ListRow
+          title={t('mosque.reportWrongTime')}
+          leading={<Icon name="warning-circle" size={20} color={theme.colors.primary} />}
+          trailing={<Icon name="caret-right" size={18} color={theme.colors.textMuted} />}
+          onPress={() =>
+            router.push({
+              pathname: '/feedback',
+              params: {
+                mosque: mosque.name,
+                orgNr: mosque.org_nr,
+                times: [
+                  ...jamatRows.map((row) => `${row.name} ${row.adhan ?? '-'}/${row.jamat ?? '-'}`),
+                  ...mosque.jummah.map((entry) => `Jumuah ${entry.jummah}`),
+                ].join(', '),
+              },
+            })
+          }
+          style={{ paddingHorizontal: spacing.md }}
+        />
+        <Divider />
+        <ListRow
           title={t('mosque.areYouMosqueAdmin')}
           leading={<Icon name="gear-six" size={20} color={theme.colors.primary} />}
           trailing={<Icon name="arrow-square-out" size={18} color={theme.colors.textMuted} />}
@@ -455,6 +476,15 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
       </Card>
     </View>
   );
+}
+
+function jummahSubtitle(jummah: Mosque['jummah']): string | undefined {
+  const latest = jummah
+    .map((entry) => (entry.updated_at ? new Date(entry.updated_at) : null))
+    .filter((date): date is Date => date != null && !Number.isNaN(date.getTime()))
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  if (!latest) return undefined;
+  return t('mosque.updated', { updatedLabel: `${formatGregorianShort(latest)} ${latest.getFullYear()}` });
 }
 
 function jamatSubtitle(jamat: MosqueJamat | null | undefined): string | undefined {

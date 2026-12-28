@@ -1,7 +1,7 @@
 const API_HOST = 'https://eu.i.posthog.com';
 const CONFIG_HOST = 'https://eu-assets.i.posthog.com';
 
-export type FeedbackKind = 'Feil' | 'Forslag' | 'Ros' | 'Annet';
+export type FeedbackKind = 'Feil' | 'Forslag' | 'Ros' | 'Annet' | 'Feil tid';
 
 export type SupportMessage = {
   id: string;
