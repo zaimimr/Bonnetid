@@ -4,18 +4,29 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import makeWASocket, { useMultiFileAuthState } from 'baileys';
 import pino from 'pino';
-import qrcode from 'qrcode-terminal';
+import QRCode from 'qrcode';
 
 const POSTHOG = 'https://eu.posthog.com';
 const PROJECT = 292238;
 const STATE_DIR = path.join(os.homedir(), 'Library/Application Support/bonnetid-whatsapp');
 const AUTH_DIR = path.join(STATE_DIR, 'auth');
 const CONFIG_FILE = path.join(STATE_DIR, 'config.json');
+const PAIR_PAGE = path.join(STATE_DIR, 'pair.html');
 const TICKETS_FILE = path.join(STATE_DIR, 'tickets.json');
 const SNIPPET_LENGTH = 500;
 
 const [command, ...flags] = process.argv.slice(2);
 const printOnly = flags.includes('--print');
+
+function writePairPage(body) {
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.writeFileSync(PAIR_PAGE, `<meta charset="utf-8"><meta http-equiv="refresh" content="2"><body style="display:grid;place-items:center;height:100vh;margin:0;font:24px system-ui">${body}`);
+}
+
+async function showQr(qr) {
+  console.log(await QRCode.toString(qr, { type: 'terminal', small: true }));
+  writePairPage(`<img width="420" src="${await QRCode.toDataURL(qr, { width: 840 })}">`);
+}
 
 function readJson(file) {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
@@ -55,7 +66,7 @@ async function openWhatsApp({ pairing }) {
     const timeout = setTimeout(() => reject(new Error('WhatsApp did not connect in time')), pairing ? 180_000 : 60_000);
     sock.ev.on('connection.update', ({ connection, qr }) => {
       if (qr && !pairing) reject(new Error('Not paired. Run: npm run pair'));
-      if (qr && pairing) qrcode.generate(qr, { small: true });
+      if (qr && pairing) showQr(qr);
       if (connection === 'open') {
         clearTimeout(timeout);
         resolve();
@@ -83,11 +94,18 @@ async function send(messages) {
 async function pair() {
   const sock = await openWhatsApp({ pairing: true });
   const groups = Object.values(await sock.groupFetchAllParticipating()).sort((a, b) => a.subject.localeCompare(b.subject));
+  writePairPage('Koblet til');
   groups.forEach((group, index) => console.log(`${index + 1}. ${group.subject}`));
-  const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const group = groups[Number(await prompt.question('Group number: ')) - 1];
-  prompt.close();
-  if (!group) throw new Error('No such group');
+  let group = groups.find((candidate) => candidate.subject === flags[0]);
+  if (!group && process.stdin.isTTY) {
+    const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
+    group = groups[Number(await prompt.question('Group number: ')) - 1];
+    prompt.close();
+  }
+  if (!group) {
+    await sock.disconnect();
+    return;
+  }
   writeJson(CONFIG_FILE, { groupJid: group.id, groupName: group.subject });
   console.log(`Posting to "${group.subject}"`);
   await sock.disconnect();
