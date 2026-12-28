@@ -18,7 +18,7 @@ import { usePrayerLog } from '@/store/prayerLog';
 import { usePrayerTrackerEnabled } from '@/store/settings';
 import { BELL_SIZE, PrayerBell } from './PrayerBell';
 import { PrayerIcon } from './PrayerIcon';
-import { TimeCell, TimeCellRow, TIME_COLUMN_WIDTH, useTimeColumnWidth } from './TimeCell';
+import { TimeCell, TimeCellRow, useTimeColumnWidth } from './TimeCell';
 
 export type { JamatTimes };
 
@@ -45,7 +45,7 @@ export type PrayerTimesCardProps = {
 };
 
 const CHECK_SIZE = 24;
-const CROWDED_COLUMN_WIDTH = 54;
+const CROWDED_COLUMN_SAVING = 10;
 
 export function PrayerTimesCard({
   schedule,
@@ -80,7 +80,7 @@ export function PrayerTimesCard({
   const crowded = hasJamat && showBells && showStatus && !stacked;
   const baseColumnWidth = useTimeColumnWidth();
   const columnWidth = scaleWidth(
-    crowded ? baseColumnWidth - (TIME_COLUMN_WIDTH - CROWDED_COLUMN_WIDTH) : baseColumnWidth,
+    crowded ? baseColumnWidth - CROWDED_COLUMN_SAVING : baseColumnWidth,
     scale,
   );
   const rowGap = stacked || crowded ? spacing.sm : spacing.md;

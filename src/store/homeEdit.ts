@@ -3,7 +3,7 @@ import { customizationChanges, type Customization } from '@/lib/customization';
 import { track } from '@/lib/telemetry';
 import { useSettings } from '@/store/settings';
 
-export type HomeEditSource = 'link' | 'long_press' | 'tab_long_press' | 'settings';
+export type HomeEditSource = 'link' | 'long_press' | 'tab_long_press' | 'settings' | 'explore';
 
 type HomeEditState = {
   editing: boolean;

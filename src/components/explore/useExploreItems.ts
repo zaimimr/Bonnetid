@@ -28,7 +28,7 @@ export function useExploreItems(): ExploreItem[] {
   const duas = useFeature('duas');
   const tasbih = useFeature('tasbih');
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled);
-  const setEditing = useHomeEdit((state) => state.setEditing);
+  const openEditor = useHomeEdit((state) => state.open);
 
   const items: Record<DiscoverId, Omit<ExploreItem, 'id'>> = {
     tracker: {
@@ -85,7 +85,7 @@ export function useExploreItems(): ExploreItem[] {
       title: t('customize.customize'),
       body: t('whatsNew.customizeBody'),
       open: () => {
-        setEditing(true);
+        openEditor('explore');
         router.navigate('/');
       },
     },
