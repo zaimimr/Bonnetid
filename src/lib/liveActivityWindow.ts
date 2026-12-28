@@ -1,4 +1,4 @@
-import { statusOf, type PrayerLog } from './prayerLog';
+import { isMarked, type PrayerLog } from './prayerLog';
 import type { PrayerEntry } from './prayerSchedule';
 
 export type ActivityDay = {
@@ -62,14 +62,14 @@ export function resolveActivityWindow(
   if (index < 0) return null;
 
   const { isoDate, entry } = prayers[index];
-  if (statusOf(log, isoDate, entry.name) !== null) return null;
+  if (isMarked(log, isoDate, entry.name)) return null;
 
   const windowEnd = windowEndOf(prayers, index);
   const inWindow = time < windowEnd.getTime();
 
   const successor = prayers[index + 1] ?? null;
   const next =
-    successor && statusOf(log, successor.isoDate, successor.entry.name) === null
+    successor && !isMarked(log, successor.isoDate, successor.entry.name)
       ? {
           isoDate: successor.isoDate,
           prayer: successor.entry,

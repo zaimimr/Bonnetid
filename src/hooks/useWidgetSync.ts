@@ -29,7 +29,7 @@ import {
 import { isoDateKey, parseDayKey, todayKey } from '@/lib/time';
 import { buildSnapshot, snapshotIsEmpty, widgetPrayerLabel } from '@/lib/widgetSnapshot';
 import { usePrayerLog } from '@/store/prayerLog';
-import { useActiveLocation, useActiveMosque, useSettings } from '@/store/settings';
+import { useActiveLocation, useActiveMosque, useExemptMode, useSettings } from '@/store/settings';
 
 const SNAPSHOT_DAYS = 30;
 
@@ -57,7 +57,8 @@ export function useWidgetSync(now: Date) {
   const clock12 = useClockStyle() === '12';
   const liveActivityEnabled = useSettings((state) => state.liveActivityEnabled);
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled);
-  const lockScreenEnabled = liveActivityEnabled && trackerEnabled;
+  const exempt = useExemptMode();
+  const lockScreenEnabled = liveActivityEnabled && trackerEnabled && !exempt;
   const mosqueDetails = useMosque(mosque?.orgNr ?? '', { enabled: mosque != null });
   const jamatPeriods = useMosqueJamatPeriods(mosque?.orgNr ?? '', { enabled: mosque != null });
   const mosqueList = useMosques();
@@ -216,6 +217,7 @@ export function useWidgetSync(now: Date) {
 function useLiveActivitySync(locationName: string, days: SnapshotDayInput[], now: Date) {
   const enabled = useSettings((state) => state.liveActivityEnabled);
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled);
+  const exempt = useExemptMode();
   const log = usePrayerLog((state) => state.log);
   const applied = useRef<string | null>(null);
 
@@ -259,7 +261,7 @@ function useLiveActivitySync(locationName: string, days: SnapshotDayInput[], now
         prayerKind: window.prayer.name,
         prayerAt: window.prayer.date.getTime() / 1000,
         windowEnd: window.windowEnd.getTime() / 1000,
-        showMarkButtons: trackerEnabled,
+        showMarkButtons: trackerEnabled && !exempt,
         nextIsoDate: next?.isoDate ?? '',
         nextLabel: next ? widgetPrayerLabel(next.isoDate, next.prayer.name, next.prayer.label) : '',
         nextKind: next?.prayer.name ?? '',
@@ -275,5 +277,5 @@ function useLiveActivitySync(locationName: string, days: SnapshotDayInput[], now
         });
       });
     };
-  }, [window, locationName, days, trackerEnabled]);
+  }, [window, locationName, days, trackerEnabled, exempt]);
 }

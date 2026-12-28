@@ -36,6 +36,7 @@ import { WatchAppHost } from '@/components/watch/WatchAppHost';
 import { useWidgetSync } from '@/hooks/useWidgetSync';
 import { useSavedMosqueName } from '@/hooks/useSavedMosqueName';
 import { useNow } from '@/hooks/useNow';
+import { useExemptSync } from '@/hooks/useExemptSync';
 import { usePrayerLogSync } from '@/hooks/usePrayerLogSync';
 import { useSession } from '@/store/session';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
@@ -102,6 +103,7 @@ function RootNavigator() {
   useSavedMosqueName();
   useJamatFreshness(now);
   usePrayerLogSync(now);
+  useExemptSync(now);
 
   const [fontsLoaded, fontError] = useFonts({
     AmiriQuran_400Regular,

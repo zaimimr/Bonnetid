@@ -1,7 +1,7 @@
 import type { PrayerEntry, PrayerName } from './prayerSchedule';
 import { isoDateKey, osloDayStart } from './time.ts';
 
-export type PrayerStatus = 'prayed' | 'skipped';
+export type PrayerStatus = 'prayed' | 'skipped' | 'exempt';
 
 export type PrayerLogEntry = {
   status: PrayerStatus | null;
@@ -27,6 +27,11 @@ export function parsePrayerLogKey(key: string): { isoDate: string; prayer: strin
 
 export function statusOf(log: PrayerLog, isoDate: string, prayer: string): PrayerStatus | null {
   return log[prayerLogKey(isoDate, prayer)]?.status ?? null;
+}
+
+export function isMarked(log: PrayerLog, isoDate: string, prayer: string): boolean {
+  const status = statusOf(log, isoDate, prayer);
+  return status === 'prayed' || status === 'skipped';
 }
 
 export function mergePrayerLogs(...logs: PrayerLog[]): PrayerLog {
@@ -64,7 +69,7 @@ export function prayerLogsEqual(a: PrayerLog, b: PrayerLog): boolean {
 }
 
 function isStatus(value: unknown): value is PrayerStatus | null {
-  return value === null || value === 'prayed' || value === 'skipped';
+  return value === null || value === 'prayed' || value === 'skipped' || value === 'exempt';
 }
 
 export function parsePrayerLog(json: string | null | undefined): PrayerLog {
@@ -151,4 +156,42 @@ export function weekColumns(
     });
     return { isoDate, isToday, isFuture, cells };
   });
+}
+
+export function isDue(cell: WeekCell): boolean {
+  return cell.started && cell.status !== 'prayed' && cell.status !== 'exempt';
+}
+
+function shiftIsoDate(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function exemptMarks(
+  log: PrayerLog,
+  sinceIso: string,
+  todayIso: string,
+  todaySchedule: PrayerEntry[],
+  now: Date,
+  retentionDays = PRAYER_LOG_RETENTION_DAYS,
+): PrayerLog {
+  const time = now.getTime();
+  const earliest = shiftIsoDate(todayIso, 1 - retentionDays);
+  const marks: PrayerLog = {};
+  for (
+    let isoDate = sinceIso > earliest ? sinceIso : earliest;
+    isoDate <= todayIso;
+    isoDate = shiftIsoDate(isoDate, 1)
+  ) {
+    for (const prayer of TRACKED_PRAYERS) {
+      if (isoDate === todayIso) {
+        const entry = todaySchedule.find((item) => item.name === prayer);
+        if (!entry || entry.date.getTime() > time) continue;
+      }
+      if (statusOf(log, isoDate, prayer) !== null) continue;
+      marks[prayerLogKey(isoDate, prayer)] = { status: 'exempt', at: time };
+    }
+  }
+  return marks;
 }

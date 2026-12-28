@@ -97,6 +97,7 @@ type SettingsState = {
   notificationPrayerSounds: PrayerSoundChoices;
   endReminderEnabled: boolean;
   prayerTrackerEnabled: boolean;
+  exemptSince: string | null;
   liveActivityEnabled: boolean;
   widgetShowJamat: boolean;
   ramadanRemindersEnabled: boolean;
@@ -162,6 +163,7 @@ type SettingsState = {
   setPrayerBell: (prayer: NotifiablePrayer, mode: BellMode) => void;
   setEndReminderEnabled: (enabled: boolean) => void;
   setPrayerTrackerEnabled: (enabled: boolean) => void;
+  setExemptSince: (isoDate: string | null) => void;
   setLiveActivityEnabled: (enabled: boolean) => void;
   setWidgetShowJamat: (enabled: boolean) => void;
   setRamadanRemindersEnabled: (enabled: boolean) => void;
@@ -215,6 +217,7 @@ export const useSettings = create<SettingsState>()(
       notificationPrayerSounds: {},
       endReminderEnabled: true,
       prayerTrackerEnabled: false,
+      exemptSince: null,
       liveActivityEnabled: true,
       widgetShowJamat: true,
       ramadanRemindersEnabled: true,
@@ -312,6 +315,7 @@ export const useSettings = create<SettingsState>()(
         })),
       setEndReminderEnabled: (endReminderEnabled) => set({ endReminderEnabled }),
       setPrayerTrackerEnabled: (prayerTrackerEnabled) => set({ prayerTrackerEnabled }),
+      setExemptSince: (exemptSince) => set({ exemptSince }),
       setLiveActivityEnabled: (liveActivityEnabled) => set({ liveActivityEnabled }),
       setWidgetShowJamat: (widgetShowJamat) => set({ widgetShowJamat }),
       setRamadanRemindersEnabled: (ramadanRemindersEnabled) => set({ ramadanRemindersEnabled }),
@@ -420,6 +424,16 @@ export function usePrayerTrackerEnabled(): boolean {
   const enabled = useSettings((state) => state.prayerTrackerEnabled);
   const allowed = useFeature('prayer-tracker');
   return enabled && allowed;
+}
+
+export function useExemptSince(): string | null {
+  const since = useSettings((state) => state.exemptSince);
+  const tracker = usePrayerTrackerEnabled();
+  return tracker ? since : null;
+}
+
+export function useExemptMode(): boolean {
+  return useExemptSince() !== null;
 }
 
 export function useHasChosenLocation(): boolean {

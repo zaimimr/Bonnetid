@@ -15,7 +15,7 @@ import { lowSunPrayers, type NightKind } from '@/lib/lowSun';
 import type { JamatTimes, PrayerEntry, PrayerName } from '@/lib/prayerSchedule';
 import type { MosqueJummah } from '@/api/types';
 import { usePrayerLog } from '@/store/prayerLog';
-import { usePrayerTrackerEnabled } from '@/store/settings';
+import { useExemptMode, usePrayerTrackerEnabled } from '@/store/settings';
 import { BELL_SIZE, PrayerBell } from './PrayerBell';
 import { PrayerIcon } from './PrayerIcon';
 import { TimeCell, TimeCellRow, useTimeColumnWidth } from './TimeCell';
@@ -73,7 +73,8 @@ export function PrayerTimesCard({
   const { isWide } = useResponsive();
   const hasJamat = Object.values(jamatTimes).some(Boolean);
   const trackerEnabled = usePrayerTrackerEnabled();
-  const showStatus = trackerEnabled && statusDate != null && now != null;
+  const exempt = useExemptMode();
+  const showStatus = trackerEnabled && !exempt && statusDate != null && now != null;
   const hasMosque = Boolean(mosqueName);
   const showBells = onOpenNotificationSettings != null;
   const full = hasJamat && showBells && showStatus;

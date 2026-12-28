@@ -12,6 +12,8 @@ import {
 } from '@/components/settings/shared';
 import { useTheme } from '@/theme';
 import { useFeature } from '@/hooks/useFeature';
+import { useActiveDayKeys } from '@/hooks/useActiveDay';
+import { useNow } from '@/hooks/useNow';
 import { useActiveLocation, useActiveMosque, useSettings } from '@/store/settings';
 import { t } from '@/lib/i18n';
 
@@ -22,6 +24,9 @@ export default function TrackerSettingsScreen() {
   const trackerAllowed = useFeature('prayer-tracker');
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled) && trackerAllowed;
   const setTrackerEnabled = useSettings((state) => state.setPrayerTrackerEnabled);
+  const exemptSince = useSettings((state) => state.exemptSince);
+  const setExemptSince = useSettings((state) => state.setExemptSince);
+  const { isoDate: todayIso } = useActiveDayKeys(useNow());
   const liveActivityEnabled = useSettings((state) => state.liveActivityEnabled);
   const widgetShowJamat = useSettings((state) => state.widgetShowJamat);
   const setWidgetShowJamat = useSettings((state) => state.setWidgetShowJamat);
@@ -78,6 +83,22 @@ export default function TrackerSettingsScreen() {
             trailing={<Toggle value={trackerEnabled} onValueChange={setTrackerEnabled} />}
             style={ROW}
           />
+          {trackerEnabled && (
+            <>
+              <Divider />
+              <ListRow
+                title={t('settings.exemptFromPrayer')}
+                leading={<Icon name="minus-circle" size={20} color={theme.colors.primary} />}
+                trailing={
+                  <Toggle
+                    value={exemptSince !== null}
+                    onValueChange={(on) => setExemptSince(on ? todayIso : null)}
+                  />
+                }
+                style={ROW}
+              />
+            </>
+          )}
           {androidLockCard && (
             <>
               <Divider />
