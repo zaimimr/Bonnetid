@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { t } from '@/lib/i18n';
-import { AppText, Button, Sheet } from '@/components/ui';
+import { AppState, type AppStateStatus, Keyboard, View } from 'react-native';
+import { language, t } from '@/lib/i18n';
+import { Button, Sheet } from '@/components/ui';
 import { SurveyQuestionView } from './SurveyQuestionView';
-import { featureResultEnabled } from '@/lib/featureFlags';
 import {
+  acceptsTap,
+  answersOnTap,
+  localizeQuestion,
   nextQuestionIndex,
   pickSurvey,
   responseProperties,
@@ -20,6 +22,7 @@ import { spacing } from '@/theme/tokens';
 const SURVEY_DELAY_MS = 4000;
 
 let surveyChecked = false;
+let shownAt = 0;
 
 function isAnswered(question: FlowQuestion, answer: SurveyAnswer): boolean {
   if (question.optional || question.type === 'link') return true;
@@ -41,31 +44,47 @@ export function SurveyHost() {
 
   useEffect(() => {
     if (!analyticsActive || !onboardingDone || openedFromNotification || surveyChecked) return;
-    const timer = setTimeout(async () => {
-      if (surveyChecked || useSession.getState().interruption != null) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = async () => {
+      if (surveyChecked || useSession.getState().interruption != null || Keyboard.isVisible()) return;
       surveyChecked = true;
       try {
         const surveys = (await posthog.getSurveys()) as unknown as FlowSurvey[];
-        const picked = pickSurvey(surveys, useSettings.getState().seenSurveys, (key) =>
-          featureResultEnabled(posthog.getFeatureFlagResult(key)),
+        const picked = pickSurvey(
+          surveys,
+          useSettings.getState().seenSurveys,
+          (key) => posthog.getFeatureFlagResult(key)?.enabled === true,
         );
-        if (!picked || !useSession.getState().claimInterruption('survey')) return;
+        if (!picked || AppState.currentState !== 'active') return;
+        if (!useSession.getState().claimInterruption('survey')) return;
         posthog.capture('survey shown', { $survey_id: picked.id, $survey_name: picked.name });
+        shownAt = Date.now();
         setSurvey(picked);
       } catch {
         return;
       }
-    }, SURVEY_DELAY_MS);
-    return () => clearTimeout(timer);
+    };
+    const arm = (state: AppStateStatus) => {
+      clearTimeout(timer);
+      if (state === 'active') timer = setTimeout(check, SURVEY_DELAY_MS);
+    };
+    arm(AppState.currentState);
+    const subscription = AppState.addEventListener('change', arm);
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
   }, [onboardingDone, openedFromNotification]);
 
   if (!survey) return null;
 
-  const question = survey.questions[index];
+  const question = localizeQuestion(survey.questions[index], language());
   const answer = answers[index] ?? null;
   const isLast = nextQuestionIndex(survey, index, answer) === 'end';
+  const onTap = answersOnTap(question);
 
   const close = () => {
+    if (!acceptsTap(shownAt, Date.now())) return;
     if (!finished) {
       posthog.capture('survey dismissed', { $survey_id: survey.id, $survey_name: survey.name });
     }
@@ -73,44 +92,46 @@ export function SurveyHost() {
     setClosed(true);
   };
 
-  const advance = () => {
-    const next = nextQuestionIndex(survey, index, answer);
+  const advance = (value: SurveyAnswer) => {
+    const all = value == null ? answers : { ...answers, [index]: value };
+    setAnswers(all);
+    const next = nextQuestionIndex(survey, index, value);
     if (next !== 'end') {
       setIndex(next);
       return;
     }
-    posthog.capture('survey sent', responseProperties(survey, answers) as Parameters<typeof posthog.capture>[1]);
+    posthog.capture('survey sent', responseProperties(survey, all) as Parameters<typeof posthog.capture>[1]);
     markSurveySeen(survey.id);
     setFinished(true);
   };
 
   return (
-    <Sheet visible={!closed} onClose={close} title={survey.name}>
+    <Sheet
+      visible={!closed}
+      onClose={close}
+      title={finished ? t('feedback.thanksForYourAnswer') : question.question}
+      backdropCloses={false}>
       {finished ? (
-        <View style={{ gap: spacing.lg }}>
-          <AppText size="lg" weight="semibold">
-            {t('feedback.thanksForYourAnswer')}
-          </AppText>
-          <Button label={t('feedback.close')} fullWidth onPress={close} />
-        </View>
+        <Button label={t('feedback.close')} fullWidth onPress={close} />
       ) : (
         <View style={{ gap: spacing.xl }}>
           <SurveyQuestionView
             question={question}
             value={answer}
-            onChange={(value) => setAnswers((current) => ({ ...current, [index]: value }))}
+            onChange={(value) => {
+              if (!acceptsTap(shownAt, Date.now())) return;
+              if (onTap) advance(value);
+              else setAnswers((current) => ({ ...current, [index]: value }));
+            }}
           />
-          <Button
-            label={
-              question.buttonText ??
-              (isLast
-                ? t('feedback.send')
-                : t('feedback.next'))
-            }
-            fullWidth
-            disabled={!isAnswered(question, answer)}
-            onPress={advance}
-          />
+          {(!onTap || question.optional) && (
+            <Button
+              label={question.buttonText ?? (isLast ? t('feedback.send') : t('feedback.next'))}
+              fullWidth
+              disabled={!isAnswered(question, answer)}
+              onPress={() => advance(answer)}
+            />
+          )}
         </View>
       )}
     </Sheet>

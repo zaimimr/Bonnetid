@@ -13,9 +13,10 @@ export type SheetProps = {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  backdropCloses?: boolean;
 };
 
-export function Sheet({ visible, onClose, title, children, footer }: SheetProps) {
+export function Sheet({ visible, onClose, title, children, footer, backdropCloses = true }: SheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -25,8 +26,9 @@ export function Sheet({ visible, onClose, title, children, footer }: SheetProps)
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
-          accessibilityLabel={t('common.close')}
-          onPress={onClose}
+          accessibilityLabel={backdropCloses ? t('common.close') : undefined}
+          accessible={backdropCloses}
+          onPress={backdropCloses ? onClose : undefined}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: theme.colors.overlay }}
         />
         <View
