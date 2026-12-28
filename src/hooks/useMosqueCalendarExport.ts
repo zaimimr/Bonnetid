@@ -62,14 +62,17 @@ export function useMosqueCalendarExport(mosque: Mosque, today: Date, asrMethod: 
       }).filter((day): day is CalendarDay => day !== null);
 
       const { kind, events } = calendarEvents(days);
-      if (events.length === 0) throw new Error('calendar export: no events');
+      if (events.length === 0) {
+        Alert.alert(t('common.somethingWentWrongTry'));
+        return;
+      }
 
       const file = new File(Paths.cache, calendarFileName(mosque.name));
       file.create({ overwrite: true });
       file.write(
         buildCalendarFile({
           name: mosque.name,
-          scope: kind === 'jamat' ? `mosque-${mosque.org_nr}` : `city-${locationIso}`,
+          scope: `mosque-${mosque.org_nr}`,
           place:
             kind === 'jamat'
               ? [mosque.name, mosque.address ? mosqueAddressLine(mosque.address, mosque.post) : null]

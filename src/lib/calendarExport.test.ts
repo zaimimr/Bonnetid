@@ -182,6 +182,7 @@ test('file names are plain ASCII', () => {
   assert.equal(calendarFileName('Al-Noor Islamic Centre'), 'al-noor-islamic-centre.ics');
   assert.equal(calendarFileName('مسجد'), 'bonnetid.ics');
   assert.equal(calendarFileName('Bønn og Lærdom Åsen'), 'bonn-og-laerdom-asen.ics');
+  assert.equal(calendarFileName('Moskéen i Tromsø'), 'moskeen-i-tromso.ics');
 });
 
 test('every month the 30 days touch is loaded, also a short February in between', () => {

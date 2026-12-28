@@ -171,6 +171,7 @@ export function calendarFileName(name: string): string {
     .replace(/[øØ]/g, 'o')
     .replace(/[åÅ]/g, 'a')
     .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^A-Za-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase();
