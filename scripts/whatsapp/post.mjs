@@ -8,7 +8,7 @@ import QRCode from 'qrcode';
 
 const POSTHOG = 'https://eu.posthog.com';
 const PROJECT = 292238;
-const STATE_DIR = path.join(os.homedir(), 'Library/Application Support/bonnetid-whatsapp');
+const STATE_DIR = process.env.WHATSAPP_STATE_DIR ?? path.join(os.homedir(), 'Library/Application Support/bonnetid-whatsapp');
 const AUTH_DIR = path.join(STATE_DIR, 'auth');
 const CONFIG_FILE = path.join(STATE_DIR, 'config.json');
 const PAIR_PAGE = path.join(STATE_DIR, 'pair.html');

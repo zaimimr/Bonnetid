@@ -1,0 +1,67 @@
+name: whatsapp
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+    - cron: '15,45 * * * *'
+  workflow_dispatch:
+    inputs:
+      command:
+        type: choice
+        options: [tickets, digest]
+
+concurrency:
+  group: whatsapp
+
+permissions:
+  contents: read
+
+env:
+  WHATSAPP_STATE_DIR: ${{ github.workspace }}/state
+  WHATSAPP_SESSION_KEY: ${{ secrets.WHATSAPP_SESSION_KEY }}
+  GIT_SSH_COMMAND: ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scripts/whatsapp/package-lock.json
+
+      - name: Install dependencies
+        working-directory: scripts/whatsapp
+        run: npm ci --ignore-scripts
+
+      - name: Restore session
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.WHATSAPP_STATE_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh "$WHATSAPP_STATE_DIR"
+          (umask 077 && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key)
+          git clone --quiet --depth 1 git@github.com:zaimimr/bonnetid-puls-state.git "$RUNNER_TEMP/state-repo"
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:WHATSAPP_SESSION_KEY -in "$RUNNER_TEMP/state-repo/state.tar.gz.enc" | tar -xz -C "$WHATSAPP_STATE_DIR"
+          cd "$WHATSAPP_STATE_DIR" && find . -type f -exec sha256sum {} + | sort | sha256sum > "$RUNNER_TEMP/state.before"
+
+      - name: Post
+        working-directory: scripts/whatsapp
+        env:
+          POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
+        run: node post.mjs ${{ inputs.command || (github.event.schedule == '0 7 * * *' && 'digest' || 'tickets') }}
+
+      - name: Save session
+        if: always()
+        run: |
+          cd "$WHATSAPP_STATE_DIR"
+          test -f config.json
+          find . -type f -exec sha256sum {} + | sort | sha256sum > "$RUNNER_TEMP/state.after"
+          if cmp -s "$RUNNER_TEMP/state.before" "$RUNNER_TEMP/state.after"; then exit 0; fi
+          tar -cz . | openssl enc -aes-256-cbc -pbkdf2 -pass env:WHATSAPP_SESSION_KEY -out "$RUNNER_TEMP/state-repo/state.tar.gz.enc"
+          cd "$RUNNER_TEMP/state-repo"
+          git -c user.name=whatsapp -c user.email=whatsapp@users.noreply.github.com commit --quiet --amend -m state state.tar.gz.enc
+          git push --quiet --force
