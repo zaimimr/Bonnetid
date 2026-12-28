@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isIrnApp, isOldAppUpgrade } from '@/lib/appIdentity';
-import { loadLegacyIosPrefill } from '@/lib/legacyIrnFiles';
+import { loadLegacyIosPrefill, readLegacyPrefill } from '@/lib/legacyIrnFiles';
 import { cancelOldAppNotifications } from '@/lib/notifications';
 import { track, trackError } from '@/lib/telemetry';
 import { useSettings } from '@/store/settings';
@@ -16,7 +16,7 @@ export function useOldAppUpgrade(): boolean | null {
         setUpgrade(result);
         if (!result) return;
         useSettings.getState().markUpgradeDetected();
-        track('old_app_upgrade', { prefill: prefill != null });
+        track('old_app_upgrade', { prefill: readLegacyPrefill() != null });
         cancelOldAppNotifications().catch((error) => trackError(error, 'old_app_notifications'));
       },
       () => setUpgrade(false),

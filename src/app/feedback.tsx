@@ -27,6 +27,8 @@ const timeFormat = new Intl.DateTimeFormat(intlLocale(), {
   minute: '2-digit',
 });
 
+let draft = '';
+
 type Status = 'idle' | 'sending' | 'thread' | 'slack' | 'failed';
 
 export default function FeedbackScreen() {
@@ -37,10 +39,10 @@ export default function FeedbackScreen() {
   const location = useActiveLocation();
   const calculated = useIsCalculatedMode();
   const mosque = useActiveMosque();
-  const report = useLocalSearchParams<{ mosque?: string; orgNr?: string; times?: string }>();
+  const report = useLocalSearchParams<{ mosque?: string; orgNr?: string; times?: string; text?: string }>();
   const reporting = report.mosque != null;
-  const [kind, setKind] = useState<FeedbackKind>(reporting ? 'Feil tid' : 'Forslag');
-  const [text, setText] = useState('');
+  const [kind, setKind] = useState<FeedbackKind>(reporting ? 'Feil tid' : report.text ? 'Feil' : 'Forslag');
+  const [text, setText] = useState(reporting ? '' : report.text || draft);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
 
@@ -80,6 +82,7 @@ export default function FeedbackScreen() {
     }
     track('feedback_sent', { kind, channel: outcome });
     setText('');
+    draft = '';
     setStatus(outcome);
   };
 
@@ -148,6 +151,7 @@ export default function FeedbackScreen() {
             value={text}
             onChangeText={(value) => {
               setText(value);
+              if (!reporting) draft = value;
               if (status !== 'sending') setStatus('idle');
             }}
             placeholder={

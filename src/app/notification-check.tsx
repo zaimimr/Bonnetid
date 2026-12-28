@@ -176,7 +176,8 @@ export default function NotificationCheckScreen() {
           trailing={
             queueIssue?.key === 'noPrayers'
               ? fixButton(queueIssue, t('settings.choose'), () => router.push('/notification-prayers'))
-              : fixButton(queueIssue, t('settings.report'), () => router.push('/feedback'))
+              : fixButton(queueIssue, t('settings.report'), () =>
+                  router.push({ pathname: '/feedback', params: { text: t('notifications.notificationIssueLabels.emptyQueue') } }))
           }
           style={ROW}
         />
