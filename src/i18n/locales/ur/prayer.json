@@ -102,6 +102,7 @@
     "action": "نماز کا وقت شیئر کریں",
     "prayer": "{{place}} میں {{prayer}} کا وقت {{time}} ہے۔",
     "prayerTomorrow": "{{place}} میں کل {{prayer}} کا وقت {{time}} ہے۔",
-    "jamaat": "{{mosque}} میں جماعت کا وقت {{time}} ہے۔"
+    "jamaat": "{{mosque}} میں جماعت کا وقت {{time}} ہے۔",
+    "jumuah": "{{mosque}} میں جمعہ کا وقت {{time}} ہے۔"
   }
 }

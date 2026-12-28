@@ -111,7 +111,7 @@ function NextPrayerBlock({
             accessibilityRole="button"
             accessibilityLabel={t('prayer.share.action')}
             style={({ pressed }) => pressed && { opacity: opacity.pressed }}>
-            <Icon name="paper-plane-tilt" size={18} color={theme.colors.textMuted} />
+            <Icon name="paper-plane-tilt" size={18} color={theme.colors.textMuted} style={mirrored} />
           </Pressable>
         )}
       </View>

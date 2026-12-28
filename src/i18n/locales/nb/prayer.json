@@ -102,6 +102,7 @@
     "action": "Del bønnetiden",
     "prayer": "{{prayer}} er kl. {{time}} i {{place}}.",
     "prayerTomorrow": "{{prayer}} er kl. {{time}} i morgen i {{place}}.",
-    "jamaat": "Jamaat i {{mosque}} kl. {{time}}."
+    "jamaat": "Jamaat i {{mosque}} kl. {{time}}.",
+    "jumuah": "Jumuah i {{mosque}} kl. {{time}}."
   }
 }

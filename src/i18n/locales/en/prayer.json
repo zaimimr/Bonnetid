@@ -102,6 +102,7 @@
     "action": "Share prayer time",
     "prayer": "{{prayer}} is at {{time}} in {{place}}.",
     "prayerTomorrow": "{{prayer}} is at {{time}} tomorrow in {{place}}.",
-    "jamaat": "Jamaat at {{mosque}} is at {{time}}."
+    "jamaat": "Jamaat at {{mosque}} is at {{time}}.",
+    "jumuah": "Jumuah at {{mosque}} is at {{time}}."
   }
 }

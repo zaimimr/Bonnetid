@@ -102,6 +102,7 @@
     "action": "مشاركة وقت الصلاة",
     "prayer": "{{prayer}} الساعة {{time}} في {{place}}.",
     "prayerTomorrow": "{{prayer}} غدًا الساعة {{time}} في {{place}}.",
-    "jamaat": "الجماعة في {{mosque}} الساعة {{time}}."
+    "jamaat": "الجماعة في {{mosque}} الساعة {{time}}.",
+    "jumuah": "الجمعة في {{mosque}} الساعة {{time}}."
   }
 }

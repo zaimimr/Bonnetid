@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Share, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -46,11 +46,12 @@ import { ASIDE_HOME_BLOCKS, type HomeBlockId } from '@/lib/customization';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
+import { SHARE_STORE_URL } from '@/lib/appIdentity';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
 import { shownMosqueTimesStale } from '@/lib/dataStaleness';
+import { jummahSlotFor } from '@/lib/jummah';
 import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@/lib/prayerSchedule';
 import { buildPrayerShareText, prayerToShare } from '@/lib/prayerShare';
-import { STORE_URL } from '@/lib/review';
 import { track, trackError } from '@/lib/telemetry';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
@@ -138,15 +139,23 @@ export default function HomeScreen() {
     now,
   );
 
+  const sharing = useRef(false);
   const sharePrayer = async () => {
-    if (!nextPrayer) return;
-    const shared = prayerToShare(nextPrayer, todaySchedule, stale.jamat ? {} : jamatTimes, now);
+    if (!nextPrayer || sharing.current) return;
+    sharing.current = true;
+    const shared = prayerToShare(
+      nextPrayer,
+      todaySchedule,
+      stale.jamat ? {} : jamatTimes,
+      now,
+      jummahSlotFor(todayIso, jummahTimes)?.at ?? null,
+    );
     const message = buildPrayerShareText({
       shared,
       place: location.name,
       mosqueName: mosque?.name ?? null,
       clockStyle,
-      storeUrl: STORE_URL,
+      storeUrl: SHARE_STORE_URL,
     });
     try {
       const result = await Share.share({ message });
@@ -158,6 +167,8 @@ export default function HomeScreen() {
       });
     } catch (error) {
       trackError(error, 'prayer_share');
+    } finally {
+      sharing.current = false;
     }
   };
 
