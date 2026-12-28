@@ -26,6 +26,7 @@ export default function NotificationSettingsScreen() {
   const ramadanRemindersEnabled = useSettings((state) => state.ramadanRemindersEnabled);
   const dhulHijjahRemindersEnabled = useSettings((state) => state.dhulHijjahRemindersEnabled);
   const voluntaryFasts = useSettings((state) => state.voluntaryFasts);
+  const specialDayRemindersEnabled = useSettings((state) => state.specialDayRemindersEnabled);
 
   const toggleNotifications = async (value: boolean) => {
     if (!value) {
@@ -42,6 +43,7 @@ export default function NotificationSettingsScreen() {
     ramadanRemindersEnabled,
     dhulHijjahRemindersEnabled,
     ...VOLUNTARY_FAST_KINDS.map((kind) => voluntaryFasts[kind]),
+    specialDayRemindersEnabled,
   ].filter(Boolean).length;
   const fastingSummary =
     chosenFasts === 0

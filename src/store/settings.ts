@@ -102,6 +102,7 @@ type SettingsState = {
   ramadanRemindersEnabled: boolean;
   dhulHijjahRemindersEnabled: boolean;
   voluntaryFasts: Record<VoluntaryFastKind, boolean>;
+  specialDayRemindersEnabled: boolean;
   launchCount: number;
   activeDays: string[];
   reviewRequestedAt: number | null;
@@ -167,6 +168,7 @@ type SettingsState = {
   setRamadanRemindersEnabled: (enabled: boolean) => void;
   setDhulHijjahRemindersEnabled: (enabled: boolean) => void;
   toggleVoluntaryFast: (kind: VoluntaryFastKind) => void;
+  setSpecialDayRemindersEnabled: (enabled: boolean) => void;
 };
 
 export const DEFAULT_LOCATION: SavedLocation = {
@@ -220,6 +222,7 @@ export const useSettings = create<SettingsState>()(
       ramadanRemindersEnabled: true,
       dhulHijjahRemindersEnabled: true,
       voluntaryFasts: NO_VOLUNTARY_FASTS,
+      specialDayRemindersEnabled: false,
       launchCount: 0,
       activeDays: [],
       reviewRequestedAt: null,
@@ -324,6 +327,8 @@ export const useSettings = create<SettingsState>()(
             [kind]: !state.voluntaryFasts[kind],
           },
         })),
+      setSpecialDayRemindersEnabled: (specialDayRemindersEnabled) =>
+        set({ specialDayRemindersEnabled }),
       toggleNotificationPrayer: (prayer) =>
         set((state) => ({
           notificationPrayers: {

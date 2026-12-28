@@ -29,6 +29,7 @@ export type FastOccasion = {
 
 export type FastingReminder = {
   isoDate: string;
+  key?: string;
   title: string;
   body: string;
   fireAt: Date;
@@ -159,8 +160,9 @@ export function mergeFastingReminders(
   const byDate = new Map<string, FastingReminder>();
   for (const reminder of [...ramadan, ...occasions]) {
     if (Number.isNaN(reminder.fireAt.getTime())) continue;
-    if (byDate.has(reminder.isoDate)) continue;
-    byDate.set(reminder.isoDate, reminder);
+    const key = reminder.key ?? reminder.isoDate;
+    if (byDate.has(key)) continue;
+    byDate.set(key, reminder);
   }
   return [...byDate.values()].sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
 }
