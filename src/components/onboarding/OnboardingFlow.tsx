@@ -46,6 +46,7 @@ import { useOldAppUpgrade } from '@/hooks/useOldAppUpgrade';
 import { readLegacyPrefill } from '@/lib/legacyIrnFiles';
 import {
   canScheduleExactAlarms,
+  isIgnoringBatteryOptimizations,
   openSystemSettings,
 } from '../../../modules/prayer-widget';
 import { NewAppWelcome } from './NewAppWelcome';
@@ -531,10 +532,13 @@ function NotificationStep({ onNext, legacy }: { onNext: () => void; legacy: Lega
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(false);
   const [exactAlarmsAllowed, setExactAlarmsAllowed] = useState(canScheduleExactAlarms);
+  const [batteryExempt, setBatteryExempt] = useState(isIgnoringBatteryOptimizations);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setExactAlarmsAllowed(canScheduleExactAlarms());
+      if (state !== 'active') return;
+      setExactAlarmsAllowed(canScheduleExactAlarms());
+      setBatteryExempt(isIgnoringBatteryOptimizations());
     });
     return () => subscription.remove();
   }, []);
@@ -575,7 +579,7 @@ function NotificationStep({ onNext, legacy }: { onNext: () => void; legacy: Lega
       track('notifications_toggled', { enabled: granted, source: 'onboarding' });
       const exactAlarms = canScheduleExactAlarms();
       setExactAlarmsAllowed(exactAlarms);
-      if (granted && exactAlarms !== false) onNext();
+      if (granted && exactAlarms !== false && batteryExempt !== false) onNext();
     } finally {
       setBusy(false);
     }
@@ -622,6 +626,27 @@ function NotificationStep({ onNext, legacy }: { onNext: () => void; legacy: Lega
                 size="sm"
                 variant="secondary"
                 onPress={openExactAlarmSettings}
+              />
+            }
+            style={ROW}
+          />
+        </Card>
+      )}
+      {notificationsEnabled && batteryExempt === false && (
+        <Card padding="sm" rounded="xl">
+          <ListRow
+            title={t('notifications.notificationIssueLabels.battery')}
+            subtitle={t('onboarding.adhanCanBeLate')}
+            leading={<Icon name="warning-circle" size={22} color={theme.colors.notice} />}
+            trailing={
+              <Button
+                label={t('settings.turnOff')}
+                size="sm"
+                variant="secondary"
+                onPress={() => {
+                  track('onboarding_battery_fix_tapped');
+                  if (!openSystemSettings('battery')) Linking.openSettings().catch(() => {});
+                }}
               />
             }
             style={ROW}
