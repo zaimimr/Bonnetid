@@ -8,6 +8,12 @@ import {
   fetchMosques,
   fetchPrayerTimes,
 } from './endpoints';
+import {
+  fetchScannedProduct,
+  isValidBarcode,
+  ProductNotFoundError,
+  RateLimitedError,
+} from './openFoodFacts';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
 import type { HijriDay } from './types';
 
@@ -136,4 +142,16 @@ export function useHijriMonthDays(
     isError: first.isError || (spansYears && last.isError),
     refetch,
   };
+}
+
+export function useScannedProduct(barcode: string) {
+  return useQuery({
+    queryKey: ['off-product', barcode],
+    queryFn: () => fetchScannedProduct(barcode),
+    enabled: isValidBarcode(barcode),
+    staleTime: 7 * DAY,
+    gcTime: 30 * DAY,
+    retry: (failureCount, error) =>
+      failureCount < 1 && !(error instanceof ProductNotFoundError || error instanceof RateLimitedError),
+  });
 }

@@ -1,6 +1,6 @@
 {
   "ios": {
     "NSLocationWhenInUseUsageDescription": "يستخدم Bønnetid موقعك للعثور على المساجد القريبة وتحديد اتجاه القبلة.",
-    "NSCameraUsageDescription": "يستخدم Bønnetid الكاميرا لعرض اتجاه القبلة في وضع الواقع المعزز."
+    "NSCameraUsageDescription": "يستخدم Bønnetid الكاميرا لعرض اتجاه القبلة في وضع الواقع المعزز ولمسح الباركود في ماسح الحلال."
   }
 }

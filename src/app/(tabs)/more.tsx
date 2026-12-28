@@ -7,6 +7,7 @@ import { AppText, Badge, Card, Divider, enterUp, ListRow, Screen } from '@/compo
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 import { FEATURES, useAvailableFeatures } from '@/components/customization/features';
+import { useFeature } from '@/hooks/useFeature';
 import { useSupportThread } from '@/hooks/useSupportThread';
 import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
 import { t } from '@/lib/i18n';
@@ -18,6 +19,7 @@ export default function MoreScreen() {
   const router = useRouter();
   const theme = useTheme();
   const available = useAvailableFeatures();
+  const halalScanner = useFeature('halal-scanner');
   const isFocused = useIsFocused();
   const support = useSupportThread(isFocused);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -28,6 +30,9 @@ export default function MoreScreen() {
       label: FEATURES[id].label,
       onPress: () => router.push(FEATURES[id].href),
     })),
+    ...(halalScanner
+      ? [{ key: 'halal-scanner', icon: 'barcode' as const, label: t('halal.title'), onPress: () => router.push('/scanner') }]
+      : []),
     {
       key: 'settings',
       icon: 'gear-six',

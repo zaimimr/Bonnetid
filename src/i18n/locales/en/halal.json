@@ -1,0 +1,115 @@
+{
+  "title": "Halal scanner",
+  "history": "Scans",
+  "historyCount": "Scans ({{count}})",
+  "clearHistory": "Clear history",
+  "noScans": "No scans yet",
+  "notFound": "Not found",
+  "barcode": "Barcode {{barcode}}",
+  "cameraNeeded": "The scanner needs the camera",
+  "allowCamera": "Allow camera access",
+  "openSettings": "Open settings",
+  "frameHint": "Hold the barcode inside the frame",
+  "disclaimer": "This is not a halal certification. The assessment only reads the ingredient list from Open Food Facts, which is written by volunteers and can be wrong or out of date. Always check the package yourself.",
+  "disclaimerShort": "Not a certification. Always check the package yourself.",
+  "verdict": {
+    "clear": {
+      "title": "Nothing found",
+      "summary": "We recognised every single ingredient, and none of them is a problem."
+    },
+    "uncertain": {
+      "title": "Uncertain",
+      "summary": "We cannot say this safely. Something in the list is unknown or disputed."
+    },
+    "avoid": {
+      "title": "Not advised",
+      "summary": "The ingredient list contains something all scholars consider forbidden."
+    }
+  },
+  "basis": {
+    "no-ingredients": "The product is in the database, but nobody has added the ingredient list yet.",
+    "unreadable-language": "The ingredient list is not in Norwegian, Danish, Swedish or English, so we cannot read it safely.",
+    "incomplete-data": "We found no problem ingredients, but the database does not hold enough information for us to vouch for the whole list."
+  },
+  "why": "Why",
+  "foundOnPack": "On the package:",
+  "unrecognised": "Unknown ingredients",
+  "ingredients": "Ingredients",
+  "fixIngredients": "Correct the ingredient list",
+  "openSource": "Open in Open Food Facts",
+  "productMissing": "Product not found",
+  "addProduct": "Add it to Open Food Facts",
+  "scanAgain": "Scan another product",
+  "rateLimited": "We are asking the product database too often right now. Wait a minute and try again.",
+  "unreachable": "We could not reach the product database. Check your connection and try again.",
+  "rule": {
+    "pork": {
+      "label": "Pork",
+      "reason": "The ingredient list names pork or a pork product. All scholars consider this forbidden."
+    },
+    "alcohol-drink": {
+      "label": "Drinkable alcohol",
+      "reason": "The ingredient list names an alcoholic drink as an ingredient. All scholars consider this forbidden."
+    },
+    "e542": {
+      "label": "E542 bone phosphate",
+      "reason": "E542 is bone phosphate and is made from animal bones. There is no plant-based version."
+    },
+    "gelatin": {
+      "label": "Gelatine",
+      "reason": "Gelatine can come from pork, beef or fish. Norwegian packages rarely state the source, and we do not guess."
+    },
+    "e441": {
+      "label": "E441",
+      "reason": "E441 is the E number for gelatine. The source is not stated."
+    },
+    "e120-karmin": {
+      "label": "E120 carmine",
+      "reason": "E120 carmine is extracted from cochineal insects. Scholars disagree on whether insect dye is permitted, so we take no position."
+    },
+    "e471": {
+      "label": "E471 mono- and diglycerides",
+      "reason": "E471 can be made from vegetable oil or from animal fat. The package rarely says which."
+    },
+    "mono-diglyserider": {
+      "label": "Mono- and diglycerides",
+      "reason": "Mono- and diglycerides of fatty acids can be of animal origin. E472a to E472f belong to the same family."
+    },
+    "e904-shellac": {
+      "label": "E904 shellac",
+      "reason": "E904 shellac is a resin from the lac insect. Scholars disagree on whether insect resin is permitted."
+    },
+    "e920-cystein": {
+      "label": "E920 L-cysteine",
+      "reason": "E920 L-cysteine has historically been made from feathers and hair. Newer versions are often made by fermentation, but the source is not stated."
+    },
+    "rennet": {
+      "label": "Rennet",
+      "reason": "Rennet can be animal or microbial. Animal rennet from animals not slaughtered halal is disputed among scholars."
+    },
+    "alcohol-carrier": {
+      "label": "Alcohol or ethanol",
+      "reason": "Alcohol is listed. Many scholars permit alcohol as a carrier or solvent in flavourings, but the ingredient list does not tell that apart from drinkable alcohol."
+    },
+    "animal-fat": {
+      "label": "Animal fat",
+      "reason": "Animal fat is listed without the animal or the method of slaughter."
+    },
+    "whey": {
+      "label": "Whey",
+      "reason": "Whey is a by-product of cheese making. If the cheese is made with animal rennet, the whey carries the same uncertainty."
+    },
+    "aroma": {
+      "label": "Flavouring",
+      "reason": "Flavouring is a collective term. It can contain animal ingredients or alcohol as a carrier without the package saying so."
+    },
+    "emulgator-ukjent": {
+      "label": "Emulsifier without a source",
+      "reason": "An emulsifier is listed without an E number or a source. Emulsifiers can be both animal and plant-based."
+    },
+    "enzymes": {
+      "label": "Enzymes",
+      "reason": "Enzymes can be microbial or taken from animals. The source is not stated."
+    }
+  }
+}

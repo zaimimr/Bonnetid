@@ -200,6 +200,30 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="scanner"
+          options={{
+            headerShown: true,
+            title: t('halal.title'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
+          name="scan/[barcode]"
+          options={{
+            headerShown: true,
+            title: t('halal.title'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
+          name="scan-history"
+          options={{
+            headerShown: true,
+            title: t('halal.history'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="tasbih"
           options={{
             headerShown: true,
