@@ -1,6 +1,11 @@
 import type { LegacyIrnSettings } from '../../modules/prayer-widget/index.ts';
 import type { Mosque } from '../api/types.ts';
-import type { AsrMethodPreference, NotifiablePrayer, SavedMosque } from '../store/settings.ts';
+import type {
+  AsrMethodPreference,
+  NotifiablePrayer,
+  PrayerSoundChoices,
+  SavedMosque,
+} from '../store/settings.ts';
 import type { PlistValue } from './binaryPlist.ts';
 import { legacyLocationIso } from './legacyIrnLocations.ts';
 import type { NotificationSoundKey } from './notificationSounds.ts';
@@ -14,6 +19,7 @@ export type LegacyPrefill = {
   notificationsEnabled: boolean;
   notificationPrayers: Record<NotifiablePrayer, boolean> | null;
   notificationSound: NotificationSoundKey | null;
+  notificationPrayerSounds: PrayerSoundChoices;
 };
 
 export function legacyPrefill(legacy: LegacyIrnSettings): LegacyPrefill {
@@ -30,6 +36,12 @@ export function legacyPrefill(legacy: LegacyIrnSettings): LegacyPrefill {
     notificationsEnabled: enabled,
     notificationPrayers: enabled ? notificationPrayers : null,
     notificationSound: modes.includes('adhan') ? 'adhan' : modes.includes('beep') ? 'default' : null,
+    notificationPrayerSounds: Object.fromEntries(
+      PRAYERS.filter((prayer) => legacy.adhan[prayer] !== 'off').map((prayer) => [
+        prayer,
+        legacy.adhan[prayer] === 'adhan' ? 'adhan' : 'sound',
+      ]),
+    ),
   };
 }
 
@@ -54,6 +66,7 @@ export function legacyIosPrefill(prefs: Record<string, PlistValue>): LegacyPrefi
     notificationsEnabled: enabled,
     notificationPrayers: enabled ? notificationPrayers : null,
     notificationSound: null,
+    notificationPrayerSounds: {},
   };
 }
 

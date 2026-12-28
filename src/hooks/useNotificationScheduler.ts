@@ -10,6 +10,7 @@ import {
 } from '@/lib/notifications';
 import { buildPrayerReminders, type ScheduleDay } from '@/lib/prayerReminders';
 import { planVisitDays } from '@/lib/homeCity';
+import { prayerSoundKey } from '@/lib/prayerBell';
 import { isoDateKey, parseDayKey } from '@/lib/time';
 import { useAsrMethodIn, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { useEffectiveCalculationMethod } from '@/hooks/useEffectiveCalculationMethod';
@@ -22,6 +23,7 @@ export function useNotificationScheduler() {
   const enabled = useSettings((state) => state.notificationsEnabled);
   const sound = useSettings((state) => state.notificationSound);
   const notificationPrayers = useSettings((state) => state.notificationPrayers);
+  const prayerSounds = useSettings((state) => state.notificationPrayerSounds);
   const endReminderEnabled = useSettings((state) => state.endReminderEnabled);
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled);
   const log = usePrayerLog((state) => state.log);
@@ -64,7 +66,9 @@ export function useNotificationScheduler() {
     const dataReady = currentMonth.data != null;
     if (!dataReady) return;
 
-    const prayersKey = NOTIFIABLE_PRAYERS.filter((prayer) => notificationPrayers[prayer]).join(',');
+    const prayersKey = NOTIFIABLE_PRAYERS.filter((prayer) => notificationPrayers[prayer])
+      .map((prayer) => `${prayer}:${prayerSoundKey(sound, prayerSounds[prayer])}`)
+      .join(',');
     const marksKey = Object.entries(log)
       .filter(([key]) => key >= todayIso)
       .map(([key, entry]) => `${key}:${entry.status}`)
@@ -138,6 +142,8 @@ export function useNotificationScheduler() {
           isoDate: day.isoDate,
           entry,
           locationName: atHome ? home?.name : undefined,
+          soundKey:
+            entry.name === 'fajr_endtime' ? sound : prayerSoundKey(sound, prayerSounds[entry.name]),
         })),
     );
 
@@ -158,6 +164,7 @@ export function useNotificationScheduler() {
     permissionGranted,
     sound,
     notificationPrayers,
+    prayerSounds,
     endReminderEnabled,
     trackerEnabled,
     log,
