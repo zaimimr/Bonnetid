@@ -19,6 +19,7 @@
   "areYouMosqueAdmin": "کیا آپ مسجد کے منتظم ہیں؟",
   "jamaatTimesApplyTo": "جماعت کے اوقات {{start_date}} سے {{end_date}} تک",
   "updated": "تازہ کاری {{updatedLabel}}",
+  "maybeOutdated": "پرانا ہو سکتا ہے",
   "announcement": "اعلان",
   "myMosque": "میری مسجد",
   "jumuah2": "جمعہ {{jummahLabel}}",

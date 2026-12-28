@@ -21,6 +21,7 @@ import { useDevicePosition } from '@/hooks/useNearestLocation';
 import { usePlaces } from '@/hooks/usePlaces';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useUserCoords } from '@/hooks/useUserCoords';
+import { isJummahStale } from '@/lib/dataStaleness';
 import { distanceKm } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
 import { placeSearchText } from '@/lib/places';
@@ -62,6 +63,7 @@ export function MosqueList({
   const [sort, setSort] = useState<SortMode>('distance');
   const [query, setQuery] = useState('');
   const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly);
+  const [openedAt] = useState(() => new Date());
   const { refreshing, onRefresh } = useRefresh({ mosqueList: true });
   const { status: gpsStatus, getPosition } = useDevicePosition();
   const eidPeriod = useEidPeriod();
@@ -328,6 +330,7 @@ export function MosqueList({
               distanceKm={item.distance ?? undefined}
               eidPeriod={eidPeriod}
               showMissingJummah={place != null}
+              jummahStale={isJummahStale(item.mosque.jummah, item.mosque.jamat, openedAt)}
               place={place ? undefined : (item.mosque.post?.city ?? undefined)}
               selected={item.mosque.org_nr === selectedOrgNr}
               accessory={picking ? (item.mosque.org_nr === selectedOrgNr ? 'check' : 'none') : 'chevron'}

@@ -79,6 +79,14 @@ function plusMinutes(time, minutes) {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
+function mosqueName(row) {
+  const real = (value) => {
+    const name = value?.trim() ?? '';
+    return name.toLowerCase() === 'string' ? '' : name;
+  };
+  return real(row.org_name2) || real(row.reg_navn);
+}
+
 async function irn(env, query) {
   const res = await fetch(`${env.IRN_URL}/rest/v1/${query}`, { headers: { apikey: env.IRN_KEY, authorization: `Bearer ${env.IRN_KEY}` } });
   if (!res.ok) throw new Error(`upstream ${res.status}`);
@@ -115,7 +123,7 @@ async function preview(env, orgNr) {
   const jumuah = hhmm((period?.mosque_jummah?.[0] ?? mosque.mosque_jummah?.[0])?.jummah);
   const h = hijri[0];
   return {
-    mosque: { name: mosque.org_name2?.trim() || mosque.reg_navn, announcement: mosque.announcement?.trim() || null, vippsNumber: mosque.vipps_nr?.trim() || null },
+    mosque: { name: mosqueName(mosque), announcement: mosque.announcement?.trim() || null, vippsNumber: mosque.vipps_nr?.trim() || null },
     day: prayers?.length
       ? { prayers, jumuah, hijri: h ? { day: h.hijri_date_day, month: h.hijri_date_month, year: h.hijri_date_year } : null }
       : null,
@@ -153,7 +161,7 @@ async function api(request, env, path) {
     const rows = await upstream.json();
     const mosques = rows.map((row) => ({
       orgNr: row.organisasjonsnummer,
-      name: row.org_name2?.trim() || row.reg_navn,
+      name: mosqueName(row),
       address: row.address,
       city: row.location_postnumber?.post_name ?? null,
     }));

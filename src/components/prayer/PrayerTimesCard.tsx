@@ -32,6 +32,8 @@ export type PrayerTimesCardProps = {
   mosqueNote?: string;
   jamatTimes?: JamatTimes;
   jummah?: MosqueJummah[];
+  jamatStale?: boolean;
+  jummahStale?: boolean;
   statusDate?: string;
   now?: Date;
   nightKind?: NightKind;
@@ -47,6 +49,8 @@ export function PrayerTimesCard({
   mosqueNote,
   jamatTimes = {},
   jummah = [],
+  jamatStale = false,
+  jummahStale = false,
   statusDate,
   now,
   nightKind = 'normal',
@@ -252,7 +256,12 @@ export function PrayerTimesCard({
               <AppText weight="medium" style={{ flexShrink: 1 }}>
                 {jummah.length > 1 ? `${JUMUAH} ${index + 1}` : JUMUAH}
               </AppText>
-              <AppText weight="semibold" tone="primary" tabular style={{ marginStart: 'auto' }}>
+              {jummahStale && <Badge label={t('mosque.maybeOutdated')} variant="neutral" />}
+              <AppText
+                weight="semibold"
+                tone={jummahStale ? 'textSecondary' : 'primary'}
+                tabular
+                style={{ marginStart: 'auto' }}>
                 {(statusDate && osloTimeToLocalClock(statusDate, entry.jummah)) ?? entry.jummah}
               </AppText>
             </View>
@@ -304,6 +313,7 @@ export function PrayerTimesCard({
             {mosqueNote ??
               t('prayer.jamaatTimesFrom', { mosqueName })}
           </AppText>
+          {jamatStale && <Badge label={t('mosque.maybeOutdated')} variant="neutral" />}
           <Icon name="caret-right" size={14} color={theme.colors.textMuted} style={mirrored} />
         </Pressable>
       )}

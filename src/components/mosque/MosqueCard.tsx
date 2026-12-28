@@ -15,6 +15,7 @@ export type MosqueCardProps = {
   distanceKm?: number;
   eidPeriod?: EidPeriod | null;
   showMissingJummah?: boolean;
+  jummahStale?: boolean;
   place?: string;
   selected?: boolean;
   accessory?: 'chevron' | 'check' | 'none';
@@ -26,6 +27,7 @@ export function MosqueCard({
   distanceKm,
   eidPeriod,
   showMissingJummah = false,
+  jummahStale = false,
   place,
   selected,
   accessory = 'chevron',
@@ -67,8 +69,9 @@ export function MosqueCard({
             )}
             {jummahLabel ? <Badge
                 label={t('mosque.jumuah2', { jummahLabel })}
-                variant="primary"
+                variant={jummahStale ? 'neutral' : 'primary'}
               /> : null}
+            {jummahStale && <Badge label={t('mosque.maybeOutdated')} variant="neutral" />}
           </View>
           {missingJummah ? (
             <AppText size="xs" tone="textMuted" style={{ marginTop: spacing.xxs }}>

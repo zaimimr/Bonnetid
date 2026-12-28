@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { useMosque, useMosqueJamatPeriods, usePrayerTimes } from '@/api/queries';
 import { toPreference, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
+import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
@@ -12,7 +13,7 @@ import type { Mosque, MosqueJamat } from '@/api/types';
 import { MosqueAnnouncement } from '@/components/mosque/MosqueAnnouncement';
 import { MosqueLogo } from '@/components/mosque/MosqueLogo';
 import { MosqueSelectAction } from '@/components/mosque/MosqueSelectAction';
-import { AppText, Card, Divider, ErrorState, ListRow, Screen, SectionHeader, Skeleton } from '@/components/ui';
+import { AppText, Badge, Card, Divider, ErrorState, ListRow, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { openVipps } from '@/lib/mosqueDonations';
 import { mosqueAddressLine } from '@/lib/mosqueAddress';
 import { useFeature } from '@/hooks/useFeature';
@@ -322,6 +323,25 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                 </View>
               );
             })}
+            {hasJamatTimes && isJamatStale(jamat, now) && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: spacing.sm,
+                  paddingVertical: spacing.sm,
+                  paddingHorizontal: spacing.md,
+                  borderTopWidth: 1,
+                  borderTopColor: theme.colors.border,
+                }}>
+                <AppText size="xs" weight="medium" tone="textMuted">
+                  {JAMAAT}
+                </AppText>
+                <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
+              </View>
+            )}
           </Card>
         </View>
       )}
@@ -377,7 +397,15 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
 
       {mosque.jummah.length > 0 && (
         <View>
-          <SectionHeader title={JUMUAH} subtitle={jummahSubtitle(mosque.jummah)} />
+          <SectionHeader
+            title={JUMUAH}
+            subtitle={jummahSubtitle(mosque.jummah)}
+            trailing={
+              isJummahStale(mosque.jummah, mosque.jamat, now) ? (
+                <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
+              ) : undefined
+            }
+          />
           <Card padding="sm" rounded="xl">
             {mosque.jummah.map((entry, index) => (
               <ListRow
