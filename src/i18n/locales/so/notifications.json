@@ -1,0 +1,35 @@
+{
+  "prayerNotificationsAreNot": "Ogeysiisyada salaaddu ma shaqaynayaan",
+  "fasting": "Soon",
+  "notificationIssueLabels": {
+    "permission": "Ogeysiisyada lama oggola",
+    "channel": "Ogeysiisyada salaadda waa laga damiyay taleefanka",
+    "exactAlarm": "Alaarmiga iyo xusuusinta lama oggola",
+    "emptyQueue": "Ma jiraan ogeysiisyo la qorsheeyay",
+    "noPrayers": "Salaad lama dooran",
+    "sound": "Codka waa la damiyay",
+    "battery": "Batari-badbaadiyaha wuu shidan yahay"
+  },
+  "default": {
+    "label": "Caadi",
+    "description": "Codka ogeysiiska ee nidaamka"
+  },
+  "adhanKort": {
+    "label": "Aadaan (gaaban)",
+    "description": "Takbiir, qiyaastii 4 ilbiriqsi"
+  },
+  "adhan": {
+    "label": "Aadaan"
+  },
+  "fullAdhanAbout2": "Aadaan dhammaystiran, qiyaastii 2.5 daqiiqo",
+  "takbirAndShahadaAbout": "Takbiir iyo shahaado, qiyaastii 29 ilbiriqsi",
+  "prayed": "Waan tukaday",
+  "skip": "Ka bood",
+  "reminders": "Xusuusin",
+  "itIsTimeFor": "Waa waqtigii {{label}} ee {{locationName}}.",
+  "lastsUntil": "{{start}}\nWuxuu socdaa ilaa {{endClock}} ({{duration}}).",
+  "clockChange": "Beddelka saacadda",
+  "clockChangeTitle": "Saacaddu caawa way isbeddelaysaa",
+  "clockChangeForward": "Saacadaha caawa hal saac ayaa hore loo wadayaa. Laga bilaabo berri, waqtiyada salaaddu qiyaastii hal saac ayay ka dambeeyaan saacadda.",
+  "clockChangeBack": "Saacadaha caawa hal saac ayaa dib loo celinayaa. Laga bilaabo berri, waqtiyada salaaddu qiyaastii hal saac ayay ka horreeyaan saacadda."
+}

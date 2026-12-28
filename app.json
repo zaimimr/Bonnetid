@@ -11,7 +11,9 @@
       "nb": "./locales/nb.json",
       "en": "./locales/en.json",
       "ar": "./locales/ar.json",
-      "ur": "./locales/ur.json"
+      "ur": "./locales/ur.json",
+      "so": "./locales/so.json",
+      "sq": "./locales/sq.json"
     },
     "ios": {
       "supportsTablet": true,
@@ -132,7 +134,9 @@
             "nb",
             "en",
             "ar",
-            "ur"
+            "ur",
+            "so",
+            "sq"
           ]
         }
       ],

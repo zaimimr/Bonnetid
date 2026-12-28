@@ -1,7 +1,7 @@
 import { changeLanguage, init, t, type ParseKeys } from 'i18next';
 import { resources } from '../i18n/resources.ts';
 
-export const LANGUAGES = ['nb', 'en', 'ar', 'ur'] as const;
+export const LANGUAGES = ['nb', 'en', 'ar', 'ur', 'so', 'sq'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 declare module 'i18next' {
@@ -10,10 +10,12 @@ declare module 'i18next' {
   }
 }
 
-const ALIASES: Record<string, Language> = { nb: 'nb', no: 'nb', nn: 'nb', en: 'en', ar: 'ar', ur: 'ur' };
+const ALIASES: Record<string, Language> = { nb: 'nb', no: 'nb', nn: 'nb', en: 'en', ar: 'ar', ur: 'ur', so: 'so', sq: 'sq' };
+const NATIVE_SURFACE_LANGUAGES = ['nb', 'en', 'ar', 'ur'] as const;
+export type NativeSurfaceLanguage = (typeof NATIVE_SURFACE_LANGUAGES)[number];
 const RTL_LANGUAGES: readonly Language[] = ['ar', 'ur'];
-const INTL_LOCALES: Record<Language, string> = { nb: 'nb-NO', en: 'en-GB', ar: 'ar-u-nu-latn', ur: 'ur-PK-u-nu-latn' };
-const FALLBACK: Language = 'en';
+const INTL_LOCALES: Record<Language, string> = { nb: 'nb-NO', en: 'en-GB', ar: 'ar-u-nu-latn', ur: 'ur-PK-u-nu-latn', so: 'so-SO', sq: 'sq-AL' };
+const FALLBACK = 'en' satisfies Language;
 
 let current: Language = 'nb';
 
@@ -60,6 +62,10 @@ export function setLanguage(language: Language): void {
 
 export function language(): Language {
   return current;
+}
+
+export function nativeSurfaceLanguage(): NativeSurfaceLanguage {
+  return NATIVE_SURFACE_LANGUAGES.find((supported) => supported === current) ?? FALLBACK;
 }
 
 export function isRTL(): boolean {

@@ -1,0 +1,35 @@
+{
+  "prayerNotificationsAreNot": "Njoftimet e namazit nuk po punojnë",
+  "fasting": "Agjërimi",
+  "notificationIssueLabels": {
+    "permission": "Njoftimet nuk lejohen",
+    "channel": "Njoftimet e namazit janë fikur në telefon",
+    "exactAlarm": "Alarmet dhe kujtesat nuk lejohen",
+    "emptyQueue": "Nuk ka njoftime të planifikuara",
+    "noPrayers": "Nuk është zgjedhur asnjë namaz",
+    "sound": "Zëri është fikur",
+    "battery": "Kursyesi i baterisë është ndezur"
+  },
+  "default": {
+    "label": "I parazgjedhur",
+    "description": "Zëri i njoftimeve të sistemit"
+  },
+  "adhanKort": {
+    "label": "Ezan (i shkurtër)",
+    "description": "Tekbir, rreth 4 sekonda"
+  },
+  "adhan": {
+    "label": "Ezan"
+  },
+  "fullAdhanAbout2": "Ezani i plotë, rreth 2,5 minuta",
+  "takbirAndShahadaAbout": "Tekbir dhe shehadet, rreth 29 sekonda",
+  "prayed": "U fala",
+  "skip": "Kalo",
+  "reminders": "Kujtesat",
+  "itIsTimeFor": "Është koha për {{label}} në {{locationName}}.",
+  "lastsUntil": "{{start}}\nZgjat deri në {{endClock}} ({{duration}}).",
+  "clockChange": "Ndërrimi i orës",
+  "clockChangeTitle": "Ora ndërrohet sonte",
+  "clockChangeForward": "Sonte ora shkon një orë përpara. Nga nesër, kohët e namazit janë rreth një orë më vonë sipas orës.",
+  "clockChangeBack": "Sonte ora kthehet një orë prapa. Nga nesër, kohët e namazit janë rreth një orë më herët sipas orës."
+}

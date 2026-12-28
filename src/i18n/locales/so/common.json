@@ -1,0 +1,38 @@
+{
+  "close": "Xir",
+  "somethingWentWrongTry": "Wax baa khaldamay. Isku day mar kale.",
+  "tryAgain": "Isku day mar kale",
+  "prayerTimesForHave": "Waqtiyada salaadda ee {{period}} weli lama daabicin",
+  "small": "Yar",
+  "normal": "Caadi",
+  "large": "Weyn",
+  "duration": {
+    "units": [
+      "h",
+      "m",
+      "s"
+    ],
+    "hoursShort_other": "{{count}}h",
+    "minutesShort_other": "{{count}}m",
+    "hours_one": "{{count}} saacad",
+    "hours_other": "{{count}} saacadood",
+    "minutes_one": "{{count}} daqiiqo",
+    "minutes_other": "{{count}} daqiiqo",
+    "days_one": "{{count}} maalin",
+    "days_other": "{{count}} maalmood",
+    "joiner": " "
+  },
+  "theMosque": "masaajidka",
+  "outageTitle": "IRN waxaa haysata cillad farsamo",
+  "outageBody": "Qaybo ka mid ah app-ka ayaa laga yaabaa inaysan shaqayn ama ay duugoobeen. Waanu ka shaqaynaynaa.",
+  "watchApp": {
+    "title": "Bønnetid ee Apple Watch",
+    "body": "Ka eeg waqtiyada salaadda oo ka tiri tasbiixda gacantaada.",
+    "steps": "Ka fur app-ka Watch iPhone-kaaga, tag Available Apps oo taabo Install oo ku xiga Bønnetid.",
+    "ok": "OK"
+  },
+  "clock": {
+    "am": "{{time}} GH",
+    "pm": "{{time}} GD"
+  }
+}

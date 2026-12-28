@@ -1,4 +1,4 @@
-import { language, t, type Language } from './i18n.ts';
+import { nativeSurfaceLanguage, t, type NativeSurfaceLanguage } from './i18n.ts';
 import type { JummahSlot } from './jummah';
 import type { PrayerEntry } from './prayerSchedule';
 import { isoDateIsFriday, isoDateKey, localClockNear } from './time';
@@ -72,7 +72,7 @@ export type Snapshot = {
   mosqueName: string | null;
   showJamat: boolean;
   lockScreenEnabled: boolean;
-  lang: Language;
+  lang: NativeSurfaceLanguage;
   clock12: boolean;
   days: SnapshotDay[];
 };
@@ -106,7 +106,7 @@ export function buildSnapshot(input: SnapshotInput): Snapshot {
     mosqueName: input.mosqueName ?? null,
     showJamat: input.showJamat ?? false,
     lockScreenEnabled: input.lockScreenEnabled ?? false,
-    lang: language(),
+    lang: nativeSurfaceLanguage(),
     clock12: input.clock12 ?? false,
     days: input.days.map((day) => {
       const isoDate = isoDateKey(day.date);

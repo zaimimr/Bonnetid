@@ -1,0 +1,39 @@
+{
+  "customize": "Habee",
+  "shortcuts": "Jid-gaabyo",
+  "reset": "Ku celi sidii hore",
+  "block": {
+    "nextPrayer": "Salaadda xigta",
+    "shortcuts": "Jid-gaabyo",
+    "afterPrayer": "Salaadda ka dib",
+    "announcement": "Ogeysiiska masaajidka",
+    "season": "Ramadaan iyo maalmaha barakaysan",
+    "night": "Habeennada barakaysan",
+    "prayerTimes": "Waqtiyada salaadda ee maanta",
+    "specialDays": "Maalmaha gaarka ah ee soo socda"
+  },
+  "feature": {
+    "calendar": "Kalandar",
+    "qibla": "Qiblada",
+    "mosques": "Masaajiddo",
+    "jumuah": "Jumuah",
+    "duas": "Duco",
+    "tasbih": "Tasbiix",
+    "tracker": "Raadraac"
+  },
+  "done": "Dhammaad",
+  "addShortcut": "Ku dar jid-gaab",
+  "add": "Ku dar",
+  "remove": "Ka saar",
+  "drag": "Dhaqaaji",
+  "showsWhenRelevant": "Wuxuu soo baxaa marka loo baahdo",
+  "addTab": "Ku dar tab",
+  "resetConfirm": "Ma dib loo dejiyaa kaararka, jid-gaabyada iyo tab-yada?",
+  "resetAction": "Dib u deji",
+  "cancel": "Jooji",
+  "chooseCards": "Dooro kaararka",
+  "moveUp": "Kor u qaad",
+  "moveDown": "Hoos u dhig",
+  "moveToStart": "U dhaqaaji dhanka bilowga",
+  "moveToEnd": "U dhaqaaji dhanka dhammaadka"
+}

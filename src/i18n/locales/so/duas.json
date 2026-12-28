@@ -1,0 +1,35 @@
+{
+  "couldNotFindThis": "Ducadan lama helin",
+  "dua": "Duco",
+  "couldNotFindThis2": "Qaybtan lama helin",
+  "countWithTasbih": "Ku tiri tasbiix",
+  "repeatedTimes": "Waxaa lagu celiyaa {{repeat}} jeer",
+  "pronunciation": "Ku dhawaaqid: {{transliteration}}",
+  "source": "Xigasho: {{source}}",
+  "now": "Hadda",
+  "tasbih": "Tasbiix",
+  "afterAdhan": {
+    "title": "Aadaanka ka dib",
+    "description": "Jawaabta aadaanka iyo ducada ka dambaysa"
+  },
+  "wuduMosque": {
+    "title": "Weyso iyo masaajid",
+    "description": "Weysada ka dib, gelitaanka iyo ka bixidda masaajidka"
+  },
+  "afterSalah": {
+    "title": "Salaadda ka dib",
+    "description": "Dikri iyo ducooyin salaad kasta ka dib"
+  },
+  "ramadan": {
+    "title": "Ramadaan",
+    "description": "Afurka, soonka iyo Laylat al-Qadr"
+  },
+  "eid": {
+    "title": "Ciid",
+    "description": "Takbiir iyo salaan"
+  },
+  "hajj": {
+    "title": "Xajka iyo Dhul Hijjah",
+    "description": "Talbiyah, Carafo, takbiir iyo qurbaan"
+  }
+}

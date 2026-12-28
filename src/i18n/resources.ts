@@ -86,6 +86,50 @@ import urTasbih from './locales/ur/tasbih.json' with { type: 'json' };
 import urTracker from './locales/ur/tracker.json' with { type: 'json' };
 import urTravel from './locales/ur/travel.json' with { type: 'json' };
 import urWhatsNew from './locales/ur/whatsNew.json' with { type: 'json' };
+import soCalendar from './locales/so/calendar.json' with { type: 'json' };
+import soCommon from './locales/so/common.json' with { type: 'json' };
+import soCustomize from './locales/so/customize.json' with { type: 'json' };
+import soDuas from './locales/so/duas.json' with { type: 'json' };
+import soFeedback from './locales/so/feedback.json' with { type: 'json' };
+import soHijri from './locales/so/hijri.json' with { type: 'json' };
+import soHome from './locales/so/home.json' with { type: 'json' };
+import soIrn from './locales/so/irn.json' with { type: 'json' };
+import soMore from './locales/so/more.json' with { type: 'json' };
+import soMosque from './locales/so/mosque.json' with { type: 'json' };
+import soNavigation from './locales/so/navigation.json' with { type: 'json' };
+import soNotifications from './locales/so/notifications.json' with { type: 'json' };
+import soOnboarding from './locales/so/onboarding.json' with { type: 'json' };
+import soPlaces from './locales/so/places.json' with { type: 'json' };
+import soPrayer from './locales/so/prayer.json' with { type: 'json' };
+import soQibla from './locales/so/qibla.json' with { type: 'json' };
+import soSeason from './locales/so/season.json' with { type: 'json' };
+import soSettings from './locales/so/settings.json' with { type: 'json' };
+import soTasbih from './locales/so/tasbih.json' with { type: 'json' };
+import soTracker from './locales/so/tracker.json' with { type: 'json' };
+import soTravel from './locales/so/travel.json' with { type: 'json' };
+import soWhatsNew from './locales/so/whatsNew.json' with { type: 'json' };
+import sqCalendar from './locales/sq/calendar.json' with { type: 'json' };
+import sqCommon from './locales/sq/common.json' with { type: 'json' };
+import sqCustomize from './locales/sq/customize.json' with { type: 'json' };
+import sqDuas from './locales/sq/duas.json' with { type: 'json' };
+import sqFeedback from './locales/sq/feedback.json' with { type: 'json' };
+import sqHijri from './locales/sq/hijri.json' with { type: 'json' };
+import sqHome from './locales/sq/home.json' with { type: 'json' };
+import sqIrn from './locales/sq/irn.json' with { type: 'json' };
+import sqMore from './locales/sq/more.json' with { type: 'json' };
+import sqMosque from './locales/sq/mosque.json' with { type: 'json' };
+import sqNavigation from './locales/sq/navigation.json' with { type: 'json' };
+import sqNotifications from './locales/sq/notifications.json' with { type: 'json' };
+import sqOnboarding from './locales/sq/onboarding.json' with { type: 'json' };
+import sqPlaces from './locales/sq/places.json' with { type: 'json' };
+import sqPrayer from './locales/sq/prayer.json' with { type: 'json' };
+import sqQibla from './locales/sq/qibla.json' with { type: 'json' };
+import sqSeason from './locales/sq/season.json' with { type: 'json' };
+import sqSettings from './locales/sq/settings.json' with { type: 'json' };
+import sqTasbih from './locales/sq/tasbih.json' with { type: 'json' };
+import sqTracker from './locales/sq/tracker.json' with { type: 'json' };
+import sqTravel from './locales/sq/travel.json' with { type: 'json' };
+import sqWhatsNew from './locales/sq/whatsNew.json' with { type: 'json' };
 
 export const resources = {
   nb: {
@@ -190,6 +234,58 @@ export const resources = {
       travel: urTravel,
       whatsNew: urWhatsNew,
       customize: urCustomize,
+    },
+  },
+  so: {
+    translation: {
+      calendar: soCalendar,
+      common: soCommon,
+      duas: soDuas,
+      feedback: soFeedback,
+      hijri: soHijri,
+      home: soHome,
+      irn: soIrn,
+      more: soMore,
+      mosque: soMosque,
+      navigation: soNavigation,
+      notifications: soNotifications,
+      onboarding: soOnboarding,
+      places: soPlaces,
+      prayer: soPrayer,
+      qibla: soQibla,
+      season: soSeason,
+      settings: soSettings,
+      tasbih: soTasbih,
+      tracker: soTracker,
+      travel: soTravel,
+      whatsNew: soWhatsNew,
+      customize: soCustomize,
+    },
+  },
+  sq: {
+    translation: {
+      calendar: sqCalendar,
+      common: sqCommon,
+      duas: sqDuas,
+      feedback: sqFeedback,
+      hijri: sqHijri,
+      home: sqHome,
+      irn: sqIrn,
+      more: sqMore,
+      mosque: sqMosque,
+      navigation: sqNavigation,
+      notifications: sqNotifications,
+      onboarding: sqOnboarding,
+      places: sqPlaces,
+      prayer: sqPrayer,
+      qibla: sqQibla,
+      season: sqSeason,
+      settings: sqSettings,
+      tasbih: sqTasbih,
+      tracker: sqTracker,
+      travel: sqTravel,
+      whatsNew: sqWhatsNew,
+      customize: sqCustomize,
     },
   },
 } as const;

@@ -1,0 +1,15 @@
+{
+  "searchForAPlace": "Raadi goob, degmo ama gobol",
+  "clearSearch": "Tirtir raadinta",
+  "myLocation": "Goobtayda",
+  "allPlaces": "Dhammaan goobaha",
+  "prayerTimesFor": "Waqtiyada salaadda ee {{name}}",
+  "showMosquesAcrossThe": "Tus masaajidda dalka oo dhan",
+  "places": "{{length}} goobood",
+  "places2": "{{totalMatches}} goobood",
+  "placesWithRegisteredMosques": "{{totalMatches}} goobood oo leh masaajiddo diiwaangashan",
+  "noPlacesMatch": "Goob u dhiganta “{{value}}” ma jirto",
+  "otherPlaces": "Goobo kale",
+  "n1Mosque": "1 masaajid",
+  "mosques": "{{count}} masaajid"
+}
