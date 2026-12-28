@@ -56,5 +56,6 @@
   "youAreAtThe": "أنت في المسجد",
   "chooseAsMyMosque": "اختيار {{mosqueName}} مسجدًا لي",
   "chooseAsMyMosque2": "اختيار كمسجدي",
-  "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا"
+  "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
+  "addToCalendar": "أضف إلى التقويم"
 }

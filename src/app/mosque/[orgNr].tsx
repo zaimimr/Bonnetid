@@ -8,6 +8,7 @@ import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useClock } from '@/hooks/useClock';
+import { calendarExportAvailable, useMosqueCalendarExport } from '@/hooks/useMosqueCalendarExport';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { Mosque, MosqueJamat } from '@/api/types';
@@ -129,6 +130,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
     jamat: jamatTimes[name] ?? null,
   })).filter((row) => row.adhan != null || row.jamat != null);
   const hasJamatTimes = jamatRows.some((row) => row.jamat != null);
+  const exportCalendar = useMosqueCalendarExport(mosque, today, asrPreference);
 
   const chooseMosque = () => {
     setMosque({ orgNr: mosque.org_nr, name: mosque.name });
@@ -473,6 +475,18 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
       )}
 
       <Card padding="sm" rounded="xl">
+        {calendarExportAvailable && jamatRows.length > 0 && (
+          <>
+            <ListRow
+              title={t('mosque.addToCalendar')}
+              leading={<Icon name="calendar-blank" size={20} color={theme.colors.primary} />}
+              trailing={<Icon name="caret-right" size={18} color={theme.colors.textMuted} />}
+              onPress={exportCalendar}
+              style={{ paddingHorizontal: spacing.md }}
+            />
+            <Divider />
+          </>
+        )}
         <ListRow
           title={t('mosque.reportWrongTime')}
           leading={<Icon name="warning-circle" size={20} color={theme.colors.primary} />}

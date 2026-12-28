@@ -1,0 +1,156 @@
+import { localClockNear } from './time.ts';
+
+const MINUTE_MS = 60_000;
+const LINE_OCTETS = 75;
+const EVENT_MINUTES = 15;
+const PRODUCT_ID = '-//Bonnetid//Prayer times//NO';
+const UID_DOMAIN = 'bonnetid.no';
+
+export const CALENDAR_DAYS = 30;
+
+export type CalendarPrayer = {
+  name: string;
+  label: string;
+  jamatLabel?: string;
+  at: Date;
+  jamat?: string | null;
+};
+
+export type CalendarDay = {
+  isoDate: string;
+  prayers: CalendarPrayer[];
+};
+
+export type CalendarEvent = {
+  key: string;
+  summary: string;
+  start: Date;
+};
+
+export type CalendarKind = 'jamat' | 'adhan';
+
+export type CalendarFileInput = {
+  name: string;
+  scope: string;
+  place?: string | null;
+  events: CalendarEvent[];
+  generatedAt: Date;
+};
+
+function valid(instant: Date): boolean {
+  return !Number.isNaN(instant.getTime());
+}
+
+function jamatEvents(days: CalendarDay[]): CalendarEvent[] {
+  return days.flatMap((day) =>
+    day.prayers.flatMap((prayer) => {
+      if (!prayer.jamat || !valid(prayer.at)) return [];
+      const start = localClockNear(prayer.at, prayer.jamat);
+      if (!valid(start)) return [];
+      return [
+        {
+          key: `${day.isoDate}-${prayer.name}`,
+          summary: prayer.jamatLabel ?? prayer.label,
+          start,
+        },
+      ];
+    }),
+  );
+}
+
+function adhanEvents(days: CalendarDay[]): CalendarEvent[] {
+  return days.flatMap((day) =>
+    day.prayers
+      .filter((prayer) => valid(prayer.at))
+      .map((prayer) => ({
+        key: `${day.isoDate}-${prayer.name}`,
+        summary: prayer.label,
+        start: prayer.at,
+      })),
+  );
+}
+
+export function calendarEvents(days: CalendarDay[]): { kind: CalendarKind; events: CalendarEvent[] } {
+  const jamat = jamatEvents(days);
+  if (jamat.length > 0) return { kind: 'jamat', events: jamat };
+  return { kind: 'adhan', events: adhanEvents(days) };
+}
+
+function utcStamp(instant: Date): string {
+  return `${instant.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
+}
+
+function escapeText(value: string): string {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+function octets(character: string): number {
+  const code = character.codePointAt(0) ?? 0;
+  if (code < 0x80) return 1;
+  if (code < 0x800) return 2;
+  return code < 0x10000 ? 3 : 4;
+}
+
+function fold(line: string): string {
+  const parts: string[] = [];
+  let current = '';
+  let used = 0;
+  for (const character of line) {
+    const size = octets(character);
+    if (used + size > LINE_OCTETS) {
+      parts.push(current);
+      current = ' ';
+      used = 1;
+    }
+    current += character;
+    used += size;
+  }
+  parts.push(current);
+  return parts.join('\r\n');
+}
+
+function uidPart(value: string): string {
+  return value.replace(/[^A-Za-z0-9-]/g, '');
+}
+
+export function buildCalendarFile(input: CalendarFileInput): string {
+  const stamp = utcStamp(input.generatedAt);
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    `PRODID:${PRODUCT_ID}`,
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${escapeText(input.name)}`,
+  ];
+
+  for (const event of input.events) {
+    if (!valid(event.start)) continue;
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${uidPart(event.key)}-${uidPart(input.scope)}@${UID_DOMAIN}`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${utcStamp(event.start)}`,
+      `DTEND:${utcStamp(new Date(event.start.getTime() + EVENT_MINUTES * MINUTE_MS))}`,
+      `SUMMARY:${escapeText(event.summary)}`,
+    );
+    if (input.place) lines.push(`LOCATION:${escapeText(input.place)}`);
+    lines.push('TRANSP:TRANSPARENT', 'END:VEVENT');
+  }
+
+  lines.push('END:VCALENDAR');
+  return `${lines.map(fold).join('\r\n')}\r\n`;
+}
+
+export function calendarFileName(name: string): string {
+  const base = name
+    .normalize('NFKD')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+  return `${base || 'bonnetid'}.ics`;
+}

@@ -56,5 +56,6 @@
   "youAreAtThe": "Du er i moskeen",
   "chooseAsMyMosque": "Velg {{mosqueName}} som min moské",
   "chooseAsMyMosque2": "Velg som min moské",
-  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her"
+  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
+  "addToCalendar": "Legg til i kalender"
 }
