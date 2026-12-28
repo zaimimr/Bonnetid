@@ -30,3 +30,15 @@ export function displayClock(
   if (!marker) return clock;
   return t(hours < NOON ? 'common.clock.am' : 'common.clock.pm', { time: clock });
 }
+
+export function displayClockRange(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  style: ClockStyle,
+): [string, string] {
+  const half = (time: string | null | undefined) => {
+    const match = time == null ? null : WALL_CLOCK.exec(time);
+    return match ? Number(match[1]) < NOON : null;
+  };
+  return [displayClock(start, style, half(start) !== half(end)), displayClock(end, style)];
+}

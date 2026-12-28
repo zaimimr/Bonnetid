@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { displayClock, resolveClockStyle } from './clock.ts';
+import { displayClock, displayClockRange, resolveClockStyle } from './clock.ts';
 import { reminderBody } from './prayerReminders.ts';
 import { formatLocalClock, formatZonedClock, osloWallClockToDate } from './time.ts';
 
@@ -92,4 +92,13 @@ test('the end reminder text follows the clock style', () => {
   const twelve = reminderBody(reminder, '12');
   assert.ok(twelve.includes('2:42 PM'));
   assert.ok(!twelve.includes('14:42'));
+});
+
+test('a range names the half of the day once, and on both ends when it crosses noon or midnight', () => {
+  assert.deepEqual(displayClockRange('06:16', '06:38', '12'), ['6:16', '6:38 AM']);
+  assert.deepEqual(displayClockRange('18:16', '18:35', '12'), ['6:16', '6:35 PM']);
+  assert.deepEqual(displayClockRange('11:58', '12:08', '12'), ['11:58 AM', '12:08 PM']);
+  assert.deepEqual(displayClockRange('23:50', '00:10', '12'), ['11:50 PM', '12:10 AM']);
+  assert.deepEqual(displayClockRange('11:58', '12:08', '24'), ['11:58', '12:08']);
+  assert.deepEqual(displayClockRange('11:58', null, '12'), ['11:58 AM', '–']);
 });

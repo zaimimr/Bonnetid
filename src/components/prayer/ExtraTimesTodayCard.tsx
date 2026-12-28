@@ -3,16 +3,13 @@ import { View } from 'react-native';
 import type { PrayerDay } from '@/api/types';
 import { Icon, type IconName } from '@/components/icons';
 import { AppText, Card, SectionHeader } from '@/components/ui';
-import { useClock } from '@/hooks/useClock';
+import { useClock, useClockStyle } from '@/hooks/useClock';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useOptInFeature } from '@/hooks/useFeature';
-import {
-  buildDayMoments,
-  dayMomentStatus,
-  type DayMoment,
-  type DayMomentName,
-} from '@/lib/extraTimes';
+import { displayClockRange, type ClockStyle } from '@/lib/clock';
+import { activeDayMoment, buildDayMoments, type DayMomentName } from '@/lib/extraTimes';
 import { t } from '@/lib/i18n';
-import { formatDurationShort, type PrayerTimeZone } from '@/lib/time';
+import type { PrayerTimeZone } from '@/lib/time';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 
@@ -45,8 +42,9 @@ function momentLabel(name: DayMomentName): string {
   }
 }
 
-function stateLabel(moment: DayMoment): string {
-  return moment.forbidden ? t('prayer.extra.forbidden') : momentLabel(moment.name);
+function rangeParts(start: string, end: string | null, style: ClockStyle): string[] {
+  const [from, to] = displayClockRange(start, end, style);
+  return [from, '–', to];
 }
 
 function previousDate(date: Date): Date {
@@ -78,6 +76,8 @@ export function ExtraTimesTodayCard({
 }: ExtraTimesTodayCardProps) {
   const theme = useTheme();
   const clock = useClock();
+  const clockStyle = useClockStyle();
+  const { isStacked } = useFontScale();
   const forbidden = useOptInFeature('forbidden-times') && irnTimes;
 
   const today = useMemo(
@@ -92,14 +92,13 @@ export function ExtraTimesTodayCard({
 
   if (today.length === 0) return null;
 
-  const { active, next } = dayMomentStatus([...yesterday, ...today], now);
-  const state = active ?? next;
+  const active = activeDayMoment([...yesterday, ...today], now);
 
   return (
     <View>
       <SectionHeader title={t('prayer.extra.title')} />
       <Card padding="sm" rounded="xl" onPress={onPress}>
-        {state && (
+        {active && (
           <View
             style={{
               gap: spacing.xxs,
@@ -109,14 +108,10 @@ export function ExtraTimesTodayCard({
               borderBottomColor: theme.colors.border,
             }}>
             <AppText size="xl" weight="bold" heading>
-              {stateLabel(state)}
+              {active.forbidden ? t('prayer.extra.forbidden') : momentLabel(active.name)}
             </AppText>
             <AppText size="sm" tone="textSecondary" tabular>
-              {active
-                ? t('prayer.extra.until', { time: clock(active.endTime) })
-                : t('prayer.in', {
-                    countdown: formatDurationShort(state.start.getTime() - now.getTime()),
-                  })}
+              {t('prayer.extra.until', { time: clock(active.endTime) })}
             </AppText>
           </View>
         )}
@@ -137,14 +132,30 @@ export function ExtraTimesTodayCard({
               size={20}
               color={moment.forbidden ? theme.colors.danger : theme.colors.textMuted}
             />
-            <AppText weight="medium" style={{ flex: 1 }}>
-              {momentLabel(moment.name)}
-            </AppText>
-            <AppText weight="medium" tabular>
-              {moment.forbidden
-                ? `${clock(moment.time, false)}–${clock(moment.endTime)}`
-                : clock(moment.time)}
-            </AppText>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: isStacked ? 'column' : 'row',
+                alignItems: isStacked ? 'flex-start' : 'center',
+                gap: isStacked ? spacing.xxs : spacing.md,
+              }}>
+              <AppText weight="medium" style={{ flex: isStacked ? undefined : 1 }}>
+                {momentLabel(moment.name)}
+              </AppText>
+              {moment.forbidden ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xxs }}>
+                  {rangeParts(moment.time, moment.endTime, clockStyle).map((part, position) => (
+                    <AppText key={position} weight="medium" tabular>
+                      {part}
+                    </AppText>
+                  ))}
+                </View>
+              ) : (
+                <AppText weight="medium" tabular>
+                  {clock(moment.time)}
+                </AppText>
+              )}
+            </View>
           </View>
         ))}
       </Card>

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PrayerDay } from '../api/types.ts';
-import { buildDayMoments, buildExtraTimes, dayMomentStatus } from './extraTimes.ts';
+import { activeDayMoment, buildDayMoments, buildExtraTimes } from './extraTimes.ts';
 import { osloOffsetMinutes, osloWallClockToDate, parseDayKey } from './time.ts';
 
 function row(date: string, times: Partial<PrayerDay>): PrayerDay {
@@ -142,27 +142,57 @@ test('a window is left out when the feed lacks one of its times', () => {
   assert.ok(moments.includes('sunrise-forbidden 06:16-06:38'));
 });
 
-test('status prefers a running forbidden window, then a running window, then the next time', () => {
+test('the current state is a running forbidden window, then a running window, else nothing', () => {
   const moments = [
     ...buildDayMoments(osloPrevious, previousBase, 'oslo', oslo, { forbidden: true }),
     ...buildDayMoments(oslo, base, 'oslo', osloNext, { forbidden: true }),
   ];
-  const status = (time: string, day = '20-03-2027') => {
-    const { active, next } = dayMomentStatus(moments, at(day, time));
-    return [active?.name ?? null, next?.name ?? null];
-  };
+  const active = (time: string, day = '20-03-2027') =>
+    activeDayMoment(moments, at(day, time))?.name ?? null;
 
-  assert.deepEqual(status('00:10'), [null, 'midnight']);
-  assert.deepEqual(status('02:00'), ['tahajjud', 'sunrise-forbidden']);
-  assert.deepEqual(status('05:00'), [null, 'sunrise-forbidden']);
-  assert.deepEqual(status('06:16'), ['sunrise-forbidden', 'ishraq']);
-  assert.deepEqual(status('06:38'), ['duha', 'zawal-forbidden']);
-  assert.deepEqual(status('12:19'), ['zawal-forbidden', 'sunset-forbidden']);
-  assert.deepEqual(status('12:29'), [null, 'sunset-forbidden']);
-  assert.deepEqual(status('18:34'), ['sunset-forbidden', 'midnight']);
-  assert.deepEqual(status('18:35'), [null, 'midnight']);
-  assert.deepEqual(status('00:30', '21-03-2027'), [null, 'tahajjud']);
-  assert.deepEqual(status('04:09', '21-03-2027'), ['tahajjud', null]);
+  assert.equal(active('00:10'), null);
+  assert.equal(active('02:00'), 'tahajjud');
+  assert.equal(active('05:00'), null);
+  assert.equal(active('06:16'), 'sunrise-forbidden');
+  assert.equal(active('06:38'), 'duha');
+  assert.equal(active('12:19'), 'zawal-forbidden');
+  assert.equal(active('12:29'), null);
+  assert.equal(active('15:00'), null);
+  assert.equal(active('18:34'), 'sunset-forbidden');
+  assert.equal(active('18:35'), null);
+  assert.equal(active('00:30', '21-03-2027'), null);
+  assert.equal(active('04:09', '21-03-2027'), 'tahajjud');
+});
+
+test('Duha is never the current state on days where the feed sunrise is substituted', () => {
+  for (const forbidden of [false, true]) {
+    const summerBase = parseDayKey('21-06-2027');
+    const summer = buildDayMoments(tromsoMidnightSun, summerBase, 'oslo', null, { forbidden });
+    const summerDuha = summer.find((moment) => moment.name === 'duha');
+    assert.equal(summerDuha && osloClock(summerDuha.start), '01:07');
+    assert.equal(summerDuha?.end, null);
+    for (const time of ['01:07', '01:30', '05:00', '09:00', '12:40']) {
+      assert.notEqual(activeDayMoment(summer, at('21-06-2027', time))?.name, 'duha');
+    }
+
+    const winterBase = parseDayKey('28-12-2026');
+    const winter = buildDayMoments(tromsoPolarNight, winterBase, 'oslo', null, { forbidden });
+    const winterDuha = winter.find((moment) => moment.name === 'duha');
+    assert.equal(winterDuha && osloClock(winterDuha.start), '12:07');
+    assert.equal(winterDuha?.end, null);
+  }
+  const plain = buildDayMoments(tromsoMidnightSun, parseDayKey('21-06-2027'), 'oslo', null);
+  assert.equal(activeDayMoment(plain, at('21-06-2027', '05:00')), null);
+  assert.equal(activeDayMoment(plain, at('21-06-2027', '09:00')), null);
+});
+
+test('Duha has no running state when the feed lacks the end of Fajr', () => {
+  const partial = row('20-03-2027', { ...oslo, fajr_endtime: null });
+  const duha = buildDayMoments(partial, base, 'oslo', osloNext).find(
+    (moment) => moment.name === 'duha',
+  );
+  assert.equal(duha && osloClock(duha.start), '06:38');
+  assert.equal(duha?.end, null);
 });
 
 test('yesterday keeps Tahajjud running after midnight on the spring clock change', () => {
@@ -172,6 +202,5 @@ test('yesterday keeps Tahajjud running after midnight on the spring clock change
   const tahajjud = moments.find((moment) => moment.name === 'tahajjud');
   assert.equal(tahajjud && tahajjud.end && osloClock(tahajjud.end), '04:45');
   assert.equal(tahajjud?.end?.toISOString(), '2027-03-28T02:45:00.000Z');
-  const { active } = dayMomentStatus(moments, at('28-03-2027', '03:30'));
-  assert.equal(active?.name, 'tahajjud');
+  assert.equal(activeDayMoment(moments, at('28-03-2027', '03:30'))?.name, 'tahajjud');
 });

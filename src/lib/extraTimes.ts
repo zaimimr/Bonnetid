@@ -137,9 +137,8 @@ export function buildDayMoments(
 
   const istiwa = at(day.istiwa_noon);
   const dhuhr = at(day.duhr);
-  const sunriseWindow = options.forbidden
-    ? forbiddenWindow('sunrise-forbidden', at(day.fajr_endtime), duha)
-    : null;
+  const sunriseSpan = forbiddenWindow('sunrise-forbidden', at(day.fajr_endtime), duha);
+  const sunriseWindow = options.forbidden ? sunriseSpan : null;
   const zawalWindow =
     options.forbidden && istiwa && dhuhr
       ? forbiddenWindow(
@@ -158,7 +157,7 @@ export function buildDayMoments(
     moments.push({ name: 'ishraq', forbidden: false, start: sunriseWindow.end!, end: null });
   }
   if (duha) {
-    const end = zawalWindow?.start ?? noon;
+    const end = sunriseSpan ? (zawalWindow?.start ?? noon) : null;
     moments.push({
       name: 'duha',
       forbidden: false,
@@ -181,18 +180,10 @@ export function buildDayMoments(
     }));
 }
 
-export type DayMomentStatus = { active: DayMoment | null; next: DayMoment | null };
-
-export function dayMomentStatus(moments: DayMoment[], now: Date): DayMomentStatus {
+export function activeDayMoment(moments: DayMoment[], now: Date): DayMoment | null {
   const time = now.getTime();
   const running = moments
     .filter((moment) => moment.end && moment.start.getTime() <= time && time < moment.end.getTime())
     .sort((a, b) => b.start.getTime() - a.start.getTime());
-  const upcoming = moments
-    .filter((moment) => moment.start.getTime() > time)
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
-  return {
-    active: running.find((moment) => moment.forbidden) ?? running[0] ?? null,
-    next: upcoming[0] ?? null,
-  };
+  return running.find((moment) => moment.forbidden) ?? running[0] ?? null;
 }
