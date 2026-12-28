@@ -2,15 +2,6 @@
   "showFewerTimes": "Show fewer times",
   "showMoreTimes": "Show more times",
   "sun": "Sun",
-  "weekdayLetters": [
-    "S",
-    "M",
-    "T",
-    "W",
-    "T",
-    "F",
-    "S"
-  ],
   "date": "Date",
   "in": "in {{countdown}}",
   "currentPrayer": "Current prayer",

@@ -2,15 +2,6 @@
   "showFewerTimes": "عرض أوقات أقل",
   "showMoreTimes": "عرض المزيد من الأوقات",
   "sun": "الشروق",
-  "weekdayLetters": [
-    "ح",
-    "ن",
-    "ث",
-    "ر",
-    "خ",
-    "ج",
-    "س"
-  ],
   "date": "التاريخ",
   "in": "بعد {{countdown}}",
   "currentPrayer": "الصلاة الحالية",
