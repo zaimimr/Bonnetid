@@ -4,6 +4,7 @@ import { Icon } from '@/components/icons';
 import { AppText, Card, EmptyState, ErrorState, Screen, Skeleton } from '@/components/ui';
 import { PrayerActionButton, PrayerStatusMark } from '@/components/prayer/PrayerStatusControl';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
+import { useClock } from '@/hooks/useClock';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
@@ -45,6 +46,7 @@ function TrackerScreen() {
   const log = usePrayerLog((state) => state.log);
   const markPrayer = usePrayerMark();
   const { isStacked } = useFontScale();
+  const clock = useClock();
   const { todaySchedule, isLoading, isError, refetch } = usePrayerDay(now);
   const { refreshing, onRefresh } = useRefresh();
 
@@ -171,7 +173,7 @@ function TrackerScreen() {
                         tone={started ? 'textSecondary' : 'textMuted'}
                         tabular
                         style={{ marginStart: 'auto' }}>
-                        {entry.time}
+                        {clock(entry.time)}
                       </AppText>
                     </Pressable>
                     {started && open && (

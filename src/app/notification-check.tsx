@@ -12,6 +12,7 @@ import {
   SectionHeader,
   Skeleton,
 } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { useNotificationHealth } from '@/hooks/useNotificationHealth';
 import { formatGregorianShort } from '@/lib/hijri';
 import { notificationsSupported, requestNotificationPermission } from '@/lib/notifications';
@@ -47,6 +48,7 @@ function dayOf(isoDate: string): Date {
 export default function NotificationCheckScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const clock = useClock();
   const { status, issues, next, delivered, refresh } = useNotificationHealth();
   const tracked = useRef(false);
 
@@ -195,7 +197,7 @@ export default function NotificationCheckScreen() {
                 {index > 0 && <Divider />}
                 <ListRow
                   title={prayerLabel(item.prayer)}
-                  subtitle={t('settings.at', { date: formatGregorianShort(at), time: formatLocalClock(at) })}
+                  subtitle={t('settings.at', { date: formatGregorianShort(at), time: clock(formatLocalClock(at)) })}
                   leading={
                     <Icon name="bell-simple" size={20} color={theme.colors.primary} />
                   }

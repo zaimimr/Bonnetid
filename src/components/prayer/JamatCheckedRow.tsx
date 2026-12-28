@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMosqueJamatPeriods } from '@/api/queries';
 import { AppText } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { checkJamatNow } from '@/hooks/useJamatFreshness';
 import { formatGregorianShort } from '@/lib/hijri';
 import { t } from '@/lib/i18n';
@@ -13,15 +14,18 @@ import { hitSlop, opacity, spacing } from '@/theme/tokens';
 
 export function JamatCheckedRow({ orgNr, now }: { orgNr: string; now: Date }) {
   const queryClient = useQueryClient();
+  const clock = useClock();
   const checkedAt = useMosqueJamatPeriods(orgNr).dataUpdatedAt;
   const [checking, setChecking] = useState(false);
 
   if (!checkedAt || !checkOverdue(now.getTime(), checkedAt)) return null;
 
   const checked = new Date(checkedAt);
-  const clock = formatLocalClock(checked);
+  const checkedClock = clock(formatLocalClock(checked));
   const when =
-    todayKey(checked) === todayKey(now) ? clock : `${formatGregorianShort(checked)} ${clock}`;
+    todayKey(checked) === todayKey(now)
+      ? checkedClock
+      : `${formatGregorianShort(checked)} ${checkedClock}`;
 
   return (
     <View

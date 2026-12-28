@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useTheme } from '@/theme';
 import { opacity, radius, spacing } from '@/theme/tokens';
@@ -55,6 +56,7 @@ export function MonthPrayerTable({
 }: MonthPrayerTableProps) {
   const theme = useTheme();
   const { scale } = useFontScale();
+  const clock = useClock();
   const today = todayDayKey ?? osloDayKey();
   const [tableWidth, setTableWidth] = useState(0);
   const contentWidth = tableWidth - spacing.xs * 2 - spacing.xxs * COLUMNS.length;
@@ -163,7 +165,7 @@ export function MonthPrayerTable({
                 adjustsFontSizeToFit
                 minimumFontScale={0.8}
                 style={timeColumnStyle}>
-                {time ? formatZonedClock(wallClockToDate(date, time, zone), zone) : '–'}
+                {time ? clock(formatZonedClock(wallClockToDate(date, time, zone), zone), false) : '–'}
               </AppText>
             ))}
           </Pressable>

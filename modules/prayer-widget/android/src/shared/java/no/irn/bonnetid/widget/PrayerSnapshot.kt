@@ -201,7 +201,10 @@ data class PrayerSnapshot(
           mosques = mosques,
           mode = optStringOrNull(root, "mode"),
           lang = optStringOrNull(root, "lang") ?: "nb",
-        ).also { dayKeyZone = if (it.usesDeviceTimeZone) TimeZone.getDefault() else osloZone }
+        ).also {
+          dayKeyZone = if (it.usesDeviceTimeZone) TimeZone.getDefault() else osloZone
+          PrayerFormat.twelveHour = root.optBoolean("clock12", false)
+        }
       } catch (error: Exception) {
         null
       }
@@ -295,8 +298,11 @@ data class PrayerMoment(
 }
 
 object PrayerFormat {
+  @Volatile
+  var twelveHour: Boolean = false
+
   fun time(at: Long): String {
-    val formatter = SimpleDateFormat("HH:mm", Locale.forLanguageTag("nb-NO"))
+    val formatter = SimpleDateFormat(if (twelveHour) "h:mm" else "HH:mm", Locale.forLanguageTag("nb-NO"))
     return formatter.format(Date(at))
   }
 

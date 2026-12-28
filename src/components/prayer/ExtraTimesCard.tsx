@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/icons';
+import { useClock } from '@/hooks/useClock';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
 import type { ExtraTime, ExtraTimeName } from '@/lib/extraTimes';
@@ -15,6 +16,7 @@ const ICONS: Record<ExtraTimeName, IconName> = {
 
 export function ExtraTimesCard({ times }: { times: ExtraTime[] }) {
   const theme = useTheme();
+  const clock = useClock();
   const [expanded, setExpanded] = useState(false);
   const [held, setHeld] = useState<ExtraTimeName | null>(null);
 
@@ -47,7 +49,7 @@ export function ExtraTimesCard({ times }: { times: ExtraTime[] }) {
                 )}
               </View>
               <AppText weight="medium" tabular>
-                {entry.time}
+                {clock(entry.time)}
               </AppText>
             </Pressable>
           ))}

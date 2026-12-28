@@ -7,6 +7,7 @@ import { toPreference, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMeth
 import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
 import { useRefresh } from '@/hooks/useRefresh';
+import { useClock } from '@/hooks/useClock';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { Mosque, MosqueJamat } from '@/api/types';
@@ -33,7 +34,7 @@ import { MOON_SIGHTING_NOTE } from '@/lib/hijriSeason';
 import { JUMMAH_MISSING_FOR_MOSQUE } from '@/lib/jummahCopy';
 import { osloDateKey, osloDayKey, osloDayStart, osloTimeToLocalClock } from '@/lib/time';
 import { useNow } from '@/hooks/useNow';
-import { TimeCell, TimeCellRow, TIME_COLUMN_WIDTH } from '@/components/prayer/TimeCell';
+import { TimeCell, TimeCellRow, useTimeColumnWidth } from '@/components/prayer/TimeCell';
 import { isRTL, t } from '@/lib/i18n';
 
 const ASR_METHOD_LABELS: Record<Mosque['asr_method'], string | null> = {
@@ -81,7 +82,8 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
   const { scale, isStacked } = useFontScale();
   const { isWide } = useResponsive();
   const stacked = isStacked && !isWide;
-  const columnWidth = scaleWidth(TIME_COLUMN_WIDTH, scale);
+  const columnWidth = scaleWidth(useTimeColumnWidth(), scale);
+  const clock = useClock();
   const selectedMosque = useSettings((state) => state.mosque);
   const setMosque = useSettings((state) => state.setMosque);
   const calculated = useIsCalculatedMode();
@@ -366,7 +368,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                   }
                   trailing={
                     <AppText weight="semibold" tabular>
-                      {time}
+                      {clock(time)}
                     </AppText>
                   }
                   style={{
@@ -417,7 +419,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                 }
                 trailing={
                   <AppText weight="semibold" tabular>
-                    {osloTimeToLocalClock(today, entry.jummah) ?? entry.jummah}
+                    {clock(osloTimeToLocalClock(today, entry.jummah) ?? entry.jummah)}
                   </AppText>
                 }
                 style={{

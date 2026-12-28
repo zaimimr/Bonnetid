@@ -3,6 +3,7 @@ import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
 import { DuaLink } from '@/components/duas/DuaLink';
 import { SeasonCountdownCard } from '@/components/season/SeasonCountdownCard';
+import { useClock } from '@/hooks/useClock';
 import { useFontScale } from '@/hooks/useFontScale';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import type { SeasonStatus } from '@/lib/hijriSeason';
@@ -172,6 +173,7 @@ function FastingBoundary({
   stacked: boolean;
   alignEnd?: boolean;
 }) {
+  const clock = useClock();
   if (stacked) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs }}>
@@ -179,7 +181,7 @@ function FastingBoundary({
           {label}
         </AppText>
         <AppText size="lg" weight="semibold" tabular>
-          {time}
+          {clock(time)}
         </AppText>
       </View>
     );
@@ -191,7 +193,7 @@ function FastingBoundary({
         {label}
       </AppText>
       <AppText size="xl" weight="semibold" tabular>
-        {time}
+        {clock(time)}
       </AppText>
     </View>
   );

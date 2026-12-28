@@ -1,0 +1,32 @@
+import { t } from './i18n.ts';
+
+export type ClockPreference = 'auto' | '24' | '12';
+export type ClockStyle = '24' | '12';
+
+const WALL_CLOCK = /^(\d{1,2}):(\d{2})$/;
+const NOON = 12;
+
+export function resolveClockStyle(
+  preference: ClockPreference,
+  deviceUses24Hour: boolean | null | undefined,
+): ClockStyle {
+  if (preference !== 'auto') return preference;
+  return deviceUses24Hour === false ? '12' : '24';
+}
+
+export function displayClock(
+  time: string | null | undefined,
+  style: ClockStyle,
+  marker: boolean = true,
+): string {
+  if (time == null) return '–';
+  if (style === '24') return time;
+
+  const match = WALL_CLOCK.exec(time);
+  if (!match) return time;
+
+  const hours = Number(match[1]);
+  const clock = `${hours % NOON || NOON}:${match[2]}`;
+  if (!marker) return clock;
+  return t(hours < NOON ? 'common.clock.am' : 'common.clock.pm', { time: clock });
+}

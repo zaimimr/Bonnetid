@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { t } from '@/lib/i18n';
 import { AppText, Badge, Card, mirrored } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 import type { Mosque } from '@/api/types';
@@ -34,9 +35,10 @@ export function MosqueCard({
   onPress,
 }: MosqueCardProps) {
   const theme = useTheme();
+  const clock = useClock();
   const jummahLabel = mosque.jummah
     .slice(0, 2)
-    .map((entry) => entry.jummah)
+    .map((entry) => clock(entry.jummah))
     .join(' · ');
   const eidTimes = eidPeriod && mosque.show_eid ? mosque.eid_prayers : [];
   const missingJummah = showMissingJummah && !jummahLabel;
@@ -65,7 +67,7 @@ export function MosqueCard({
             {selected && <Badge label={t('mosque.myMosque')} variant="primary" />}
             {distanceKm != null && <Badge label={formatDistance(distanceKm)} variant="neutral" />}
             {eidPeriod && eidTimes.length > 0 && (
-              <Badge label={`${eidBadgeLabel(eidPeriod)} ${eidTimes.join(' · ')}`} variant="primary" />
+              <Badge label={`${eidBadgeLabel(eidPeriod)} ${eidTimes.map((time) => clock(time)).join(' · ')}`} variant="primary" />
             )}
             {jummahLabel ? <Badge
                 label={t('mosque.jumuah2', { jummahLabel })}

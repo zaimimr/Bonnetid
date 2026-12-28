@@ -74,6 +74,7 @@ struct PrayerSnapshot: Codable, Hashable {
   var mosques: [SnapshotMosque]?
   var lang: String?
   var showJamat: Bool?
+  var clock12: Bool?
 
   var showsJamat: Bool { (showJamat ?? true) && hasJamatTimes }
 
@@ -113,6 +114,7 @@ struct PrayerSnapshot: Codable, Hashable {
     }
     guard let decoded = try? decoder.decode(PrayerSnapshot.self, from: data) else { return nil }
     dayKeyZone = decoded.usesDeviceTimeZone ? TimeZone.current : osloTimeZone
+    PrayerFormat.twelveHour = decoded.clock12 ?? false
     return decoded
   }
 
@@ -235,8 +237,18 @@ enum PrayerFormat {
     return formatter
   }()
 
+  static let twelveHourClock: DateFormatter = {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "nb_NO")
+    formatter.dateFormat = "h:mm"
+    return formatter
+  }()
+
+  static var twelveHour: Bool?
+
   static func time(_ date: Date) -> String {
-    clock.string(from: date)
+    let twelve = twelveHour ?? PrayerSnapshot.load()?.clock12 ?? false
+    return (twelve ? twelveHourClock : clock).string(from: date)
   }
 
   /// "om 1t 32m" / "om 4 min" - Norwegian bokmål, no seconds, safe for a static render.

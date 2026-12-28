@@ -27,5 +27,9 @@
     "body": "Se bønnetidene og tell tasbih fra håndleddet.",
     "steps": "Åpne Watch-appen på iPhone, gå til Tilgjengelige apper og trykk Installer ved Bønnetid.",
     "ok": "OK"
+  },
+  "clock": {
+    "am": "{{time}} AM",
+    "pm": "{{time}} PM"
   }
 }

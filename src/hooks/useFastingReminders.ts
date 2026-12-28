@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useClockStyle } from '@/hooks/useClock';
 import { useHijriLookahead } from '@/hooks/useHijriSeason';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
 import {
@@ -10,6 +11,7 @@ import {
   type FastToggles,
   type RamadanFastingDay,
 } from '@/lib/fasting';
+import { displayClock } from '@/lib/clock';
 import { RAMADAN_SEASON, seasonDayNumbers } from '@/lib/hijriSeason';
 import {
   cancelFastingNotifications,
@@ -32,6 +34,7 @@ export function useFastingReminders(now: Date) {
   const voluntaryFasts = useSettings((state) => state.voluntaryFasts);
   const location = useActiveLocation();
   const zone = zoneFor(location);
+  const clockStyle = useClockStyle();
 
   const today = osloDayStart(now);
   const todayIso = osloDateKey(now);
@@ -78,7 +81,7 @@ export function useFastingReminders(now: Date) {
           isoDate,
           dayOfRamadan,
           fajrAt,
-          fajrClock: formatZonedClock(fajrAt, zone),
+          fajrClock: displayClock(formatZonedClock(fajrAt, zone), clockStyle),
         });
       }
     }
@@ -96,6 +99,7 @@ export function useFastingReminders(now: Date) {
     toggles,
     todayIso,
     zone,
+    clockStyle,
     currentMonth.data,
     nextMonth.data,
     location.name,

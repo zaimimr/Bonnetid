@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_CALCULATION_METHOD, type CalculationMethodKey } from '@/lib/calculationMethods';
+import type { ClockPreference } from '@/lib/clock';
 import type { NotificationSoundKey } from '@/lib/notificationSounds';
 import type { BellMode, PrayerSoundChoice } from '@/lib/prayerBell';
 import type { PrayerName } from '@/lib/prayerSchedule';
@@ -89,6 +90,7 @@ type SettingsState = {
   mosque: SavedMosque | null;
   asrMethod: AsrMethodPreference | null;
   themePreference: ThemePreference;
+  clockFormat: ClockPreference;
   notificationsEnabled: boolean;
   notificationSound: NotificationSoundKey;
   notificationPrayers: Record<NotifiablePrayer, boolean>;
@@ -148,6 +150,7 @@ type SettingsState = {
   setMosque: (mosque: SavedMosque | null) => void;
   setAsrMethod: (method: AsrMethodPreference) => void;
   setThemePreference: (preference: ThemePreference) => void;
+  setClockFormat: (format: ClockPreference) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setNotificationSound: (sound: NotificationSoundKey) => void;
   toggleNotificationPrayer: (prayer: NotifiablePrayer) => void;
@@ -202,6 +205,7 @@ export const useSettings = create<SettingsState>()(
       mosque: null,
       asrMethod: null,
       themePreference: 'system',
+      clockFormat: 'auto',
       notificationsEnabled: false,
       notificationSound: 'default',
       notificationPrayers: ALL_PRAYERS_ENABLED,
@@ -285,6 +289,7 @@ export const useSettings = create<SettingsState>()(
       setMosque: (mosque) => set({ mosque }),
       setAsrMethod: (asrMethod) => set({ asrMethod }),
       setThemePreference: (themePreference) => set({ themePreference }),
+      setClockFormat: (clockFormat) => set({ clockFormat }),
       setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
       setNotificationSound: (notificationSound) =>
         set({ notificationSound, notificationPrayerSounds: {} }),

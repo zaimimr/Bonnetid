@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { isRTL, t } from '@/lib/i18n';
 import { AppText, Badge, Card, Sheet, mirrored } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
 import { usePrayerMark } from '@/hooks/usePrayerMark';
@@ -17,7 +18,7 @@ import { usePrayerLog } from '@/store/prayerLog';
 import { usePrayerTrackerEnabled } from '@/store/settings';
 import { BELL_SIZE, PrayerBell } from './PrayerBell';
 import { PrayerIcon } from './PrayerIcon';
-import { TimeCell, TimeCellRow, TIME_COLUMN_WIDTH } from './TimeCell';
+import { TimeCell, TimeCellRow, TIME_COLUMN_WIDTH, useTimeColumnWidth } from './TimeCell';
 
 export type { JamatTimes };
 
@@ -77,8 +78,13 @@ export function PrayerTimesCard({
   const hasMosque = Boolean(mosqueName);
   const showBells = onOpenNotificationSettings != null;
   const crowded = hasJamat && showBells && showStatus && !stacked;
-  const columnWidth = scaleWidth(crowded ? CROWDED_COLUMN_WIDTH : TIME_COLUMN_WIDTH, scale);
+  const baseColumnWidth = useTimeColumnWidth();
+  const columnWidth = scaleWidth(
+    crowded ? baseColumnWidth - (TIME_COLUMN_WIDTH - CROWDED_COLUMN_WIDTH) : baseColumnWidth,
+    scale,
+  );
   const rowGap = stacked || crowded ? spacing.sm : spacing.md;
+  const clock = useClock();
 
   return (
     <Card padding="sm" rounded="xl">
@@ -286,7 +292,7 @@ export function PrayerTimesCard({
                 tone={jummahStale ? 'textSecondary' : 'primary'}
                 tabular
                 style={{ marginStart: 'auto' }}>
-                {(statusDate && osloTimeToLocalClock(statusDate, entry.jummah)) ?? entry.jummah}
+                {clock((statusDate && osloTimeToLocalClock(statusDate, entry.jummah)) ?? entry.jummah)}
               </AppText>
             </View>
           ))}

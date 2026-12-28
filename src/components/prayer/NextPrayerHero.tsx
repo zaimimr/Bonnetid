@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
+import { useClock } from '@/hooks/useClock';
 import { t } from '@/lib/i18n';
 import { AppText, Card, mirrored } from '@/components/ui';
 import { useTheme } from '@/theme';
@@ -76,6 +77,7 @@ export function NextPrayerHero({
 }
 
 function NextPrayerBlock({ nextPrayer, now }: { nextPrayer: NextPrayerResult; now: Date }) {
+  const clock = useClock();
   const current = nextPrayer.current;
   const countdownTarget = current?.end?.date ?? nextPrayer.next.date;
   const countdownLabel = current ? (current.end?.label ?? nextPrayer.next.label) : null;
@@ -107,7 +109,7 @@ function NextPrayerBlock({ nextPrayer, now }: { nextPrayer: NextPrayerResult; no
           {current ? current.label : nextPrayer.next.label}
         </AppText>
         <AppText size="xxl" weight="semibold" tabular style={{ flexShrink: 0 }}>
-          {current ? current.time : nextPrayer.next.time}
+          {clock(current ? current.time : nextPrayer.next.time)}
         </AppText>
       </View>
       <AppText size="sm" weight="medium" tone="textSecondary" tabular>
@@ -120,6 +122,7 @@ function NextPrayerBlock({ nextPrayer, now }: { nextPrayer: NextPrayerResult; no
 }
 
 function EidPrayerBlock({ prayer, now }: { prayer: EidHeroPrayer; now: Date }) {
+  const clock = useClock();
   return (
     <View style={{ gap: spacing.xxs }}>
       <AppText size="sm" weight="medium" tone="textMuted">
@@ -129,7 +132,7 @@ function EidPrayerBlock({ prayer, now }: { prayer: EidHeroPrayer; now: Date }) {
         {prayer.mosqueName}
       </AppText>
       <AppText size="xl" weight="semibold" tabular>
-        {prayer.times.join(' · ')}
+        {prayer.times.map((time) => clock(time)).join(' · ')}
       </AppText>
       <AppText size="sm" weight="medium" tone="textSecondary" tabular>
         {prayer.next
