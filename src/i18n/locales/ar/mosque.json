@@ -15,6 +15,7 @@
   "hasNotAddedTimes": "لم يُضِف {{name}} مواعيد صلاة العيد بعد.",
   "fridayPrayer": "صلاة الجمعة",
   "contact": "التواصل",
+  "areYouMosqueAdmin": "هل أنت مسؤول المسجد؟",
   "jamaatTimesApplyTo": "أوقات الجماعة سارية من {{start_date}} إلى {{end_date}}",
   "updated": "آخر تحديث {{updatedLabel}}",
   "announcement": "إعلان",

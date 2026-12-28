@@ -43,6 +43,7 @@ const ASR_METHOD_LABELS: Record<Mosque['asr_method'], string | null> = {
   NONE: null,
 };
 
+const ADMIN_URL = 'https://main-admin.bonnetider.eu';
 const ADHAN = t('mosque.adhan');
 const JAMAAT = t('mosque.jamaat');
 const JUMUAH = t('mosque.jumuah');
@@ -439,6 +440,19 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
           </Card>
         </View>
       )}
+
+      <Card padding="sm" rounded="xl">
+        <ListRow
+          title={t('mosque.areYouMosqueAdmin')}
+          leading={<Icon name="gear-six" size={20} color={theme.colors.primary} />}
+          trailing={<Icon name="arrow-square-out" size={18} color={theme.colors.textMuted} />}
+          onPress={() => {
+            track('mosque_admin_opened');
+            Linking.openURL(ADMIN_URL).catch(() => {});
+          }}
+          style={{ paddingHorizontal: spacing.md }}
+        />
+      </Card>
     </View>
   );
 }

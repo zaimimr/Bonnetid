@@ -248,6 +248,11 @@ function toAnnouncement(value: string | null): string | null {
   return value?.replace(/\u00a0/g, ' ').replace(/''/g, '"').trim() || null;
 }
 
+function displayName(value: string | null): string {
+  const name = value?.trim() ?? '';
+  return name.toLowerCase() === 'string' ? '' : name;
+}
+
 function toMosque(
   row: MosqueRow,
   post: PostRow | undefined,
@@ -256,7 +261,7 @@ function toMosque(
 ): Mosque {
   return {
     org_nr: row.organisasjonsnummer,
-    name: row.org_name2?.trim() || row.reg_navn || row.organisasjonsnummer,
+    name: displayName(row.org_name2) || row.reg_navn || row.organisasjonsnummer,
     info: row.org_info?.trim() || null,
     map_only: row.map_only ?? false,
     address: row.address,

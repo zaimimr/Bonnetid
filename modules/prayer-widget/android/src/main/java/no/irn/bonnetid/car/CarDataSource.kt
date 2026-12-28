@@ -157,7 +157,7 @@ object CarDataSource {
       val lat = row.optDouble("lat", Double.NaN)
       val lon = row.optDouble("lon", Double.NaN)
       if (lat.isNaN() || lon.isNaN()) continue
-      val name = text(row, "org_name2").ifEmpty { text(row, "reg_navn") }
+      val name = text(row, "org_name2").takeUnless { it.isEmpty() || it.equals("string", true) } ?: text(row, "reg_navn")
       mosques.put(
         JSONObject()
           .put("orgNr", text(row, "organisasjonsnummer"))

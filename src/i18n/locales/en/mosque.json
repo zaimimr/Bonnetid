@@ -15,6 +15,7 @@
   "hasNotAddedTimes": "{{name}} has not added times for the Eid prayer yet.",
   "fridayPrayer": "Friday prayer",
   "contact": "Contact",
+  "areYouMosqueAdmin": "Are you a mosque admin?",
   "jamaatTimesApplyTo": "Jamaat times apply {{start_date}} to {{end_date}}",
   "updated": "Updated {{updatedLabel}}",
   "announcement": "Announcement",
