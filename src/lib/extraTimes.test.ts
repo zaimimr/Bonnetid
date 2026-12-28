@@ -96,11 +96,22 @@ test('without the flag the block holds the same three times as the day page', ()
     dayPage.map((entry) => [entry.name, entry.time]),
   );
   assert.deepEqual(summary(oslo, base, osloNext, false), [
-    'duha 06:38-12:24',
+    'duha 06:38',
     'midnight 00:24',
     'tahajjud 00:58-04:10',
   ]);
   assert.ok(moments.every((moment) => !moment.forbidden));
+});
+
+test('without the flag Duha is a plain time and never the current state', () => {
+  const moments = [
+    ...buildDayMoments(osloPrevious, previousBase, 'oslo', oslo),
+    ...buildDayMoments(oslo, base, 'oslo', osloNext),
+  ];
+  for (const time of ['06:38', '09:00', '12:20', '12:24']) {
+    assert.equal(activeDayMoment(moments, at('20-03-2027', time)), null);
+  }
+  assert.equal(activeDayMoment(moments, at('20-03-2027', '02:00'))?.name, 'tahajjud');
 });
 
 test('with the flag the three forbidden windows and ishraq come from the feed times', () => {
@@ -188,7 +199,7 @@ test('Duha is never the current state on days where the feed sunrise is substitu
 
 test('Duha has no running state when the feed lacks the end of Fajr', () => {
   const partial = row('20-03-2027', { ...oslo, fajr_endtime: null });
-  const duha = buildDayMoments(partial, base, 'oslo', osloNext).find(
+  const duha = buildDayMoments(partial, base, 'oslo', osloNext, { forbidden: true }).find(
     (moment) => moment.name === 'duha',
   );
   assert.equal(duha && osloClock(duha.start), '06:38');

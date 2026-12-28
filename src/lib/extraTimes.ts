@@ -137,8 +137,9 @@ export function buildDayMoments(
 
   const istiwa = at(day.istiwa_noon);
   const dhuhr = at(day.duhr);
-  const sunriseSpan = forbiddenWindow('sunrise-forbidden', at(day.fajr_endtime), duha);
-  const sunriseWindow = options.forbidden ? sunriseSpan : null;
+  const sunriseWindow = options.forbidden
+    ? forbiddenWindow('sunrise-forbidden', at(day.fajr_endtime), duha)
+    : null;
   const zawalWindow =
     options.forbidden && istiwa && dhuhr
       ? forbiddenWindow(
@@ -157,7 +158,7 @@ export function buildDayMoments(
     moments.push({ name: 'ishraq', forbidden: false, start: sunriseWindow.end!, end: null });
   }
   if (duha) {
-    const end = sunriseSpan ? (zawalWindow?.start ?? noon) : null;
+    const end = sunriseWindow ? (zawalWindow?.start ?? noon) : null;
     moments.push({
       name: 'duha',
       forbidden: false,

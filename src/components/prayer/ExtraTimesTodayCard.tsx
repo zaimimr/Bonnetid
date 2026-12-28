@@ -143,7 +143,13 @@ export function ExtraTimesTodayCard({
                 {momentLabel(moment.name)}
               </AppText>
               {moment.forbidden ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xxs }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: spacing.xxs,
+                  }}>
                   {rangeParts(moment.time, moment.endTime, clockStyle).map((part, position) => (
                     <AppText key={position} weight="medium" tabular>
                       {part}
