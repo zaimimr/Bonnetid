@@ -44,6 +44,7 @@ import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
+import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
 import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
@@ -121,6 +122,11 @@ export default function HomeScreen() {
     jummahTimes,
     now,
   );
+  const mosqueTimesStale =
+    mosque != null &&
+    mosqueInLocation &&
+    ((Object.values(jamatTimes).some(Boolean) && isJamatStale(todayJamat, now)) ||
+      (isoDateIsFriday(todayIso) && isJummahStale(jummahTimes, todayJamat, now)));
 
   const upcomingEvents = useMemo(() => {
     const all = [...(specialsThisYear.data ?? []), ...(specialsNextYear.data ?? [])];
@@ -182,7 +188,13 @@ export default function HomeScreen() {
             subtitle={
               mosque && mosqueInLocation ? `${location.name} · ${mosque.name}` : location.name
             }
-            trailing={calculated ? <Badge label={t('home.localTimes')} variant="neutral" /> : undefined}
+            trailing={
+              calculated ? (
+                <Badge label={t('home.localTimes')} variant="neutral" />
+              ) : mosqueTimesStale ? (
+                <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
+              ) : undefined
+            }
             style={timezoneNote ? { marginBottom: spacing.xs } : undefined}
           />
         </PostHogMaskView>

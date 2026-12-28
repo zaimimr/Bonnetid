@@ -19,6 +19,7 @@
   "areYouMosqueAdmin": "Are you a mosque admin?",
   "jamaatTimesApplyTo": "Jamaat times apply {{start_date}} to {{end_date}}",
   "updated": "Updated {{updatedLabel}}",
+  "maybeOutdated": "May be outdated",
   "announcement": "Announcement",
   "myMosque": "My mosque",
   "jumuah2": "Jumuah {{jummahLabel}}",

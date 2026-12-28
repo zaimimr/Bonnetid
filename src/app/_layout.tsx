@@ -34,6 +34,7 @@ import { WhatsNewHost } from '@/components/whatsNew/WhatsNewHost';
 import { SurveyHost } from '@/components/survey/SurveyHost';
 import { WatchAppHost } from '@/components/watch/WatchAppHost';
 import { useWidgetSync } from '@/hooks/useWidgetSync';
+import { useSavedMosqueName } from '@/hooks/useSavedMosqueName';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerLogSync } from '@/hooks/usePrayerLogSync';
 import { useSession } from '@/store/session';
@@ -98,6 +99,7 @@ function RootNavigator() {
   useScreenTracking();
   useAnalyticsContext();
   useWidgetSync(now);
+  useSavedMosqueName();
   useJamatFreshness(now);
   usePrayerLogSync(now);
 

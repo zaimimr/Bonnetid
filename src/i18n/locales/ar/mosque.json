@@ -19,6 +19,7 @@
   "areYouMosqueAdmin": "هل أنت مسؤول المسجد؟",
   "jamaatTimesApplyTo": "أوقات الجماعة سارية من {{start_date}} إلى {{end_date}}",
   "updated": "آخر تحديث {{updatedLabel}}",
+  "maybeOutdated": "قد تكون قديمة",
   "announcement": "إعلان",
   "myMosque": "مسجدي",
   "jumuah2": "الجمعة {{jummahLabel}}",
