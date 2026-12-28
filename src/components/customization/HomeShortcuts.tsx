@@ -5,6 +5,7 @@ import Sortable from 'react-native-sortables';
 import { Icon } from '@/components/icons';
 import { AppText, Card, Divider, IconTile, ListRow, Sheet } from '@/components/ui';
 import { FEATURES, useAvailableFeatures } from '@/components/customization/features';
+import { slotMoveActions } from '@/components/customization/slotMoveActions';
 import { MAX_SHORTCUTS, toggleSlot, type FeatureId } from '@/lib/customization';
 import { track } from '@/lib/telemetry';
 import { useSettings } from '@/store/settings';
@@ -96,16 +97,22 @@ export function HomeShortcuts({ editing = false }: { editing?: boolean }) {
           return (
             <Sortable.Handle>
               <Card padding="sm" rounded="xl" style={TILE}>
-                <Icon name={feature.icon} size={24} color={theme.colors.primary} />
-                <AppText size="xs" weight="medium" align="center" numberOfLines={1}>
-                  {feature.label}
-                </AppText>
+                <View
+                  accessible
+                  accessibilityLabel={`${t('customize.drag')}: ${feature.title}`}
+                  {...slotMoveActions(visible, id, save)}
+                  style={{ alignSelf: 'stretch', alignItems: 'center', gap: spacing.xs }}>
+                  <Icon name={feature.icon} size={24} color={theme.colors.primary} />
+                  <AppText size="xs" weight="medium" align="center" numberOfLines={1}>
+                    {feature.label}
+                  </AppText>
+                </View>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${t('customize.remove')}: ${feature.title}`}
                   hitSlop={8}
                   onPress={() => save(visible.filter((slot) => slot !== id))}
-                  style={{ position: 'absolute', top: spacing.xs, left: spacing.xs }}>
+                  style={{ position: 'absolute', top: spacing.xs, start: spacing.xs }}>
                   <Icon name="minus-circle" size={20} color={theme.colors.danger} weight="fill" />
                 </Pressable>
               </Card>

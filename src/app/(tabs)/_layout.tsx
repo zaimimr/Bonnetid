@@ -29,7 +29,7 @@ export default function TabsLayout() {
   const tabSlots = useSettings((state) => state.tabSlots);
   const available = useAvailableFeatures();
   const reduceMotion = useReducedMotion();
-  const setEditing = useHomeEdit((state) => state.setEditing);
+  const openEditor = useHomeEdit((state) => state.open);
 
   if (hydrated && !onboardingDone) {
     return sharedHandoffPayload() ? <Redirect href="/handoff" /> : <OnboardingFlow />;
@@ -48,7 +48,7 @@ export default function TabsLayout() {
         tabLongPress: () => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
           navigation.navigate('index');
-          setEditing(true);
+          openEditor('tab_long_press');
         },
       })}
       screenOptions={{

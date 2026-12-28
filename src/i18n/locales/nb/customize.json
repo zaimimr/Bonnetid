@@ -1,7 +1,7 @@
 {
   "customize": "Tilpass",
   "shortcuts": "Snarveier",
-  "reset": "Tilbakestill",
+  "reset": "Tilbakestill til standard",
   "block": {
     "nextPrayer": "Neste bønn",
     "shortcuts": "Snarveier",
@@ -22,11 +22,18 @@
     "tracker": "Sporing"
   },
   "done": "Ferdig",
-  "addCard": "Legg til kort",
   "addShortcut": "Legg til snarvei",
   "add": "Legg til",
   "remove": "Fjern",
   "drag": "Flytt",
   "showsWhenRelevant": "Vises når den er aktuell",
-  "addTab": "Legg til fane"
+  "addTab": "Legg til fane",
+  "resetConfirm": "Tilbakestille kort, snarveier og faner?",
+  "resetAction": "Tilbakestill",
+  "cancel": "Avbryt",
+  "chooseCards": "Velg kort",
+  "moveUp": "Flytt opp",
+  "moveDown": "Flytt ned",
+  "moveToStart": "Flytt mot starten",
+  "moveToEnd": "Flytt mot slutten"
 }

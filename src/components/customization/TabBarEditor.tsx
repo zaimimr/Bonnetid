@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type ViewProps } from 'react-native';
 import Sortable from 'react-native-sortables';
 import { Icon } from '@/components/icons';
 import { AppText, Divider, IconTile, ListRow, Sheet } from '@/components/ui';
 import { FEATURES, useAvailableFeatures } from '@/components/customization/features';
+import { slotMoveActions } from '@/components/customization/slotMoveActions';
 import { MAX_TAB_SLOTS, toggleSlot, type FeatureId } from '@/lib/customization';
 import { track } from '@/lib/telemetry';
 import { useSettings } from '@/store/settings';
@@ -21,7 +22,9 @@ function TabCell({
   color,
   accessibilityLabel,
   dimmed = false,
-}: {
+  accessibilityActions,
+  onAccessibilityAction,
+}: Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'> & {
   icon: ReactNode;
   label: string;
   color: string;
@@ -32,6 +35,8 @@ function TabCell({
     <View
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       style={{ alignItems: 'center', gap: spacing.xs, opacity: dimmed ? 0.4 : 1 }}>
       <View
         style={{
@@ -120,6 +125,7 @@ export function TabBarEditor({ bottomInset }: { bottomInset: number }) {
                     label={feature.label}
                     color={theme.colors.textPrimary}
                     accessibilityLabel={`${t('customize.drag')}: ${feature.label}`}
+                    {...slotMoveActions(slots, id, save)}
                   />
                   <Pressable
                     accessibilityRole="button"
