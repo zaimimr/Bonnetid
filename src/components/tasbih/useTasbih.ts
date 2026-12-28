@@ -117,12 +117,14 @@ export function useTasbih(seriesId: string, resumeNow = false) {
     setState(next);
   }, [state, steps, freeDhikr, addToTotal]);
 
+  const ownsSave = shouldSave(state) || offer !== null;
+
   const reset = useCallback(() => {
     Haptics.selectionAsync().catch(() => {});
-    forget();
+    if (ownsSave) forget();
     setOffer(null);
     setState((current) => initialTasbih(current.series, current.goal));
-  }, []);
+  }, [ownsSave]);
 
   const resume = useCallback(() => {
     if (!offer) return;
@@ -145,18 +147,18 @@ export function useTasbih(seriesId: string, resumeNow = false) {
     (dhikr: DhikrId) => {
       if (dhikr === freeDhikr) return;
       setStoredFreeDhikr(dhikr);
-      forget();
+      if (ownsSave) forget();
       setOffer(null);
       setState((current) => initialTasbih(FREE_ID, current.goal));
     },
-    [freeDhikr, setStoredFreeDhikr],
+    [freeDhikr, setStoredFreeDhikr, ownsSave],
   );
 
   const jump = useCallback(
     (step: number) => {
       Haptics.selectionAsync().catch(() => {});
       const next = jumpTo(state, step, steps);
-      if (!shouldSave(next)) forget();
+      if (!shouldSave(next) && shouldSave(state)) forget();
       setOffer(null);
       setState(next);
     },
