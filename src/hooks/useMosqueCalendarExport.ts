@@ -1,14 +1,15 @@
 import { useCallback } from 'react';
-import { Platform, Share } from 'react-native';
+import { Alert, Platform, Share } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { useMosqueJamatPeriods, usePrayerTimesLoader } from '@/api/queries';
-import type { Mosque, PrayerDay } from '@/api/types';
+import type { Mosque } from '@/api/types';
 import type { AsrMethodPreference } from '@/store/settings';
 import {
   buildCalendarFile,
-  CALENDAR_DAYS,
+  calendarDates,
   calendarEvents,
   calendarFileName,
+  calendarMonths,
   type CalendarDay,
 } from '@/lib/calendarExport';
 import { t } from '@/lib/i18n';
@@ -25,12 +26,6 @@ import { isoDateKey, todayKey } from '@/lib/time';
 
 export const calendarExportAvailable = Platform.OS === 'ios';
 
-function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-}
-
 export function useMosqueCalendarExport(mosque: Mosque, today: Date, asrMethod: AsrMethodPreference) {
   const loadPrayerTimes = usePrayerTimesLoader();
   const jamatPeriods = useMosqueJamatPeriods(mosque.org_nr).data;
@@ -39,21 +34,12 @@ export function useMosqueCalendarExport(mosque: Mosque, today: Date, asrMethod: 
     const locationIso = mosque.location_iso;
     if (!locationIso) return;
     try {
-      const lastDay = addDays(today, CALENDAR_DAYS - 1);
-      const months = [today, lastDay].filter(
-        (date, index, all) => index === 0 || date.getMonth() !== all[0].getMonth(),
-      );
       const loaded = await Promise.all(
-        months.map((date) =>
-          loadPrayerTimes(locationIso, date.getFullYear(), date.getMonth() + 1).catch(
-            (): PrayerDay[] => [],
-          ),
-        ),
+        calendarMonths(today).map(({ year, month }) => loadPrayerTimes(locationIso, year, month)),
       );
       const rows = loaded.flat();
 
-      const days = Array.from({ length: CALENDAR_DAYS }, (_, index): CalendarDay | null => {
-        const date = addDays(today, index);
+      const days = calendarDates(today).map((date): CalendarDay | null => {
         const row = rows.find((entry) => entry.date === todayKey(date));
         if (!row) return null;
         const isoDate = isoDateKey(date);
@@ -76,7 +62,7 @@ export function useMosqueCalendarExport(mosque: Mosque, today: Date, asrMethod: 
       }).filter((day): day is CalendarDay => day !== null);
 
       const { kind, events } = calendarEvents(days);
-      if (events.length === 0) return;
+      if (events.length === 0) throw new Error('calendar export: no events');
 
       const file = new File(Paths.cache, calendarFileName(mosque.name));
       file.create({ overwrite: true });
@@ -94,10 +80,13 @@ export function useMosqueCalendarExport(mosque: Mosque, today: Date, asrMethod: 
           generatedAt: new Date(),
         }),
       );
-      track('mosque_calendar_exported', { orgNr: mosque.org_nr, kind, events: events.length });
-      await Share.share({ url: file.uri });
+      const result = await Share.share({ url: file.uri });
+      if (result.action === Share.sharedAction) {
+        track('mosque_calendar_exported', { orgNr: mosque.org_nr, kind, events: events.length });
+      }
     } catch (error) {
       trackError(error, 'mosque_calendar_export');
+      Alert.alert(t('common.somethingWentWrongTry'));
     }
   }, [mosque, today, asrMethod, jamatPeriods, loadPrayerTimes]);
 }

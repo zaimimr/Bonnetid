@@ -37,6 +37,25 @@ export type CalendarFileInput = {
   generatedAt: Date;
 };
 
+export type CalendarMonth = { year: number; month: number };
+
+export function calendarDates(start: Date, days: number = CALENDAR_DAYS): Date[] {
+  return Array.from(
+    { length: days },
+    (_, index) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + index, 12),
+  );
+}
+
+export function calendarMonths(start: Date, days: number = CALENDAR_DAYS): CalendarMonth[] {
+  const months: CalendarMonth[] = [];
+  for (const date of calendarDates(start, days)) {
+    const last = months[months.length - 1];
+    if (last?.year === date.getFullYear() && last.month === date.getMonth() + 1) continue;
+    months.push({ year: date.getFullYear(), month: date.getMonth() + 1 });
+  }
+  return months;
+}
+
 function valid(instant: Date): boolean {
   return !Number.isNaN(instant.getTime());
 }
@@ -148,6 +167,9 @@ export function buildCalendarFile(input: CalendarFileInput): string {
 
 export function calendarFileName(name: string): string {
   const base = name
+    .replace(/[æÆ]/g, 'ae')
+    .replace(/[øØ]/g, 'o')
+    .replace(/[åÅ]/g, 'a')
     .normalize('NFKD')
     .replace(/[^A-Za-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')

@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import type { PrayerDay } from '../api/types.ts';
 import {
   buildCalendarFile,
+  calendarDates,
   calendarEvents,
   calendarFileName,
+  calendarMonths,
   type CalendarDay,
 } from './calendarExport.ts';
 import { adhanTimesFromSchedule, buildDaySchedule, jamatTimesForDate } from './prayerSchedule.ts';
@@ -179,4 +181,33 @@ test('events with an unreadable time are left out', () => {
 test('file names are plain ASCII', () => {
   assert.equal(calendarFileName('Al-Noor Islamic Centre'), 'al-noor-islamic-centre.ics');
   assert.equal(calendarFileName('مسجد'), 'bonnetid.ics');
+  assert.equal(calendarFileName('Bønn og Lærdom Åsen'), 'bonn-og-laerdom-asen.ics');
+});
+
+test('every month the 30 days touch is loaded, also a short February in between', () => {
+  assert.deepEqual(calendarMonths(new Date(2027, 0, 31, 9)), [
+    { year: 2027, month: 1 },
+    { year: 2027, month: 2 },
+    { year: 2027, month: 3 },
+  ]);
+  assert.deepEqual(calendarMonths(new Date(2026, 11, 28, 23, 30)), [
+    { year: 2026, month: 12 },
+    { year: 2027, month: 1 },
+  ]);
+  assert.deepEqual(calendarMonths(new Date(2027, 5, 1, 0, 5)), [{ year: 2027, month: 6 }]);
+  assert.deepEqual(calendarMonths(new Date(2028, 0, 31, 9)), [
+    { year: 2028, month: 1 },
+    { year: 2028, month: 2 },
+  ]);
+});
+
+test('the 30 days are 30 different calendar days across both clock changes', () => {
+  for (const start of [new Date(2027, 2, 10, 23, 45), new Date(2027, 9, 15, 0, 10), new Date(2027, 0, 31, 9)]) {
+    const dates = calendarDates(start);
+    const keys = new Set(dates.map((date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`));
+    assert.equal(dates.length, 30);
+    assert.equal(keys.size, 30);
+    assert.equal(dates[0].getDate(), start.getDate());
+    assert.equal(dates[1].getTime() > dates[0].getTime(), true);
+  }
 });

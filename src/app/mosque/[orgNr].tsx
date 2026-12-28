@@ -475,7 +475,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
       )}
 
       <Card padding="sm" rounded="xl">
-        {calendarExportAvailable && jamatRows.length > 0 && (
+        {calendarExportAvailable && mosque.location_iso && jamatRows.length > 0 && (
           <>
             <ListRow
               title={t('mosque.addToCalendar')}
