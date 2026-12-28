@@ -8,7 +8,9 @@ on:
     inputs:
       command:
         type: choice
-        options: [tickets, digest]
+        options: [watch, digest, announce]
+      message:
+        type: string
 
 concurrency:
   group: whatsapp
@@ -52,7 +54,9 @@ jobs:
         working-directory: scripts/whatsapp
         env:
           POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
-        run: node post.mjs ${{ inputs.command || (github.event.schedule == '0 7 * * *' && 'digest' || 'tickets') }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          MESSAGE: ${{ inputs.message }}
+        run: node post.mjs ${{ inputs.command || (github.event.schedule == '0 7 * * *' && 'digest' || 'watch') }}
 
       - name: Save session
         if: always()

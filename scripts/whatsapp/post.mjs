@@ -1,3 +1,4 @@
+import { createPrivateKey, sign } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,11 +9,30 @@ import QRCode from 'qrcode';
 
 const POSTHOG = 'https://eu.posthog.com';
 const PROJECT = 292238;
+const APP_STORE_CONNECT = 'https://api.appstoreconnect.apple.com';
+const ASC_KEY_ID = '8R27M2C973';
+const ASC_ISSUER_ID = 'da75a7a2-5253-4ab7-9835-1a030d3ed361';
+const IOS_APPS = [
+  { id: '1615293231', name: 'Bønnetid' },
+  { id: '6792056685', name: 'Bønnetid (gammel oppføring)' },
+];
+const PLATFORMS = { IOS: 'iOS', TV_OS: 'tvOS', MAC_OS: 'macOS' };
+const REVIEW_STATES = {
+  WAITING_FOR_REVIEW: 'venter på gjennomgang',
+  IN_REVIEW: 'er til gjennomgang',
+  ACCEPTED: 'er godkjent',
+  PENDING_DEVELOPER_RELEASE: 'er godkjent og venter på utgivelse',
+  PENDING_APPLE_RELEASE: 'er godkjent og venter på utgivelse',
+  READY_FOR_DISTRIBUTION: 'er ute i App Store',
+  REJECTED: 'ble avvist',
+  METADATA_REJECTED: 'ble avvist (metadata)',
+  INVALID_BINARY: 'har ugyldig build',
+};
+const ANDROID_APPS = [{ id: 'no.irn.prayertimes', name: 'Bønnetid' }];
 const STATE_DIR = process.env.WHATSAPP_STATE_DIR ?? path.join(os.homedir(), 'Library/Application Support/bonnetid-whatsapp');
 const AUTH_DIR = path.join(STATE_DIR, 'auth');
 const CONFIG_FILE = path.join(STATE_DIR, 'config.json');
 const PAIR_PAGE = path.join(STATE_DIR, 'pair.html');
-const TICKETS_FILE = path.join(STATE_DIR, 'tickets.json');
 const SNIPPET_LENGTH = 500;
 
 const [command, ...flags] = process.argv.slice(2);
@@ -56,6 +76,70 @@ async function fetchTickets() {
 
 function awaitsReply(ticket) {
   return ticket.last_message_from === 'customer' && ticket.status !== 'resolved';
+}
+
+function appStoreConnectToken() {
+  const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = `${base64url({ alg: 'ES256', kid: ASC_KEY_ID, typ: 'JWT' })}.${base64url({ iss: ASC_ISSUER_ID, iat: now, exp: now + 900, aud: 'appstoreconnect-v1' })}`;
+  const signature = sign('sha256', Buffer.from(unsigned), { key: createPrivateKey(process.env.ASC_KEY), dsaEncoding: 'ieee-p1363' });
+  return `${unsigned}.${signature.toString('base64url')}`;
+}
+
+async function fetchIosStates() {
+  const token = appStoreConnectToken();
+  const states = {};
+  for (const app of IOS_APPS) {
+    const pathname = `/v1/apps/${app.id}/appStoreVersions?limit=20&fields[appStoreVersions]=versionString,appVersionState,platform`;
+    const response = await fetch(`${APP_STORE_CONNECT}${pathname}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!response.ok) throw new Error(`App Store Connect ${app.id}: ${response.status} ${await response.text()}`);
+    for (const { attributes } of (await response.json()).data) {
+      states[`${app.name} ${PLATFORMS[attributes.platform] ?? attributes.platform} ${attributes.versionString}`] = attributes.appVersionState;
+    }
+  }
+  return states;
+}
+
+async function fetchAndroidVersions() {
+  const versions = {};
+  for (const app of ANDROID_APPS) {
+    const response = await fetch(`https://play.google.com/store/apps/details?id=${app.id}&hl=en&gl=NO`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const version = (await response.text()).match(/\[\[\["(\d+\.\d+(?:\.\d+)?)"\]\]/)?.[1];
+    if (version) versions[`${app.name} Android`] = version;
+  }
+  return versions;
+}
+
+function watcher(name, current, describe) {
+  const file = path.join(STATE_DIR, `${name}.json`);
+  const seen = readJson(file);
+  const changed = seen ? Object.keys(current).filter((key) => seen[key] !== current[key]) : [];
+  return {
+    messages: changed.map((key) => describe(key, current[key])).filter(Boolean),
+    save: () => writeJson(file, { ...seen, ...current }),
+  };
+}
+
+async function ticketWatcher() {
+  const byId = Object.fromEntries((await fetchTickets()).map((ticket) => [ticket.id, ticket]));
+  const latest = Object.fromEntries(Object.values(byId).map((ticket) => [ticket.id, ticket.last_message_at]));
+  return watcher('tickets', latest, (id) => {
+    const ticket = byId[id];
+    if (!awaitsReply(ticket)) return null;
+    return [
+      `*Henvendelse #${ticket.ticket_number}*`,
+      (ticket.last_message_text ?? '').replace(/\\(?=[^\w\s])/g, '').trim().slice(0, SNIPPET_LENGTH),
+      `${POSTHOG}/project/${PROJECT}/support/tickets/${ticket.id}`,
+    ].join('\n');
+  });
+}
+
+async function iosWatcher() {
+  return watcher('ios', await fetchIosStates(), (release, state) => REVIEW_STATES[state] && `*${release}* ${REVIEW_STATES[state]}`);
+}
+
+async function androidWatcher() {
+  return watcher('android', await fetchAndroidVersions(), (app, version) => `*${app} ${version}* er ute på Google Play`);
 }
 
 async function openWhatsApp({ pairing }) {
@@ -133,29 +217,18 @@ async function digest() {
   ]);
 }
 
-async function tickets() {
-  const all = await fetchTickets();
-  const latest = Object.fromEntries(all.map((ticket) => [ticket.id, ticket.last_message_at]));
-  const seen = readJson(TICKETS_FILE);
-  if (!seen) {
-    if (!printOnly) writeJson(TICKETS_FILE, latest);
-    return;
-  }
-  const fresh = all.filter((ticket) => awaitsReply(ticket) && seen[ticket.id] !== ticket.last_message_at);
-  if (fresh.length === 0) return;
-  await send(
-    fresh.map((ticket) =>
-      [
-        `*Henvendelse #${ticket.ticket_number}*`,
-        (ticket.last_message_text ?? '').replace(/\\(?=[^\w\s])/g, '').trim().slice(0, SNIPPET_LENGTH),
-        `${POSTHOG}/project/${PROJECT}/support/tickets/${ticket.id}`,
-      ].join('\n'),
-    ),
-  );
-  if (!printOnly) writeJson(TICKETS_FILE, { ...seen, ...latest });
+async function watch() {
+  const watchers = await Promise.all([ticketWatcher(), iosWatcher(), androidWatcher()]);
+  const messages = watchers.flatMap((each) => each.messages);
+  if (messages.length > 0) await send(messages);
+  if (!printOnly) watchers.forEach((each) => each.save());
 }
 
-const commands = { pair, digest, tickets };
-if (!commands[command]) throw new Error('Usage: node post.mjs pair|digest|tickets [--print]');
+async function announce() {
+  await send([process.env.MESSAGE]);
+}
+
+const commands = { pair, digest, watch, announce };
+if (!commands[command]) throw new Error('Usage: node post.mjs pair|digest|watch|announce [--print]');
 await commands[command]();
 process.exit(0);

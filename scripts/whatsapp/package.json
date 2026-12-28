@@ -5,7 +5,7 @@
   "scripts": {
     "pair": "node post.mjs pair",
     "digest": "node post.mjs digest",
-    "tickets": "node post.mjs tickets"
+    "watch": "node post.mjs watch"
   },
   "dependencies": {
     "baileys": "7.3.1",
