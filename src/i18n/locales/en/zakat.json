@@ -1,0 +1,21 @@
+{
+  "cash": "Cash",
+  "bank": "Bank",
+  "gold": "Gold",
+  "silver": "Silver",
+  "investments": "Investments",
+  "receivables": "Money owed to you",
+  "debts": "Debts due",
+  "nisab": "Nisab",
+  "nisabGold": "Gold",
+  "nisabSilver": "Silver",
+  "nisabAmount": "Amount",
+  "goldPrice": "Gold price per gram",
+  "silverPrice": "Silver price per gram",
+  "nisabOwn": "Nisab in kroner",
+  "wealth": "Wealth",
+  "kr": "NOK {{amount}}",
+  "zakatDue": "Zakat NOK {{amount}}",
+  "belowNisab": "Below nisab",
+  "enterNisab": "Enter nisab"
+}

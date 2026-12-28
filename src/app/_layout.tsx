@@ -354,6 +354,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="zakat"
+          options={{
+            headerShown: true,
+            title: t('more.zakat'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="feedback"
           options={{
             headerShown: true,

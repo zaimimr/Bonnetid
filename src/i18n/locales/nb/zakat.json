@@ -1,0 +1,21 @@
+{
+  "cash": "Kontanter",
+  "bank": "Bank",
+  "gold": "Gull",
+  "silver": "Sølv",
+  "investments": "Investeringer",
+  "receivables": "Penger du har til gode",
+  "debts": "Gjeld som forfaller",
+  "nisab": "Nisab",
+  "nisabGold": "Gull",
+  "nisabSilver": "Sølv",
+  "nisabAmount": "Beløp",
+  "goldPrice": "Gullpris per gram",
+  "silverPrice": "Sølvpris per gram",
+  "nisabOwn": "Nisab i kroner",
+  "wealth": "Formue",
+  "kr": "{{amount}} kr",
+  "zakatDue": "Zakat {{amount}} kr",
+  "belowNisab": "Under nisab",
+  "enterNisab": "Fyll inn nisab"
+}

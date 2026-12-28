@@ -1,0 +1,21 @@
+{
+  "cash": "نقدی",
+  "bank": "بینک",
+  "gold": "سونا",
+  "silver": "چاندی",
+  "investments": "سرمایہ کاری",
+  "receivables": "آپ کا دوسروں پر قرض",
+  "debts": "واجب الادا قرض",
+  "nisab": "نصاب",
+  "nisabGold": "سونا",
+  "nisabSilver": "چاندی",
+  "nisabAmount": "رقم",
+  "goldPrice": "سونے کی قیمت فی گرام",
+  "silverPrice": "چاندی کی قیمت فی گرام",
+  "nisabOwn": "نصاب کرونر میں",
+  "wealth": "مال",
+  "kr": "{{amount}} کرونر",
+  "zakatDue": "زکوٰۃ {{amount}} کرونر",
+  "belowNisab": "نصاب سے کم",
+  "enterNisab": "نصاب درج کریں"
+}

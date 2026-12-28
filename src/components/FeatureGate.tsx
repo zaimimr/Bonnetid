@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { useFeature } from '@/hooks/useFeature';
-import type { FeatureFlag } from '@/lib/featureFlags';
+import type { FeatureFlag, OptInFlag } from '@/lib/featureFlags';
 
-export function FeatureGate({ flag, children }: { flag: FeatureFlag; children: ReactNode }) {
+export function FeatureGate({ flag, children }: { flag: FeatureFlag | OptInFlag; children: ReactNode }) {
   const enabled = useFeature(flag);
   const router = useRouter();
 

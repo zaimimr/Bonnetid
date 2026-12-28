@@ -1,0 +1,21 @@
+{
+  "cash": "نقد",
+  "bank": "البنك",
+  "gold": "ذهب",
+  "silver": "فضة",
+  "investments": "استثمارات",
+  "receivables": "ديون لك على الآخرين",
+  "debts": "ديون مستحقة عليك",
+  "nisab": "النصاب",
+  "nisabGold": "ذهب",
+  "nisabSilver": "فضة",
+  "nisabAmount": "مبلغ",
+  "goldPrice": "سعر غرام الذهب",
+  "silverPrice": "سعر غرام الفضة",
+  "nisabOwn": "النصاب بالكرونة",
+  "wealth": "المال",
+  "kr": "{{amount}} كرونة",
+  "zakatDue": "الزكاة {{amount}} كرونة",
+  "belowNisab": "دون النصاب",
+  "enterNisab": "أدخل النصاب"
+}

@@ -20,6 +20,7 @@ import nbTasbih from './locales/nb/tasbih.json' with { type: 'json' };
 import nbTracker from './locales/nb/tracker.json' with { type: 'json' };
 import nbTravel from './locales/nb/travel.json' with { type: 'json' };
 import nbWhatsNew from './locales/nb/whatsNew.json' with { type: 'json' };
+import nbZakat from './locales/nb/zakat.json' with { type: 'json' };
 import enCalendar from './locales/en/calendar.json' with { type: 'json' };
 import enCommon from './locales/en/common.json' with { type: 'json' };
 import enCustomize from './locales/en/customize.json' with { type: 'json' };
@@ -42,6 +43,7 @@ import enTasbih from './locales/en/tasbih.json' with { type: 'json' };
 import enTracker from './locales/en/tracker.json' with { type: 'json' };
 import enTravel from './locales/en/travel.json' with { type: 'json' };
 import enWhatsNew from './locales/en/whatsNew.json' with { type: 'json' };
+import enZakat from './locales/en/zakat.json' with { type: 'json' };
 import arCalendar from './locales/ar/calendar.json' with { type: 'json' };
 import arCommon from './locales/ar/common.json' with { type: 'json' };
 import arCustomize from './locales/ar/customize.json' with { type: 'json' };
@@ -64,6 +66,7 @@ import arTasbih from './locales/ar/tasbih.json' with { type: 'json' };
 import arTracker from './locales/ar/tracker.json' with { type: 'json' };
 import arTravel from './locales/ar/travel.json' with { type: 'json' };
 import arWhatsNew from './locales/ar/whatsNew.json' with { type: 'json' };
+import arZakat from './locales/ar/zakat.json' with { type: 'json' };
 import urCalendar from './locales/ur/calendar.json' with { type: 'json' };
 import urCommon from './locales/ur/common.json' with { type: 'json' };
 import urCustomize from './locales/ur/customize.json' with { type: 'json' };
@@ -86,6 +89,7 @@ import urTasbih from './locales/ur/tasbih.json' with { type: 'json' };
 import urTracker from './locales/ur/tracker.json' with { type: 'json' };
 import urTravel from './locales/ur/travel.json' with { type: 'json' };
 import urWhatsNew from './locales/ur/whatsNew.json' with { type: 'json' };
+import urZakat from './locales/ur/zakat.json' with { type: 'json' };
 
 export const resources = {
   nb: {
@@ -112,6 +116,7 @@ export const resources = {
       travel: nbTravel,
       whatsNew: nbWhatsNew,
       customize: nbCustomize,
+      zakat: nbZakat,
     },
   },
   en: {
@@ -138,6 +143,7 @@ export const resources = {
       travel: enTravel,
       whatsNew: enWhatsNew,
       customize: enCustomize,
+      zakat: enZakat,
     },
   },
   ar: {
@@ -164,6 +170,7 @@ export const resources = {
       travel: arTravel,
       whatsNew: arWhatsNew,
       customize: arCustomize,
+      zakat: arZakat,
     },
   },
   ur: {
@@ -190,6 +197,7 @@ export const resources = {
       travel: urTravel,
       whatsNew: urWhatsNew,
       customize: urCustomize,
+      zakat: urZakat,
     },
   },
 } as const;

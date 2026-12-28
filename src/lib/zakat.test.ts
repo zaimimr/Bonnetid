@@ -1,0 +1,91 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  calculateZakat,
+  formatAmount,
+  nisabAmount,
+  parseAmount,
+  sanitizeAmount,
+} from './zakat.ts';
+
+test('nisab is 87.48 g gold or 612.36 g silver at the typed price', () => {
+  assert.equal(nisabAmount('gold', 1000), 87480);
+  assert.ok(Math.abs((nisabAmount('silver', 10) ?? 0) - 6123.6) < 1e-9);
+  assert.equal(nisabAmount('amount', 50000), 50000);
+});
+
+test('no nisab without a price', () => {
+  assert.equal(nisabAmount('gold', 0), null);
+  assert.equal(nisabAmount('silver', Number.NaN), null);
+  assert.equal(nisabAmount('amount', -5), null);
+});
+
+test('2.5 % of assets minus debts when at or above nisab', () => {
+  const result = calculateZakat({
+    assets: { cash: 10000, bank: 150000, gold: 20000, silver: 5000, investments: 40000, receivables: 5000 },
+    debts: 30000,
+    nisab: 87480,
+  });
+  assert.deepEqual(result, { status: 'due', wealth: 200000, nisab: 87480, zakat: 5000 });
+});
+
+test('exactly at nisab is due, one krone under is not', () => {
+  assert.equal(calculateZakat({ assets: { bank: 87480 }, debts: 0, nisab: 87480 }).status, 'due');
+  const under = calculateZakat({ assets: { bank: 87479 }, debts: 0, nisab: 87480 });
+  assert.equal(under.status, 'below');
+  assert.equal(under.zakat, 0);
+});
+
+test('debts larger than assets give zero wealth, never negative zakat', () => {
+  const result = calculateZakat({ assets: { cash: 1000 }, debts: 5000, nisab: 6000 });
+  assert.deepEqual(result, { status: 'below', wealth: 0, nisab: 6000, zakat: 0 });
+});
+
+test('without nisab nothing is calculated', () => {
+  const result = calculateZakat({ assets: { bank: 500000 }, debts: 0, nisab: null });
+  assert.deepEqual(result, { status: 'needsNisab', wealth: 500000, nisab: null, zakat: 0 });
+  assert.equal(calculateZakat({ assets: {}, debts: 0, nisab: 0 }).status, 'needsNisab');
+});
+
+test('zakat is rounded to whole kroner', () => {
+  assert.equal(calculateZakat({ assets: { bank: 100010 }, debts: 0, nisab: 1 }).zakat, 2500);
+  assert.equal(calculateZakat({ assets: { bank: 100020 }, debts: 0, nisab: 1 }).zakat, 2501);
+});
+
+test('negative inputs count as zero', () => {
+  const result = calculateZakat({ assets: { cash: -500, bank: 1000 }, debts: -200, nisab: 500 });
+  assert.equal(result.wealth, 1000);
+});
+
+test('whole amount fields keep digits only', () => {
+  assert.equal(sanitizeAmount('12 345 kr', false), '12345');
+  assert.equal(sanitizeAmount('1.000,50', false), '1000');
+  assert.equal(sanitizeAmount('1.000', false), '1000');
+  assert.equal(sanitizeAmount('12,5', false), '12');
+  assert.equal(sanitizeAmount('-40', false), '40');
+  assert.equal(sanitizeAmount('1234567890123456', false), '123456789012');
+});
+
+test('price fields keep one decimal separator and two decimals', () => {
+  assert.equal(sanitizeAmount('9,857', true), '9,85');
+  assert.equal(sanitizeAmount('9.8', true), '9.8');
+  assert.equal(sanitizeAmount('1.234,5', true), '1.23');
+  assert.equal(sanitizeAmount('12,', true), '12,');
+  assert.equal(sanitizeAmount('abc', true), '');
+});
+
+test('parse reads comma and dot as decimal', () => {
+  assert.equal(parseAmount('9,85'), 9.85);
+  assert.equal(parseAmount('9.85'), 9.85);
+  assert.equal(parseAmount('12,'), 12);
+  assert.equal(parseAmount(''), 0);
+  assert.equal(parseAmount(','), 0);
+});
+
+test('amounts are grouped the Norwegian way in nb and with commas elsewhere', () => {
+  assert.equal(formatAmount(1234567, 'nb'), '1\u00a0234\u00a0567');
+  assert.equal(formatAmount(1234567, 'en'), '1,234,567');
+  assert.equal(formatAmount(999, 'nb'), '999');
+  assert.equal(formatAmount(6123.6, 'ar'), '6,124');
+  assert.equal(formatAmount(0, 'ur'), '0');
+});
