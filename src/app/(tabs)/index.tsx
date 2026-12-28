@@ -7,6 +7,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useHijriMonth, useMosque, useMosqueJamatPeriods, useSpecialDates } from '@/api/queries';
 import { AfterPrayerCard } from '@/components/duas/AfterPrayerCard';
 import { NextPrayerHero } from '@/components/prayer/NextPrayerHero';
+import { JamatCheckedRow } from '@/components/prayer/JamatCheckedRow';
 import { PrayerTimesCard } from '@/components/prayer/PrayerTimesCard';
 import { nightKind } from '@/lib/lowSun';
 import { EventCard } from '@/components/calendar/EventCard';
@@ -226,6 +227,7 @@ export default function HomeScreen() {
           nightKind={calculated ? 'normal' : nightKind(location.lat, todayIso)}
           now={now}
         />
+        {mosque && mosqueInLocation && <JamatCheckedRow orgNr={mosque.orgNr} now={now} />}
       </View>
     ),
     'special-days': upcomingEvents.length > 0 && (

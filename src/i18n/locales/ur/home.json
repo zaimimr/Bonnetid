@@ -3,5 +3,7 @@
   "todaySPrayerTimes": "آج کے نماز کے اوقات",
   "localTimes": "مقامی اوقات",
   "theMosqueIsIn": "مسجد کسی دوسری میونسپلٹی میں ہے، اس لیے صرف جمعہ {{name}} سے آتا ہے",
-  "upcomingSpecialDays": "آنے والے خاص دن"
+  "upcomingSpecialDays": "آنے والے خاص دن",
+  "jamatChecked": "جماعت کے اوقات کی آخری جانچ {{when}}",
+  "checkNow": "تازہ کریں"
 }

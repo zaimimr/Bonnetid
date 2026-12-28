@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  checkOverdue,
   deferredCheckAt,
   firstCheckAt,
   fullRefreshAllowed,
@@ -62,4 +63,9 @@ test('latest updated_at ignores empty values and compares instants', () => {
 test('a full refresh is allowed once per 30 seconds', () => {
   assert.equal(fullRefreshAllowed(29_999, 0), false);
   assert.equal(fullRefreshAllowed(30_000, 0), true);
+});
+
+test('a check is overdue once the longest automatic interval has passed', () => {
+  assert.equal(checkOverdue(6 * HOUR, 0), false);
+  assert.equal(checkOverdue(6 * HOUR + 1, 0), true);
 });

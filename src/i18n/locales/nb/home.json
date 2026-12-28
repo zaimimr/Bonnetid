@@ -3,5 +3,7 @@
   "todaySPrayerTimes": "Dagens bønnetider",
   "localTimes": "Lokale tider",
   "theMosqueIsIn": "Moskeen er i en annen kommune, så bare Jumuah kommer fra {{name}}",
-  "upcomingSpecialDays": "Kommende merkedager"
+  "upcomingSpecialDays": "Kommende merkedager",
+  "jamatChecked": "Jamaat sjekket {{when}}",
+  "checkNow": "Oppdater"
 }

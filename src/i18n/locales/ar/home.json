@@ -3,5 +3,7 @@
   "todaySPrayerTimes": "مواقيت صلاة اليوم",
   "localTimes": "أوقات محلية",
   "theMosqueIsIn": "المسجد في بلدية أخرى، لذا تأتي صلاة الجمعة فقط من {{name}}",
-  "upcomingSpecialDays": "المناسبات القادمة"
+  "upcomingSpecialDays": "المناسبات القادمة",
+  "jamatChecked": "آخر تحقق من أوقات الجماعة {{when}}",
+  "checkNow": "تحديث"
 }

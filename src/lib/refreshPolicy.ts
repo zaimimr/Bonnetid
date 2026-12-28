@@ -53,6 +53,10 @@ export function latestUpdatedAt(rows: { updated_at?: string | null }[] | undefin
   return latest;
 }
 
+export function checkOverdue(nowMs: number, checkedAtMs: number): boolean {
+  return nowMs - checkedAtMs > CHECK_MIN_MS + CHECK_SPREAD_MS;
+}
+
 export function fullRefreshAllowed(nowMs: number, lastMs: number): boolean {
   return nowMs - lastMs >= FULL_REFRESH_MIN_INTERVAL_MS;
 }

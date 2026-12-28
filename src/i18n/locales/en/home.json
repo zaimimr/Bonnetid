@@ -3,5 +3,7 @@
   "todaySPrayerTimes": "Today's prayer times",
   "localTimes": "Local times",
   "theMosqueIsIn": "The mosque is in another municipality, so only Jumuah comes from {{name}}",
-  "upcomingSpecialDays": "Upcoming special days"
+  "upcomingSpecialDays": "Upcoming special days",
+  "jamatChecked": "Jamaat checked {{when}}",
+  "checkNow": "Update"
 }

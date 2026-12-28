@@ -42,6 +42,35 @@ function saveState(next: CheckState) {
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
 }
 
+async function verifyJamat(queryClient: QueryClient, orgNr: string) {
+  const key = ['mosque-jamat-periods', orgNr];
+  const periods = queryClient.getQueryData<MosqueJamat[]>(key);
+  if (!periods) return;
+  saveState({ orgNr, nextAt: nextCheckAt(Date.now(), Math.random()) });
+
+  const changed = await fetchJamatChangedSince(orgNr, latestUpdatedAt(periods));
+  if (!changed) {
+    queryClient.setQueryData(key, periods, { updatedAt: Date.now() });
+    return;
+  }
+  await Promise.all([
+    queryClient.refetchQueries({ queryKey: key }),
+    queryClient.refetchQueries({ queryKey: ['mosque', orgNr] }),
+  ]);
+}
+
+export async function checkJamatNow(queryClient: QueryClient, orgNr: string) {
+  if (running) return;
+  running = true;
+  try {
+    await verifyJamat(queryClient, orgNr);
+  } catch {
+    return;
+  } finally {
+    running = false;
+  }
+}
+
 async function checkJamat(queryClient: QueryClient, orgNr: string, adhanTimes: number[]) {
   if (running) return;
   running = true;
@@ -60,16 +89,7 @@ async function checkJamat(queryClient: QueryClient, orgNr: string, adhanTimes: n
       return;
     }
 
-    const periods = queryClient.getQueryData<MosqueJamat[]>(['mosque-jamat-periods', orgNr]);
-    if (!periods) return;
-    saveState({ orgNr, nextAt: nextCheckAt(nowMs, Math.random()) });
-
-    const changed = await fetchJamatChangedSince(orgNr, latestUpdatedAt(periods));
-    if (!changed) return;
-    await Promise.all([
-      queryClient.refetchQueries({ queryKey: ['mosque-jamat-periods', orgNr] }),
-      queryClient.refetchQueries({ queryKey: ['mosque', orgNr] }),
-    ]);
+    await verifyJamat(queryClient, orgNr);
   } catch {
     return;
   } finally {
