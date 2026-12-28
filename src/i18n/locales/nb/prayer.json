@@ -2,15 +2,6 @@
   "showFewerTimes": "Vis færre tider",
   "showMoreTimes": "Vis flere tider",
   "sun": "Sol",
-  "weekdayLetters": [
-    "S",
-    "M",
-    "T",
-    "O",
-    "T",
-    "F",
-    "L"
-  ],
   "date": "Dato",
   "in": "om {{countdown}}",
   "currentPrayer": "Nåværende bønn",

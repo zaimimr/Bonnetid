@@ -25,9 +25,8 @@ const COLUMNS = [
   PRAYER_LABELS.maghrib,
   PRAYER_LABELS.isha,
 ];
-const DATE_COLUMN_WIDTH = 30;
-const TIME_TEXT_WIDTH = 40;
-const WEEKDAY_LETTERS = t('prayer.weekdayLetters', { returnObjects: true });
+const DATE_COLUMN_WIDTH = 26;
+const TIME_TEXT_WIDTH = 46;
 const FRIDAY = 5;
 
 export type MonthPrayerTableProps = {
@@ -134,40 +133,27 @@ export function MonthPrayerTable({
               },
               pressed && { opacity: opacity.pressed },
             ]}>
-            <View
-              style={{
-                width: dateColumnWidth,
-                flexDirection: 'row',
-                alignItems: 'baseline',
-                gap: spacing.xxs,
-              }}>
-              <AppText
-                size="sm"
-                weight={isToday || isFriday || isSpecial ? 'bold' : 'medium'}
-                tone={
-                  isSpecial
-                    ? 'accent'
+            <AppText
+              size="md"
+              weight={isToday || isFriday || isSpecial ? 'bold' : 'medium'}
+              tone={
+                isSpecial
+                  ? 'accent'
+                  : isFriday
+                    ? 'primary'
                     : isToday
                       ? 'onPrimarySoft'
-                      : isFriday
-                        ? 'primary'
-                        : 'textPrimary'
-                }
-                maxFontSizeMultiplier={tableScale}
-                tabular>
-                {calendar === 'hijri' ? (hijriDayNumber(day) ?? date.getDate()) : date.getDate()}
-              </AppText>
-              <AppText
-                size="xs"
-                tone={isSpecial ? 'accent' : isFriday ? 'primary' : 'textMuted'}
-                maxFontSizeMultiplier={tableScale}>
-                {WEEKDAY_LETTERS[date.getDay()]}
-              </AppText>
-            </View>
+                      : 'textPrimary'
+              }
+              maxFontSizeMultiplier={tableScale}
+              tabular
+              style={{ width: dateColumnWidth }}>
+              {calendar === 'hijri' ? (hijriDayNumber(day) ?? date.getDate()) : date.getDate()}
+            </AppText>
             {timesFor(day).map((time, index) => (
               <AppText
                 key={COLUMNS[index]}
-                size="sm"
+                size="md"
                 weight={isToday ? 'semibold' : 'regular'}
                 tone={isToday ? 'onPrimarySoft' : index === 1 ? 'textMuted' : 'textSecondary'}
                 align="center"
