@@ -1,7 +1,7 @@
 {
   "customize": "تخصيص",
   "shortcuts": "اختصارات",
-  "reset": "إعادة تعيين",
+  "reset": "إعادة إلى الوضع الافتراضي",
   "block": {
     "nextPrayer": "الصلاة القادمة",
     "shortcuts": "اختصارات",
@@ -22,11 +22,18 @@
     "tracker": "المتابعة"
   },
   "done": "تم",
-  "addCard": "إضافة بطاقة",
   "addShortcut": "إضافة اختصار",
   "add": "إضافة",
   "remove": "إزالة",
   "drag": "نقل",
   "showsWhenRelevant": "تظهر عند الحاجة",
-  "addTab": "إضافة تبويب"
+  "addTab": "إضافة تبويب",
+  "resetConfirm": "إعادة تعيين البطاقات والاختصارات وعلامات التبويب؟",
+  "resetAction": "إعادة تعيين",
+  "cancel": "إلغاء",
+  "chooseCards": "اختيار البطاقات",
+  "moveUp": "نقل لأعلى",
+  "moveDown": "نقل لأسفل",
+  "moveToStart": "نقل نحو البداية",
+  "moveToEnd": "نقل نحو النهاية"
 }

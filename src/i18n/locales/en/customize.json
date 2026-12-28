@@ -1,7 +1,7 @@
 {
   "customize": "Customize",
   "shortcuts": "Shortcuts",
-  "reset": "Reset",
+  "reset": "Reset to default",
   "block": {
     "nextPrayer": "Next prayer",
     "shortcuts": "Shortcuts",
@@ -22,11 +22,18 @@
     "tracker": "Tracker"
   },
   "done": "Done",
-  "addCard": "Add card",
   "addShortcut": "Add shortcut",
   "add": "Add",
   "remove": "Remove",
   "drag": "Move",
   "showsWhenRelevant": "Shows when relevant",
-  "addTab": "Add tab"
+  "addTab": "Add tab",
+  "resetConfirm": "Reset cards, shortcuts and tabs?",
+  "resetAction": "Reset",
+  "cancel": "Cancel",
+  "chooseCards": "Choose cards",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "moveToStart": "Move towards the start",
+  "moveToEnd": "Move towards the end"
 }

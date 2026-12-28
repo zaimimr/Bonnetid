@@ -97,3 +97,43 @@ export function setHomeBlockVisible(
   if (LOCKED_HOME_BLOCKS.includes(id)) return layout;
   return layout.map((block) => (block.id === id ? { ...block, visible } : block));
 }
+
+export type MoveOffset = -1 | 1;
+
+export function moveSlot<T>(slots: T[], id: T, offset: MoveOffset): T[] {
+  const from = slots.indexOf(id);
+  const to = from + offset;
+  if (from < 0 || to < 0 || to >= slots.length) return slots;
+  const next = [...slots];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}
+
+export function moveHomeBlock(layout: HomeBlock[], id: HomeBlockId, offset: MoveOffset): HomeBlock[] {
+  const shown = layout.filter((block) => block.visible).map((block) => block.id);
+  const moved = moveSlot(shown, id, offset);
+  return moved === shown ? layout : orderHomeBlocks(layout, moved);
+}
+
+export type Customization = {
+  homeLayout: HomeBlock[];
+  shortcuts: FeatureId[];
+  tabSlots: FeatureId[];
+};
+
+export const DEFAULT_CUSTOMIZATION: Customization = {
+  homeLayout: DEFAULT_HOME_LAYOUT,
+  shortcuts: DEFAULT_SHORTCUTS,
+  tabSlots: DEFAULT_TAB_SLOTS,
+};
+
+function shownBlocks(layout: HomeBlock[]): string {
+  return layout.filter((block) => block.visible).map((block) => block.id).join(',');
+}
+
+export function customizationChanges(before: Customization, after: Customization) {
+  const home = shownBlocks(before.homeLayout) !== shownBlocks(after.homeLayout);
+  const shortcuts = before.shortcuts.join(',') !== after.shortcuts.join(',');
+  const tabs = before.tabSlots.join(',') !== after.tabSlots.join(',');
+  return { home, shortcuts, tabs, any: home || shortcuts || tabs };
+}

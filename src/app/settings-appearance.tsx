@@ -8,7 +8,7 @@ import { t } from '@/lib/i18n';
 
 export default function AppearanceSettingsScreen() {
   const router = useRouter();
-  const setHomeEditing = useHomeEdit((state) => state.setEditing);
+  const openEditor = useHomeEdit((state) => state.open);
   const themePreference = useSettings((state) => state.themePreference);
   const setThemePreference = useSettings((state) => state.setThemePreference);
 
@@ -35,7 +35,7 @@ export default function AppearanceSettingsScreen() {
           title={t('customize.customize')}
           chevron
           onPress={() => {
-            setHomeEditing(true);
+            openEditor('settings');
             router.navigate('/');
           }}
           style={ROW}

@@ -72,7 +72,7 @@ export default function HomeScreen() {
   const fold = useVerticalFold();
   const homeLayout = useSettings((state) => state.homeLayout);
   const editing = useHomeEdit((state) => state.editing);
-  const setEditing = useHomeEdit((state) => state.setEditing);
+  const openEditor = useHomeEdit((state) => state.open);
   const scrollRef = useAnimatedRef<any>();
   const timezoneNote = useTimezoneNote(now);
   const { dayKey, isoDate: todayIso } = useActiveDayKeys(now);
@@ -251,13 +251,12 @@ export default function HomeScreen() {
     ),
   };
 
-  const startEditing = () => setEditing(true);
   const longPress = Gesture.LongPress()
     .minDuration(500)
     .runOnJS(true)
     .onStart(() => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-      startEditing();
+      openEditor('long_press');
     });
 
   useEffect(() => {
@@ -310,7 +309,7 @@ export default function HomeScreen() {
               <InlineLink
                 label={t('customize.customize')}
                 icon="sliders-horizontal"
-                onPress={startEditing}
+                onPress={() => openEditor('link')}
               />
             </View>
           </Animated.View>

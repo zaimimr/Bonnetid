@@ -1,17 +1,21 @@
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import type { AnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 import { Icon } from '@/components/icons';
-import { AppText, Button, Divider, IconTile, ListRow, Sheet } from '@/components/ui';
+import { AppText, Button, Divider, IconTile, ListRow, Sheet, Toggle } from '@/components/ui';
 import { EditableBlock } from '@/components/customization/EditableBlock';
 import { HOME_BLOCKS } from '@/components/customization/features';
 import {
   addHomeBlock,
+  customizationChanges,
+  DEFAULT_CUSTOMIZATION,
   DEFAULT_HOME_LAYOUT,
   DEFAULT_SHORTCUTS,
   DEFAULT_TAB_SLOTS,
+  HOME_BLOCK_IDS,
   LOCKED_HOME_BLOCKS,
+  moveHomeBlock,
   orderHomeBlocks,
   setHomeBlockVisible,
   type HomeBlock,
@@ -24,6 +28,19 @@ import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 import { t } from '@/lib/i18n';
 
+type LayoutMethod = 'drag' | 'arrows' | 'remove' | 'toggle' | 'reset';
+
+function useSaveHomeLayout() {
+  const setHomeLayout = useSettings((state) => state.setHomeLayout);
+  return (next: HomeBlock[], method: LayoutMethod) => {
+    setHomeLayout(next);
+    track('home_layout_changed', {
+      blocks: next.filter((block) => block.visible).map((block) => block.id).join(','),
+      method,
+    });
+  };
+}
+
 export function HomeEditor({
   blocks,
   scrollRef,
@@ -32,17 +49,26 @@ export function HomeEditor({
   scrollRef: AnimatedRef<any>;
 }) {
   const homeLayout = useSettings((state) => state.homeLayout);
-  const setHomeLayout = useSettings((state) => state.setHomeLayout);
+  const shortcuts = useSettings((state) => state.shortcuts);
+  const tabSlots = useSettings((state) => state.tabSlots);
   const setShortcuts = useSettings((state) => state.setShortcuts);
   const setTabSlots = useSettings((state) => state.setTabSlots);
+  const save = useSaveHomeLayout();
   const shown = homeLayout.filter((block) => block.visible).map((block) => block.id);
+  const isDefault = !customizationChanges(DEFAULT_CUSTOMIZATION, { homeLayout, shortcuts, tabSlots }).any;
 
-  const save = (next: HomeBlock[]) => {
-    setHomeLayout(next);
-    track('home_layout_changed', {
-      blocks: next.filter((block) => block.visible).map((block) => block.id).join(','),
-    });
+  const reset = () => {
+    save(DEFAULT_HOME_LAYOUT, 'reset');
+    setShortcuts(DEFAULT_SHORTCUTS);
+    setTabSlots(DEFAULT_TAB_SLOTS);
+    track('customize_reset');
   };
+
+  const confirmReset = () =>
+    Alert.alert(t('customize.resetConfirm'), undefined, [
+      { text: t('customize.cancel'), style: 'cancel' },
+      { text: t('customize.resetAction'), style: 'destructive', onPress: reset },
+    ]);
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -54,8 +80,8 @@ export function HomeEditor({
         customHandle
         hapticsEnabled
         scrollableRef={scrollRef}
-        onDragEnd={({ data }) => save(orderHomeBlocks(homeLayout, data))}
-        renderItem={({ item }) => (
+        onDragEnd={({ data }) => save(orderHomeBlocks(homeLayout, data), 'drag')}
+        renderItem={({ item, index }) => (
           <EditableBlock
             label={HOME_BLOCKS[item].label}
             icon={HOME_BLOCKS[item].icon}
@@ -63,7 +89,11 @@ export function HomeEditor({
             onRemove={
               LOCKED_HOME_BLOCKS.includes(item)
                 ? undefined
-                : () => save(setHomeBlockVisible(homeLayout, item, false))
+                : () => save(setHomeBlockVisible(homeLayout, item, false), 'remove')
+            }
+            onMoveUp={index > 0 ? () => save(moveHomeBlock(homeLayout, item, -1), 'arrows') : undefined}
+            onMoveDown={
+              index < shown.length - 1 ? () => save(moveHomeBlock(homeLayout, item, 1), 'arrows') : undefined
             }>
             {blocks[item]}
           </EditableBlock>
@@ -72,12 +102,9 @@ export function HomeEditor({
 
       <Button
         label={t('customize.reset')}
-        variant="ghost"
-        onPress={() => {
-          save(DEFAULT_HOME_LAYOUT);
-          setShortcuts(DEFAULT_SHORTCUTS);
-          setTabSlots(DEFAULT_TAB_SLOTS);
-        }}
+        variant="secondary"
+        disabled={isDefault}
+        onPress={confirmReset}
       />
     </View>
   );
@@ -86,18 +113,11 @@ export function HomeEditor({
 export function HomeEditorHeader() {
   const theme = useTheme();
   const homeLayout = useSettings((state) => state.homeLayout);
-  const setHomeLayout = useSettings((state) => state.setHomeLayout);
-  const setEditing = useHomeEdit((state) => state.setEditing);
-  const [adding, setAdding] = useState(false);
-  const hidden = homeLayout.filter((block) => !block.visible).map((block) => block.id);
-
-  const add = (id: HomeBlockId) => {
-    const next = addHomeBlock(homeLayout, id);
-    setHomeLayout(next);
-    track('home_layout_changed', {
-      blocks: next.filter((block) => block.visible).map((block) => block.id).join(','),
-    });
-  };
+  const closeEditor = useHomeEdit((state) => state.close);
+  const save = useSaveHomeLayout();
+  const [choosing, setChoosing] = useState(false);
+  const optional = HOME_BLOCK_IDS.filter((id) => !LOCKED_HOME_BLOCKS.includes(id));
+  const isShown = (id: HomeBlockId) => homeLayout.some((block) => block.id === id && block.visible);
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -105,16 +125,15 @@ export function HomeEditorHeader() {
         {t('customize.customize')}
       </AppText>
       <Button
-        label={t('customize.addCard')}
+        label={t('customize.chooseCards')}
         variant="secondary"
         size="sm"
-        disabled={hidden.length === 0}
-        onPress={() => setAdding(true)}
+        onPress={() => setChoosing(true)}
       />
-      <Button label={t('customize.done')} size="sm" onPress={() => setEditing(false)} />
+      <Button label={t('customize.done')} size="sm" onPress={closeEditor} />
 
-      <Sheet visible={adding} onClose={() => setAdding(false)} title={t('customize.addCard')}>
-        {hidden.map((id, index) => (
+      <Sheet visible={choosing} onClose={() => setChoosing(false)} title={t('customize.chooseCards')}>
+        {optional.map((id, index) => (
           <View key={id}>
             {index > 0 && <Divider />}
             <ListRow
@@ -124,11 +143,18 @@ export function HomeEditorHeader() {
                   <Icon name={HOME_BLOCKS[id].icon} size={20} color={theme.colors.primary} />
                 </IconTile>
               }
-              trailing={<Icon name="plus-circle" size={24} color={theme.colors.primary} weight="fill" />}
-              onPress={() => {
-                add(id);
-                if (hidden.length === 1) setAdding(false);
-              }}
+              trailing={
+                <Toggle
+                  value={isShown(id)}
+                  accessibilityLabel={HOME_BLOCKS[id].label}
+                  onValueChange={(visible) =>
+                    save(
+                      visible ? addHomeBlock(homeLayout, id) : setHomeBlockVisible(homeLayout, id, false),
+                      'toggle',
+                    )
+                  }
+                />
+              }
             />
           </View>
         ))}

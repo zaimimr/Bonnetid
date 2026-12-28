@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addHomeBlock,
+  customizationChanges,
+  DEFAULT_CUSTOMIZATION,
+  DEFAULT_HOME_LAYOUT,
+  moveHomeBlock,
+  moveSlot,
   DEFAULT_TAB_SLOTS,
   HOME_BLOCK_IDS,
   normalizeHomeLayout,
@@ -78,4 +83,60 @@ test('upgradeDefault replaces only an untouched previous default', () => {
     'calendar',
   ]);
   assert.deepEqual(upgradeDefault(['calendar'], ['calendar', 'qibla'], ['calendar', 'qibla', 'mosques']), ['calendar']);
+});
+
+test('moveSlot swaps with the neighbour and stops at the ends', () => {
+  assert.deepEqual(moveSlot(['calendar', 'qibla', 'duas'], 'qibla', -1), ['qibla', 'calendar', 'duas']);
+  assert.deepEqual(moveSlot(['calendar', 'qibla', 'duas'], 'qibla', 1), ['calendar', 'duas', 'qibla']);
+  const slots = ['calendar', 'qibla'];
+  assert.equal(moveSlot(slots, 'calendar', -1), slots);
+  assert.equal(moveSlot(slots, 'qibla', 1), slots);
+  assert.equal(moveSlot(slots, 'duas', 1), slots);
+});
+
+test('moveHomeBlock moves past hidden blocks to the next shown one', () => {
+  const layout = setHomeBlockVisible(DEFAULT_HOME_LAYOUT, 'shortcuts', false);
+  const down = moveHomeBlock(layout, 'next-prayer', 1);
+  assert.deepEqual(
+    down.filter((block) => block.visible).map((block) => block.id).slice(0, 2),
+    ['after-prayer', 'next-prayer'],
+  );
+  assert.equal(down.length, HOME_BLOCK_IDS.length);
+  assert.equal(down.find((block) => block.id === 'shortcuts')?.visible, false);
+});
+
+test('moveHomeBlock leaves the layout alone at the ends and for hidden blocks', () => {
+  const layout = setHomeBlockVisible(DEFAULT_HOME_LAYOUT, 'shortcuts', false);
+  assert.equal(moveHomeBlock(layout, 'next-prayer', -1), layout);
+  assert.equal(moveHomeBlock(layout, 'special-days', 1), layout);
+  assert.equal(moveHomeBlock(layout, 'shortcuts', 1), layout);
+});
+
+test('customizationChanges reports which part changed', () => {
+  const same = customizationChanges(DEFAULT_CUSTOMIZATION, { ...DEFAULT_CUSTOMIZATION });
+  assert.deepEqual(same, { home: false, shortcuts: false, tabs: false, any: false });
+
+  const tabs = customizationChanges(DEFAULT_CUSTOMIZATION, { ...DEFAULT_CUSTOMIZATION, tabSlots: ['qibla'] });
+  assert.deepEqual(tabs, { home: false, shortcuts: false, tabs: true, any: true });
+
+  const home = customizationChanges(DEFAULT_CUSTOMIZATION, {
+    ...DEFAULT_CUSTOMIZATION,
+    homeLayout: moveHomeBlock(DEFAULT_HOME_LAYOUT, 'night', -1),
+  });
+  assert.deepEqual(home, { home: true, shortcuts: false, tabs: false, any: true });
+});
+
+test('customizationChanges ignores the order of hidden blocks', () => {
+  const hidden = setHomeBlockVisible(setHomeBlockVisible(DEFAULT_HOME_LAYOUT, 'night', false), 'season', false);
+  const after = [
+    ...hidden.filter((block) => block.visible),
+    ...hidden.filter((block) => !block.visible).reverse(),
+  ];
+  assert.equal(
+    customizationChanges(
+      { ...DEFAULT_CUSTOMIZATION, homeLayout: hidden },
+      { ...DEFAULT_CUSTOMIZATION, homeLayout: after },
+    ).any,
+    false,
+  );
 });
