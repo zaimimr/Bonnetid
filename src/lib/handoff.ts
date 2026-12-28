@@ -14,6 +14,7 @@ const PLACE_FIELDS: Record<string, string[]> = {
   location: ['iso', 'name'],
   homeLocation: ['iso', 'name'],
   mosque: ['orgNr', 'name'],
+  jumuahMosque: ['orgNr', 'name'],
 };
 
 type Persisted = { state: Record<string, unknown>; version: number };

@@ -32,6 +32,7 @@ import {
 import { eidPrayerTitle, formatGregorianShort } from '@/lib/hijri';
 import { MOON_SIGHTING_NOTE } from '@/lib/hijriSeason';
 import { JUMMAH_MISSING_FOR_MOSQUE } from '@/lib/jummahCopy';
+import { separateJumuahMosque } from '@/lib/jumuahMosque';
 import { osloDateKey, osloDayKey, osloDayStart, osloTimeToLocalClock } from '@/lib/time';
 import { useNow } from '@/hooks/useNow';
 import { TimeCell, TimeCellRow, useTimeColumnWidth } from '@/components/prayer/TimeCell';
@@ -88,6 +89,14 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
   const setMosque = useSettings((state) => state.setMosque);
   const calculated = useIsCalculatedMode();
   const isMine = selectedMosque?.orgNr === mosque.org_nr;
+  const jumuahMosque = separateJumuahMosque(
+    selectedMosque,
+    useSettings((state) => state.jumuahMosque),
+  );
+  const setJumuahMosque = useSettings((state) => state.setJumuahMosque);
+  const isJumuahMine = jumuahMosque?.orgNr === mosque.org_nr;
+  const canChooseForJumuah =
+    selectedMosque != null && (isMine ? jumuahMosque != null : !isJumuahMine);
   const eidPeriod = useEidPeriod();
   const showEidSection = eidPeriod != null && mosque.show_eid;
   const eidTimes = showEidSection ? mosque.eid_prayers : [];
@@ -133,6 +142,11 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
   const chooseMosque = () => {
     setMosque({ orgNr: mosque.org_nr, name: mosque.name });
     track('mosque_selected', { orgNr: mosque.org_nr, method: 'detail' });
+  };
+
+  const chooseForJumuah = () => {
+    setJumuahMosque({ orgNr: mosque.org_nr, name: mosque.name });
+    track('jumuah_mosque_selected', { orgNr: mosque.org_nr, method: 'detail' });
   };
 
   const openDirections = async () => {
@@ -210,11 +224,28 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
               </View>
             )}
             {!calculated && (
-              <MosqueSelectAction
-                mosqueName={mosque.name}
-                selected={isMine}
-                onSelect={chooseMosque}
-              />
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  columnGap: spacing.sm,
+                  rowGap: spacing.sm,
+                }}>
+                <MosqueSelectAction
+                  mosqueName={mosque.name}
+                  selected={isMine}
+                  onSelect={chooseMosque}
+                />
+                {(isJumuahMine || (canChooseForJumuah && jummah.length > 0)) && (
+                  <MosqueSelectAction
+                    kind="jumuah"
+                    mosqueName={mosque.name}
+                    selected={isJumuahMine}
+                    onSelect={chooseForJumuah}
+                  />
+                )}
+              </View>
             )}
           </View>
         </View>

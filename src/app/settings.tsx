@@ -23,6 +23,7 @@ import { calculationMethodLabel } from '@/lib/calculationMethods';
 import { useMosqueAsrOverride } from '@/hooks/useEffectiveAsrMethod';
 import { useAutoCalculationMethod } from '@/hooks/useEffectiveCalculationMethod';
 import { useLocationStatus, type LocationIssue } from '@/hooks/useLocationStatus';
+import { separateJumuahMosque } from '@/lib/jumuahMosque';
 import { useActiveLocation, useActiveMosque, useSettings } from '@/store/settings';
 import { t } from '@/lib/i18n';
 import { PRIVACY_POLICY_URL } from '@/lib/appIdentity';
@@ -81,6 +82,7 @@ export default function SettingsScreen() {
   const calculationMethod = useSettings((state) => state.calculationMethod);
   const autoCalculationMethod = useAutoCalculationMethod(location);
   const mosque = useActiveMosque();
+  const jumuahMosque = separateJumuahMosque(mosque, useSettings((state) => state.jumuahMosque));
   const asrMethod = useSettings((state) => state.asrMethod);
   const asrOverride = useMosqueAsrOverride();
   const themePreference = useSettings((state) => state.themePreference);
@@ -139,6 +141,21 @@ export default function SettingsScreen() {
               onPress={() => router.push('/mosque-picker')}
               style={ROW}
             />
+            {mosque && (
+              <>
+                <Divider />
+                <ListRow
+                  title={t('settings.jumuahMosque')}
+                  subtitle={jumuahMosque?.name ?? t('settings.sameAsMyMosque')}
+                  leading={<Tile icon="minbar" />}
+                  chevron
+                  onPress={() =>
+                    router.push({ pathname: '/mosque-picker', params: { target: 'jumuah' } })
+                  }
+                  style={ROW}
+                />
+              </>
+            )}
           </>
         )}
         <Divider />

@@ -105,6 +105,19 @@ test('readHandoffPayload drops a location without the fields screens rely on', (
   assert.equal('mosque' in state, false);
 });
 
+test('readHandoffPayload keeps a valid Jumuah mosque and drops a malformed one', () => {
+  const read = (jumuahMosque: unknown) => {
+    const sent = { ...settings, state: { ...settings.state, jumuahMosque } };
+    const payload = readHandoffPayload(JSON.stringify({ 'bonnetid-settings': JSON.stringify(sent) }));
+    return JSON.parse(payload!['bonnetid-settings']!).state;
+  };
+  const rabita = { orgNr: '983527123', name: 'Rabita' };
+  assert.deepEqual(read(rabita).jumuahMosque, rabita);
+  assert.equal(read(null).jumuahMosque, null);
+  assert.equal('jumuahMosque' in read({ orgNr: 983527123 }), false);
+  assert.equal('jumuahMosque' in read('Rabita'), false);
+});
+
 test('handoffPlaces lists location then mosque', () => {
   assert.deepEqual(handoffPlaces(buildHandoffPayload(stored())), ['Oslo', 'Al-Noor']);
   assert.deepEqual(handoffPlaces({}), []);

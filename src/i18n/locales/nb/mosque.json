@@ -56,5 +56,8 @@
   "youAreAtThe": "Du er i moskeen",
   "chooseAsMyMosque": "Velg {{mosqueName}} som min moské",
   "chooseAsMyMosque2": "Velg som min moské",
-  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her"
+  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
+  "myJumuahMosque": "Min Jumuah-moské",
+  "chooseForJumuah": "Velg {{mosqueName}} for Jumuah",
+  "chooseForJumuah2": "Velg for Jumuah"
 }

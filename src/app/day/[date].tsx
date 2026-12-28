@@ -18,6 +18,7 @@ import { spacing } from '@/theme/tokens';
 import {
   adhanTimesFromSchedule,
   buildDaySchedule,
+  jumuahForDate,
   mosqueJamatForDate,
   jamatTimesForDate,
   nextPrayerDay,
@@ -26,6 +27,7 @@ import { buildExtraTimes } from '@/lib/extraTimes';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
 import { isoDateKey, todayKey } from '@/lib/time';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
+import { useJumuahMosque } from '@/hooks/useJumuahMosque';
 import { useNow } from '@/hooks/useNow';
 import { usePickedLocation } from '@/hooks/usePickedLocation';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
@@ -61,6 +63,7 @@ export default function DayScreen() {
   const hijriMonth = useHijriMonth(date.getFullYear(), date.getMonth() + 1);
   const mosqueDetails = useMosque(mosque?.orgNr ?? '', { enabled: mosque != null });
   const jamatPeriods = useMosqueJamatPeriods(mosque?.orgNr ?? '', { enabled: mosque != null });
+  const jumuahMosque = useJumuahMosque(mosque);
 
   const day = month.data?.find((row) => row.date === todayKey(date));
   const hijriDay = hijriMonth.data?.find((row) => row.gregorian_date === isoDate);
@@ -82,11 +85,9 @@ export default function DayScreen() {
   const isFriday = date.getDay() === FRIDAY;
   const mosqueIso = mosqueDetails.data?.location_iso;
   const mosqueInLocation = mosqueIso == null || mosqueIso === location.iso;
-  const { jamat: jamatPeriod, jummah: jummahTimes } = mosqueJamatForDate(
-    mosqueDetails.data,
-    jamatPeriods.data,
-    isoDate ?? '',
-  );
+  const dailyJamat = mosqueJamatForDate(mosqueDetails.data, jamatPeriods.data, isoDate ?? '');
+  const jamatPeriod = dailyJamat.jamat;
+  const jummahTimes = jumuahForDate(dailyJamat, jumuahMosque.source, isoDate ?? '').jummah;
   // Only today's card drops back to Dhuhr; a past Friday should keep showing its Jumuah.
   const jamatTimes = jamatTimesForDate(
     mosqueInLocation ? jamatPeriod : null,
@@ -192,10 +193,13 @@ export default function DayScreen() {
             mosqueNote={
               mosqueInLocation
                 ? undefined
-                : t('calendar.theMosqueIsIn', { name: mosque?.name ?? t('common.theMosque') })
+                : t('calendar.theMosqueIsIn', {
+                    name: jumuahMosque.mosque?.name ?? mosque?.name ?? t('common.theMosque'),
+                  })
             }
             jamatTimes={jamatTimes}
             jummah={isFriday ? jummahTimes : []}
+            jummahMosqueName={jumuahMosque.mosque?.name}
             statusDate={isoDate}
             nightKind={calculated || !valid ? 'normal' : nightKind(location.lat, isoDate)}
             now={now}

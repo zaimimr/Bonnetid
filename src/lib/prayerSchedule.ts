@@ -159,6 +159,20 @@ export function mosqueJamatForDate(
   return { jamat, jummah };
 }
 
+export type JumuahSource = {
+  mosque: Mosque | undefined;
+  periods: MosqueJamat[] | undefined;
+};
+
+export function jumuahForDate(
+  daily: { jamat: MosqueJamat | null; jummah: MosqueJummah[] },
+  separate: JumuahSource | null,
+  isoDate: string,
+): { jamat: MosqueJamat | null; jummah: MosqueJummah[] } {
+  if (!separate) return daily;
+  return mosqueJamatForDate(separate.mosque, separate.periods, isoDate);
+}
+
 export function adhanTimesFromSchedule(entries: PrayerEntry[]): AdhanTimes {
   const times: AdhanTimes = {};
   for (const entry of entries) {
