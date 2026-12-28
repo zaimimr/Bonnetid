@@ -68,6 +68,7 @@ The tvOS app on IRN's listing is built from `tv/` with `APP_VARIANT=irn` and has
 - `npx expo run:ios` - local dev build, required for widget and Live Activity work
 - `npm run ios:sim` - same dev build on the booted simulator via xcodebuild. Use it on Xcode 27+, which has no Simulator.app, so `expo run:ios` fails there
 - `withkeys npm run update -- --message "..."` - OTA to our listing (channel `production`); `update:irn` sends it to IRN builds (channel `irn-production`, bundled with `APP_VARIANT=irn`). Each uploads its Hermes source maps to PostHog. JS-only changes; native changes need a new version and store build
+- `scripts/whatsapp/post.mjs digest|tickets` - posts yesterday's PostHog numbers and new Support tickets to a WhatsApp group through Baileys (launchd, own `package.json`, state in `~/Library/Application Support/bonnetid-whatsapp`). `npm run pair` there links the phone and picks the group; `--print` shows the message without sending
 
 ## Conventions
 
