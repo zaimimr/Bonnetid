@@ -4,5 +4,9 @@
   "markedAsPrayed": "{{label}}, markert som bedt",
   "notMarked": "{{label}}, ikke markert",
   "previousDay": "Forrige dag",
-  "nextDay": "Neste dag"
+  "nextDay": "Neste dag",
+  "sunnahFajr": "Sunnah før Fajr",
+  "sunnahDuha": "Duha",
+  "sunnahWitr": "Witr",
+  "sunnahTahajjud": "Tahajjud"
 }

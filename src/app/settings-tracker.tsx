@@ -13,6 +13,7 @@ import {
 import { useTheme } from '@/theme';
 import { useFeature } from '@/hooks/useFeature';
 import { useActiveLocation, useActiveMosque, useSettings } from '@/store/settings';
+import { useSunnahLog } from '@/store/sunnahLog';
 import { t } from '@/lib/i18n';
 
 export default function TrackerSettingsScreen() {
@@ -25,6 +26,8 @@ export default function TrackerSettingsScreen() {
   const liveActivityEnabled = useSettings((state) => state.liveActivityEnabled);
   const widgetShowJamat = useSettings((state) => state.widgetShowJamat);
   const setWidgetShowJamat = useSettings((state) => state.setWidgetShowJamat);
+  const sunnahEnabled = useSunnahLog((state) => state.enabled);
+  const setSunnahEnabled = useSunnahLog((state) => state.setEnabled);
   const toggleLockScreen = useLockScreenToggle();
   const ios = Platform.OS === 'ios';
   const iosCountdown = ios && lockScreenSupported;
@@ -78,6 +81,18 @@ export default function TrackerSettingsScreen() {
             trailing={<Toggle value={trackerEnabled} onValueChange={setTrackerEnabled} />}
             style={ROW}
           />
+          {trackerEnabled && (
+            <>
+              <Divider />
+              <ListRow
+                title={t('settings.trackOtherPrayers')}
+                subtitle={t('settings.otherPrayersList')}
+                leading={<Icon name="moon-stars" size={20} color={theme.colors.primary} />}
+                trailing={<Toggle value={sunnahEnabled} onValueChange={setSunnahEnabled} />}
+                style={ROW}
+              />
+            </>
+          )}
           {androidLockCard && (
             <>
               <Divider />

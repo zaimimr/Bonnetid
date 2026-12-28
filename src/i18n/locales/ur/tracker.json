@@ -4,5 +4,9 @@
   "markedAsPrayed": "{{label}}، ادا شدہ کے طور پر نشان زد",
   "notMarked": "{{label}}، نشان زد نہیں",
   "previousDay": "پچھلا دن",
-  "nextDay": "اگلا دن"
+  "nextDay": "اگلا دن",
+  "sunnahFajr": "فجر کی سنتیں",
+  "sunnahDuha": "چاشت",
+  "sunnahWitr": "وتر",
+  "sunnahTahajjud": "تہجد"
 }

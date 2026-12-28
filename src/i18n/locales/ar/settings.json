@@ -106,5 +106,7 @@
   "clock": "الساعة",
   "clockAuto": "تلقائي",
   "clock24": "24 ساعة",
-  "clock12": "12 ساعة"
+  "clock12": "12 ساعة",
+  "trackOtherPrayers": "صلوات السنن",
+  "otherPrayersList": "سنة الفجر، الضحى، الوتر، التهجد"
 }

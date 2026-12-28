@@ -4,5 +4,9 @@
   "markedAsPrayed": "{{label}}, marked as prayed",
   "notMarked": "{{label}}, not marked",
   "previousDay": "Previous day",
-  "nextDay": "Next day"
+  "nextDay": "Next day",
+  "sunnahFajr": "Sunnah before Fajr",
+  "sunnahDuha": "Duha",
+  "sunnahWitr": "Witr",
+  "sunnahTahajjud": "Tahajjud"
 }
