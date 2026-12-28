@@ -4,6 +4,7 @@ import {
   endPrayerActivity,
   prayerWidgetAvailable,
   setPrayerSnapshot,
+  liveActivitiesEnabled,
   startOrUpdatePrayerActivity,
 } from '../../modules/prayer-widget';
 import { useHijriMonth, useMosque, useMosqueJamatPeriods, useMosques } from '@/api/queries';
@@ -262,7 +263,13 @@ function useLiveActivitySync(locationName: string, days: SnapshotDayInput[], now
         nextWindowEnd: next ? next.windowEnd.getTime() / 1000 : 0,
       };
 
-      apply(JSON.stringify(state), () => void startOrUpdatePrayerActivity(state));
+      if (AppState.currentState !== 'active' || !liveActivitiesEnabled()) return;
+
+      apply(JSON.stringify(state), () => {
+        startOrUpdatePrayerActivity(state).catch(() => {
+          applied.current = null;
+        });
+      });
     };
   }, [window, locationName, days, trackerEnabled]);
 }

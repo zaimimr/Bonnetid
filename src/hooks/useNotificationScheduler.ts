@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import type { PrayerDay } from '@/api/types';
 import { buildDaySchedule, nextPrayerDay, type PrayerName } from '@/lib/prayerSchedule';
 import {
   cancelPrayerNotifications,
+  hasNotificationPermission,
   syncPrayerNotifications,
   type ScheduledPrayer,
 } from '@/lib/notifications';
@@ -45,6 +47,18 @@ export function useNotificationScheduler() {
   );
 
   const lastSyncKey = useRef('');
+  const [permissionGranted, setPermissionGranted] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      hasNotificationPermission().then(setPermissionGranted, () => {});
+    };
+    check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     const dataReady = currentMonth.data != null;
@@ -58,6 +72,7 @@ export function useNotificationScheduler() {
       .join(',');
     const syncKey = [
       enabled,
+      permissionGranted,
       sound,
       prayersKey,
       endReminderEnabled,
@@ -140,6 +155,7 @@ export function useNotificationScheduler() {
     }).catch(() => {});
   }, [
     enabled,
+    permissionGranted,
     sound,
     notificationPrayers,
     endReminderEnabled,
