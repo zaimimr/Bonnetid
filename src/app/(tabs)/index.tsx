@@ -215,6 +215,7 @@ export default function HomeScreen() {
             }
           }}
           onSelectMosque={calculated ? undefined : () => router.push('/mosque-picker')}
+          onOpenNotificationSettings={() => router.push('/settings-notifications')}
           onFindJumuah={
             calculated || !isoDateIsJumuahEveOrDay(todayIso)
               ? undefined

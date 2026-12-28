@@ -548,6 +548,7 @@ function NotificationStep({ onNext, legacy }: { onNext: () => void; legacy: Lega
     const settings = useSettings.getState();
     if (legacy.notificationPrayers) settings.setNotificationPrayers(legacy.notificationPrayers);
     if (legacy.notificationSound) settings.setNotificationSound(legacy.notificationSound);
+    settings.setNotificationPrayerSounds(legacy.notificationPrayerSounds);
     if (!legacy.notificationsEnabled) return;
     let cancelled = false;
     hasNotificationPermission()

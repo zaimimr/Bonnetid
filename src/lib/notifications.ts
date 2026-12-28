@@ -209,6 +209,7 @@ export type ScheduledPrayer = {
   isoDate: string;
   entry: PrayerEntry;
   locationName?: string;
+  soundKey?: NotificationSoundKey;
 };
 
 export type PrayerNotificationPlan = {
@@ -245,14 +246,16 @@ async function runSync(plan: PrayerNotificationPlan): Promise<number> {
   const Notifications = await getNotifications();
   if (plan.markActions) await ensurePrayerCategory(Notifications);
 
-  const sound = getNotificationSound(plan.soundKey);
-  const adhanChannel = await ensureAdhanChannel(Notifications, plan.soundKey);
+  const adhanChannels = new Map<NotificationSoundKey, string | undefined>();
+  for (const soundKey of new Set(plan.adhan.map((item) => item.soundKey ?? plan.soundKey))) {
+    adhanChannels.set(soundKey, await ensureAdhanChannel(Notifications, soundKey));
+  }
   const reminderChannel = plan.reminders.length > 0 ? await ensureReminderChannel(Notifications) : undefined;
 
   const seen = new Set<string>();
   const planned: PlannedNotification[] = [];
 
-  for (const { isoDate, entry, locationName } of plan.adhan) {
+  for (const { isoDate, entry, locationName, soundKey = plan.soundKey } of plan.adhan) {
     const identifier = prayerNotificationId(isoDate, entry.name);
     if (seen.has(identifier)) continue;
     seen.add(identifier);
@@ -261,9 +264,9 @@ async function runSync(plan: PrayerNotificationPlan): Promise<number> {
       title: `${entry.label} ${entry.time}`,
       body: adhanBody(entry, locationName ?? plan.locationName, plan.zone),
       date: entry.date,
-      sound: sound.fileName ?? true,
+      sound: getNotificationSound(soundKey).fileName ?? true,
       interruptionLevel: 'timeSensitive',
-      channelId: adhanChannel,
+      channelId: adhanChannels.get(soundKey),
       category: plan.markActions ? PRAYER_CATEGORY : undefined,
       isoDate,
       prayer: entry.name,

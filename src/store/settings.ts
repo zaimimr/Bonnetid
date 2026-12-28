@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_CALCULATION_METHOD, type CalculationMethodKey } from '@/lib/calculationMethods';
 import type { NotificationSoundKey } from '@/lib/notificationSounds';
+import type { BellMode, PrayerSoundChoice } from '@/lib/prayerBell';
 import type { PrayerName } from '@/lib/prayerSchedule';
 import type { ArabicFontKey, ArabicSizeKey } from '@/theme/tokens';
 import { addActiveDay, localDayKey } from '@/lib/reviewTrigger';
@@ -57,6 +58,8 @@ export type NotifiablePrayer = Exclude<PrayerName, 'fajr_endtime'>;
 
 export const NOTIFIABLE_PRAYERS: NotifiablePrayer[] = ['fajr', 'duhr', 'asr', 'maghrib', 'isha'];
 
+export type PrayerSoundChoices = Partial<Record<NotifiablePrayer, PrayerSoundChoice>>;
+
 export type VoluntaryFastKind = 'ashura' | 'whiteDays' | 'mondayThursday';
 
 export const VOLUNTARY_FAST_KINDS: VoluntaryFastKind[] = [
@@ -89,6 +92,7 @@ type SettingsState = {
   notificationsEnabled: boolean;
   notificationSound: NotificationSoundKey;
   notificationPrayers: Record<NotifiablePrayer, boolean>;
+  notificationPrayerSounds: PrayerSoundChoices;
   endReminderEnabled: boolean;
   prayerTrackerEnabled: boolean;
   liveActivityEnabled: boolean;
@@ -148,6 +152,8 @@ type SettingsState = {
   setNotificationSound: (sound: NotificationSoundKey) => void;
   toggleNotificationPrayer: (prayer: NotifiablePrayer) => void;
   setNotificationPrayers: (notificationPrayers: Record<NotifiablePrayer, boolean>) => void;
+  setNotificationPrayerSounds: (notificationPrayerSounds: PrayerSoundChoices) => void;
+  setPrayerBell: (prayer: NotifiablePrayer, mode: BellMode) => void;
   setEndReminderEnabled: (enabled: boolean) => void;
   setPrayerTrackerEnabled: (enabled: boolean) => void;
   setLiveActivityEnabled: (enabled: boolean) => void;
@@ -199,6 +205,7 @@ export const useSettings = create<SettingsState>()(
       notificationsEnabled: false,
       notificationSound: 'default',
       notificationPrayers: ALL_PRAYERS_ENABLED,
+      notificationPrayerSounds: {},
       endReminderEnabled: true,
       prayerTrackerEnabled: false,
       liveActivityEnabled: true,
@@ -279,8 +286,18 @@ export const useSettings = create<SettingsState>()(
       setAsrMethod: (asrMethod) => set({ asrMethod }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
-      setNotificationSound: (notificationSound) => set({ notificationSound }),
+      setNotificationSound: (notificationSound) =>
+        set({ notificationSound, notificationPrayerSounds: {} }),
       setNotificationPrayers: (notificationPrayers) => set({ notificationPrayers }),
+      setNotificationPrayerSounds: (notificationPrayerSounds) => set({ notificationPrayerSounds }),
+      setPrayerBell: (prayer, mode) =>
+        set((state) => ({
+          notificationPrayers: { ...state.notificationPrayers, [prayer]: mode !== 'silent' },
+          notificationPrayerSounds:
+            mode === 'silent'
+              ? state.notificationPrayerSounds
+              : { ...state.notificationPrayerSounds, [prayer]: mode },
+        })),
       setEndReminderEnabled: (endReminderEnabled) => set({ endReminderEnabled }),
       setPrayerTrackerEnabled: (prayerTrackerEnabled) => set({ prayerTrackerEnabled }),
       setLiveActivityEnabled: (liveActivityEnabled) => set({ liveActivityEnabled }),

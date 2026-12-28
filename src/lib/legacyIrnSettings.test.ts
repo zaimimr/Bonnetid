@@ -31,6 +31,11 @@ test('off prayers are off, adhan and beep prayers are on', () => {
   assert.deepEqual(prefill.notificationPrayers, { fajr: false, duhr: true, asr: true, maghrib: true, isha: false });
 });
 
+test('each prayer keeps its own adhan or plain sound from the old app', () => {
+  const prefill = legacyPrefill(withAdhan({ fajr: 'off', duhr: 'beep', isha: 'off' }));
+  assert.deepEqual(prefill.notificationPrayerSounds, { duhr: 'sound', asr: 'adhan', maghrib: 'adhan' });
+});
+
 test('one prayer on is enough to turn notifications on', () => {
   const prefill = legacyPrefill({ ...allOff, adhan: { ...allOff.adhan, maghrib: 'beep' } });
   assert.equal(prefill.notificationsEnabled, true);
@@ -96,6 +101,7 @@ test('the old iOS app preferences give city, mosque and the prayers with a remin
     notificationsEnabled: true,
     notificationPrayers: { fajr: false, duhr: true, asr: true, maghrib: true, isha: false },
     notificationSound: null,
+    notificationPrayerSounds: {},
   });
 });
 
