@@ -252,11 +252,6 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
           <SectionHeader
             title={t('mosque.prayerTimesToday')}
             subtitle={jamatSubtitle(jamat)}
-            trailing={
-              hasJamatTimes && isJamatStale(jamat, now) ? (
-                <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
-              ) : undefined
-            }
           />
           <Card padding="sm" rounded="xl">
             {!stacked && hasJamatTimes && (
@@ -328,6 +323,25 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                 </View>
               );
             })}
+            {hasJamatTimes && isJamatStale(jamat, now) && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: spacing.sm,
+                  paddingVertical: spacing.sm,
+                  paddingHorizontal: spacing.md,
+                  borderTopWidth: 1,
+                  borderTopColor: theme.colors.border,
+                }}>
+                <AppText size="xs" weight="medium" tone="textMuted">
+                  {JAMAAT}
+                </AppText>
+                <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
+              </View>
+            )}
           </Card>
         </View>
       )}

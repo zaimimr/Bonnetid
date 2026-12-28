@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clockChangedSince, isJamatStale, isJummahStale } from './dataStaleness.ts';
+import { clockChangedSince, isJamatStale, isJummahStale, shownMosqueTimesStale } from './dataStaleness.ts';
 
 const DECEMBER = new Date('2026-12-28T12:00:00Z');
 const AFTER_SPRING = new Date('2027-03-28T01:00:00Z');
@@ -68,4 +68,21 @@ test('offset-only periods follow the adhan and are never flagged', () => {
 test('no period or no dates means no flag', () => {
   assert.equal(isJamatStale(null, DECEMBER), false);
   assert.equal(isJamatStale({ ...period, start_date: null, updated_at: null }, DECEMBER), false);
+});
+
+test('the flag follows what is shown: the jamat column and the Jumuah rows separately', () => {
+  const freshRows = [{ updated_at: '2026-11-02T09:00:00+00:00' }];
+  const staleRows = [{ updated_at: '2026-03-27T10:00:00+00:00' }];
+  assert.deepEqual(shownMosqueTimesStale({ jamat: period, hasJamatTimes: true, jummah: freshRows }, DECEMBER), {
+    jamat: true,
+    jummah: false,
+  });
+  assert.deepEqual(shownMosqueTimesStale({ jamat: period, hasJamatTimes: false, jummah: staleRows }, DECEMBER), {
+    jamat: false,
+    jummah: true,
+  });
+  assert.deepEqual(shownMosqueTimesStale({ jamat: null, hasJamatTimes: false, jummah: [] }, DECEMBER), {
+    jamat: false,
+    jummah: false,
+  });
 });

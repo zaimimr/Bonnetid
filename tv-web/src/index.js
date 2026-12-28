@@ -80,8 +80,11 @@ function plusMinutes(time, minutes) {
 }
 
 function mosqueName(row) {
-  const name = row.org_name2?.trim() ?? '';
-  return name && name.toLowerCase() !== 'string' ? name : row.reg_navn;
+  const real = (value) => {
+    const name = value?.trim() ?? '';
+    return name.toLowerCase() === 'string' ? '' : name;
+  };
+  return real(row.org_name2) || real(row.reg_navn);
 }
 
 async function irn(env, query) {

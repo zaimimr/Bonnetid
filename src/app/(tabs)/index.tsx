@@ -44,7 +44,7 @@ import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
-import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
+import { shownMosqueTimesStale } from '@/lib/dataStaleness';
 import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
@@ -122,11 +122,15 @@ export default function HomeScreen() {
     jummahTimes,
     now,
   );
-  const mosqueTimesStale =
-    mosque != null &&
-    mosqueInLocation &&
-    ((Object.values(jamatTimes).some(Boolean) && isJamatStale(todayJamat, now)) ||
-      (isoDateIsFriday(todayIso) && isJummahStale(jummahTimes, todayJamat, now)));
+  const shownJummah = isoDateIsFriday(todayIso) ? jummahTimes : [];
+  const stale = shownMosqueTimesStale(
+    {
+      jamat: mosque != null && mosqueInLocation ? todayJamat : null,
+      hasJamatTimes: Object.values(jamatTimes).some(Boolean),
+      jummah: mosque != null && mosqueInLocation ? shownJummah : [],
+    },
+    now,
+  );
 
   const upcomingEvents = useMemo(() => {
     const all = [...(specialsThisYear.data ?? []), ...(specialsNextYear.data ?? [])];
@@ -188,13 +192,7 @@ export default function HomeScreen() {
             subtitle={
               mosque && mosqueInLocation ? `${location.name} · ${mosque.name}` : location.name
             }
-            trailing={
-              calculated ? (
-                <Badge label={t('home.localTimes')} variant="neutral" />
-              ) : mosqueTimesStale ? (
-                <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
-              ) : undefined
-            }
+            trailing={calculated ? <Badge label={t('home.localTimes')} variant="neutral" /> : undefined}
             style={timezoneNote ? { marginBottom: spacing.xs } : undefined}
           />
         </PostHogMaskView>
@@ -217,7 +215,9 @@ export default function HomeScreen() {
               : t('home.theMosqueIsIn', { name: mosque?.name ?? t('common.theMosque') })
           }
           jamatTimes={jamatTimes}
-          jummah={isoDateIsFriday(todayIso) ? jummahTimes : []}
+          jummah={shownJummah}
+          jamatStale={stale.jamat}
+          jummahStale={stale.jummah}
           onPressMosque={() => {
             if (!mosque) return;
             if (mosqueInLocation) {

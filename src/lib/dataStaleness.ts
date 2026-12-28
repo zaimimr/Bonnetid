@@ -37,6 +37,16 @@ export function isJamatStale(jamat: JamatPeriod | null | undefined, now: Date): 
   return staleSince([instant(jamat.updated_at), endOfStartDay(jamat.start_date)], now);
 }
 
+export function shownMosqueTimesStale(
+  shown: { jamat: JamatPeriod | null | undefined; hasJamatTimes: boolean; jummah: Pick<MosqueJummah, 'updated_at'>[] },
+  now: Date,
+): { jamat: boolean; jummah: boolean } {
+  return {
+    jamat: shown.hasJamatTimes && isJamatStale(shown.jamat, now),
+    jummah: isJummahStale(shown.jummah, shown.jamat, now),
+  };
+}
+
 export function isJummahStale(
   jummah: Pick<MosqueJummah, 'updated_at'>[],
   jamat: JamatPeriod | null | undefined,
