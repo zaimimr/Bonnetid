@@ -35,7 +35,19 @@ export type FlowSurvey = {
   linked_flag_key?: string | null;
   targeting_flag_key?: string | null;
   internal_targeting_flag_key?: string | null;
+  schedule?: string | null;
 };
+
+export const TAP_GUARD_MS = 600;
+
+export function acceptsTap(shownAt: number, now: number): boolean {
+  return now - shownAt >= TAP_GUARD_MS;
+}
+
+function requiredFlags(survey: FlowSurvey): (string | null | undefined)[] {
+  const flags = [survey.linked_flag_key, survey.targeting_flag_key];
+  return survey.schedule === 'always' ? flags : [...flags, survey.internal_targeting_flag_key];
+}
 
 export function pickSurvey(
   surveys: FlowSurvey[],
@@ -50,9 +62,7 @@ export function pickSurvey(
         survey.end_date == null &&
         !seen.includes(survey.id) &&
         survey.questions.length > 0 &&
-        [survey.linked_flag_key, survey.targeting_flag_key, survey.internal_targeting_flag_key].every(
-          (key) => !key || isFlagOn(key),
-        ),
+        requiredFlags(survey).every((key) => !key || isFlagOn(key)),
     ) ?? null
   );
 }

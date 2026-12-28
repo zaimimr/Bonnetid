@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AppState, type AppStateStatus, View } from 'react-native';
+import { AppState, type AppStateStatus, Keyboard, View } from 'react-native';
 import { language, t } from '@/lib/i18n';
 import { Button, Sheet } from '@/components/ui';
 import { SurveyQuestionView } from './SurveyQuestionView';
 import {
+  acceptsTap,
   answersOnTap,
   localizeQuestion,
   nextQuestionIndex,
@@ -21,6 +22,7 @@ import { spacing } from '@/theme/tokens';
 const SURVEY_DELAY_MS = 4000;
 
 let surveyChecked = false;
+let shownAt = 0;
 
 function isAnswered(question: FlowQuestion, answer: SurveyAnswer): boolean {
   if (question.optional || question.type === 'link') return true;
@@ -44,7 +46,7 @@ export function SurveyHost() {
     if (!analyticsActive || !onboardingDone || openedFromNotification || surveyChecked) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = async () => {
-      if (surveyChecked || useSession.getState().interruption != null) return;
+      if (surveyChecked || useSession.getState().interruption != null || Keyboard.isVisible()) return;
       surveyChecked = true;
       try {
         const surveys = (await posthog.getSurveys()) as unknown as FlowSurvey[];
@@ -56,6 +58,7 @@ export function SurveyHost() {
         if (!picked || AppState.currentState !== 'active') return;
         if (!useSession.getState().claimInterruption('survey')) return;
         posthog.capture('survey shown', { $survey_id: picked.id, $survey_name: picked.name });
+        shownAt = Date.now();
         setSurvey(picked);
       } catch {
         return;
@@ -81,6 +84,7 @@ export function SurveyHost() {
   const onTap = answersOnTap(question);
 
   const close = () => {
+    if (!acceptsTap(shownAt, Date.now())) return;
     if (!finished) {
       posthog.capture('survey dismissed', { $survey_id: survey.id, $survey_name: survey.name });
     }
@@ -114,11 +118,13 @@ export function SurveyHost() {
           <SurveyQuestionView
             question={question}
             value={answer}
-            onChange={(value) =>
-              onTap ? advance(value) : setAnswers((current) => ({ ...current, [index]: value }))
-            }
+            onChange={(value) => {
+              if (!acceptsTap(shownAt, Date.now())) return;
+              if (onTap) advance(value);
+              else setAnswers((current) => ({ ...current, [index]: value }));
+            }}
           />
-          {!onTap && (
+          {(!onTap || question.optional) && (
             <Button
               label={question.buttonText ?? (isLast ? t('feedback.send') : t('feedback.next'))}
               fullWidth

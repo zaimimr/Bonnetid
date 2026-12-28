@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  acceptsTap,
+  TAP_GUARD_MS,
   answersOnTap,
   localizeQuestion,
   nextQuestionIndex,
@@ -38,6 +40,19 @@ test('pickSurvey needs every targeting flag the survey names', () => {
   assert.equal(pickSurvey([targeted], [], (key) => key !== 'target'), null);
   assert.equal(pickSurvey([targeted], [], (key) => key !== 'internal'), null);
   assert.equal(pickSurvey([{ ...base, targeting_flag_key: '' }], [], () => false)?.id, 's1');
+});
+
+test('pickSurvey ignores the answered-once flag for a survey that always repeats', () => {
+  const repeating = { ...base, schedule: 'always', internal_targeting_flag_key: 'internal' };
+  assert.equal(pickSurvey([repeating], [], (key) => key !== 'internal')?.id, 's1');
+  assert.equal(pickSurvey([{ ...repeating, schedule: 'once' }], [], (key) => key !== 'internal'), null);
+  assert.equal(pickSurvey([{ ...repeating, linked_flag_key: 'linked' }], [], (key) => key !== 'linked'), null);
+});
+
+test('acceptsTap ignores taps that land right as the survey appears', () => {
+  assert.equal(acceptsTap(1000, 1000), false);
+  assert.equal(acceptsTap(1000, 1000 + TAP_GUARD_MS - 1), false);
+  assert.equal(acceptsTap(1000, 1000 + TAP_GUARD_MS), true);
 });
 
 test('localizeQuestion shows the translation and keeps the original choices as values', () => {

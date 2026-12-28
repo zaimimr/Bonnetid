@@ -116,7 +116,9 @@ export function SurveyQuestionView({ question, value, onChange }: SurveyQuestion
                   backgroundColor: theme.colors.surfaceSunken,
                 }}>
                 <Icon name={icon} size={20} color={theme.colors.primary} weight={selected ? 'fill' : 'regular'} />
-                <AppText style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>{question.choiceLabels?.[choiceIndex] ?? choice}</AppText>
+                <AppText style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>
+                  {question.choiceLabels?.[choiceIndex] ?? choice}
+                </AppText>
               </Pressable>
             );
           })}
