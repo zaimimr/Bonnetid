@@ -17,17 +17,6 @@ const IOS_APPS = [
   { id: '6792056685', name: 'Bønnetid (gammel oppføring)' },
 ];
 const PLATFORMS = { IOS: 'iOS', TV_OS: 'tvOS', MAC_OS: 'macOS' };
-const REVIEW_STATES = {
-  WAITING_FOR_REVIEW: 'venter på gjennomgang',
-  IN_REVIEW: 'er til gjennomgang',
-  ACCEPTED: 'er godkjent',
-  PENDING_DEVELOPER_RELEASE: 'er godkjent og venter på utgivelse',
-  PENDING_APPLE_RELEASE: 'er godkjent og venter på utgivelse',
-  READY_FOR_DISTRIBUTION: 'er ute i App Store',
-  REJECTED: 'ble avvist',
-  METADATA_REJECTED: 'ble avvist (metadata)',
-  INVALID_BINARY: 'har ugyldig build',
-};
 const ANDROID_APPS = [{ id: 'no.irn.prayertimes', name: 'Bønnetid' }];
 const STATE_DIR = process.env.WHATSAPP_STATE_DIR ?? path.join(os.homedir(), 'Library/Application Support/bonnetid-whatsapp');
 const AUTH_DIR = path.join(STATE_DIR, 'auth');
@@ -135,7 +124,7 @@ async function ticketWatcher() {
 }
 
 async function iosWatcher() {
-  return watcher('ios', await fetchIosStates(), (release, state) => REVIEW_STATES[state] && `*${release}* ${REVIEW_STATES[state]}`);
+  return watcher('ios', await fetchIosStates(), (release, state) => state === 'READY_FOR_DISTRIBUTION' && `*${release}* er ute i App Store`);
 }
 
 async function androidWatcher() {
