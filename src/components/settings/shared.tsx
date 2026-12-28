@@ -3,6 +3,7 @@ import { Platform, View } from 'react-native';
 import { AppText, Screen } from '@/components/ui';
 import { requestNotificationPermission } from '@/lib/notifications';
 import { t } from '@/lib/i18n';
+import { track } from '@/lib/telemetry';
 import { useSettings } from '@/store/settings';
 import { spacing } from '@/theme/tokens';
 import {
@@ -25,12 +26,10 @@ export const OFF = t('settings.off');
 export function useLockScreenToggle() {
   const setLiveActivityEnabled = useSettings((state) => state.setLiveActivityEnabled);
   return async (value: boolean) => {
-    if (!value || Platform.OS !== 'android') {
-      setLiveActivityEnabled(value);
-      return;
-    }
-    const granted = await requestNotificationPermission();
-    setLiveActivityEnabled(granted);
+    const enabled =
+      value && Platform.OS === 'android' ? await requestNotificationPermission() : value;
+    setLiveActivityEnabled(enabled);
+    track('lock_screen_toggled', { enabled });
   };
 }
 

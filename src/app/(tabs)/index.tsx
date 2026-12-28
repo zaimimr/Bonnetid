@@ -14,6 +14,7 @@ import { EventCard } from '@/components/calendar/EventCard';
 import { MosqueAnnouncement } from '@/components/mosque/MosqueAnnouncement';
 import { MosquePresenceCard } from '@/components/mosque/MosquePresenceCard';
 import { EidNearbyCard } from '@/components/eid/EidNearbyCard';
+import { HomeTipCard } from '@/components/explore/HomeTipCard';
 import { NotificationCheckCard } from '@/components/notifications/NotificationCheckCard';
 import { EidLeaveCard } from '@/components/season/EidLeaveCard';
 import { SeasonCard } from '@/components/season/SeasonCard';
@@ -261,7 +262,9 @@ export default function HomeScreen() {
     });
 
   useEffect(() => {
-    if (editing) scrollRef.current?.scrollTo({ y: 0, animated: false });
+    if (!editing) return;
+    track('customize_opened');
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [editing, scrollRef]);
 
   const render = (ids: HomeBlockId[]) =>
@@ -295,6 +298,8 @@ export default function HomeScreen() {
             <MosquePresenceCard />
 
             <NotificationCheckCard />
+
+            <HomeTipCard />
 
             {isLoading && <Skeleton height={220} rounded="xl" />}
 

@@ -2,5 +2,12 @@
   "settings": "Settings",
   "more": "More",
   "sendFeedback": "Send feedback",
-  "whatSNew": "What's new"
+  "whatSNew": "What's new",
+  "explore": "Explore",
+  "exploreWidgets": "Widgets",
+  "exploreWidgetsIos": "Press and hold the home screen, add a widget and search for Bønnetid.",
+  "exploreWidgetsAndroid": "Press and hold the home screen, choose Widgets and find Bønnetid.",
+  "exploreWatchAndroid": "Open Play Store on your watch and install Bønnetid.",
+  "exploreJumuahBody": "See where and when Jumuah is held.",
+  "exploreTravelBody": "Abroad, the app shows local prayer times where you are, automatically."
 }

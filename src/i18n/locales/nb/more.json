@@ -2,5 +2,12 @@
   "settings": "Innstillinger",
   "more": "Mer",
   "sendFeedback": "Gi tilbakemelding",
-  "whatSNew": "Hva er nytt"
+  "whatSNew": "Hva er nytt",
+  "explore": "Utforsk",
+  "exploreWidgets": "Widgets",
+  "exploreWidgetsIos": "Hold inne på hjemskjermen, legg til en widget og søk etter Bønnetid.",
+  "exploreWidgetsAndroid": "Hold inne på hjemskjermen, velg Widgets og finn Bønnetid.",
+  "exploreWatchAndroid": "Åpne Play Butikk på klokka og installer Bønnetid.",
+  "exploreJumuahBody": "Se hvor og når det er Jumuah.",
+  "exploreTravelBody": "I utlandet vises lokale bønnetider der du er, automatisk."
 }

@@ -10,6 +10,7 @@ import { FEATURES, useAvailableFeatures } from '@/components/customization/featu
 import { useSupportThread } from '@/hooks/useSupportThread';
 import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
 import { t } from '@/lib/i18n';
+import { track } from '@/lib/telemetry';
 
 const ROW = { paddingHorizontal: spacing.md } as const;
 const COLUMNS = 3;
@@ -26,7 +27,10 @@ export default function MoreScreen() {
       key: id,
       icon: FEATURES[id].icon,
       label: FEATURES[id].label,
-      onPress: () => router.push(FEATURES[id].href),
+      onPress: () => {
+        track('more_feature_opened', { feature: id });
+        router.push(FEATURES[id].href);
+      },
     })),
     {
       key: 'settings',
@@ -76,6 +80,14 @@ export default function MoreScreen() {
 
       <View style={{ flexGrow: 1, minHeight: spacing.xl }} />
       <Card padding="sm" rounded="xl">
+        <ListRow
+          title={t('more.explore')}
+          leading={<Icon name="compass" size={20} color={theme.colors.primary} />}
+          chevron
+          onPress={() => router.push('/explore')}
+          style={ROW}
+        />
+        <Divider />
         <ListRow
           title={t('more.sendFeedback')}
           leading={<Icon name="chat-circle-dots" size={20} color={theme.colors.primary} />}

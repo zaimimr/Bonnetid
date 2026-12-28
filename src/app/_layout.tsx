@@ -344,6 +344,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="explore"
+          options={{
+            headerShown: true,
+            title: t('more.explore'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="feedback"
           options={{
             headerShown: true,

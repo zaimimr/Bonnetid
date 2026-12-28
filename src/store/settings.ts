@@ -110,6 +110,9 @@ type SettingsState = {
   setLastSeenWhatsNew: (version: string) => void;
   seenSurveys: string[];
   markSurveySeen: (id: string) => void;
+  seenTips: string[];
+  lastTipAt: number | null;
+  markTipSeen: (id: string, at: number) => void;
   supportTicketId: string | null;
   supportSessionId: string | null;
   setSupportTicket: (ticketId: string | null, sessionId: string | null) => void;
@@ -224,6 +227,10 @@ export const useSettings = create<SettingsState>()(
         set((state) => ({
           seenSurveys: state.seenSurveys.includes(id) ? state.seenSurveys : [...state.seenSurveys, id],
         })),
+      seenTips: [],
+      lastTipAt: null,
+      markTipSeen: (id, at) =>
+        set((state) => ({ seenTips: [...state.seenTips, id], lastTipAt: at })),
       supportTicketId: null,
       supportSessionId: null,
       setSupportTicket: (supportTicketId, supportSessionId) =>
