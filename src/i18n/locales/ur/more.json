@@ -2,5 +2,12 @@
   "settings": "ترتیبات",
   "more": "مزید",
   "sendFeedback": "رائے دیں",
-  "whatSNew": "نیا کیا ہے"
+  "whatSNew": "نیا کیا ہے",
+  "explore": "دریافت کریں",
+  "exploreWidgets": "ویجٹس",
+  "exploreWidgetsIos": "ہوم اسکرین پر دیر تک دبائیں، ویجٹ شامل کریں اور Bønnetid تلاش کریں۔",
+  "exploreWidgetsAndroid": "ہوم اسکرین پر دیر تک دبائیں، ویجٹس چنیں اور Bønnetid تلاش کریں۔",
+  "exploreWatchAndroid": "اپنی گھڑی پر Play Store کھولیں اور Bønnetid انسٹال کریں۔",
+  "exploreJumuahBody": "دیکھیں جمعہ کہاں اور کب ہے۔",
+  "exploreTravelBody": "بیرونِ ملک ایپ خود بخود آپ کی جگہ کے مقامی اوقاتِ نماز دکھاتی ہے۔"
 }

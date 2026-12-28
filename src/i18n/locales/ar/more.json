@@ -2,5 +2,12 @@
   "settings": "الإعدادات",
   "more": "المزيد",
   "sendFeedback": "أرسل ملاحظاتك",
-  "whatSNew": "ما الجديد"
+  "whatSNew": "ما الجديد",
+  "explore": "استكشف",
+  "exploreWidgets": "الأدوات",
+  "exploreWidgetsIos": "اضغط مطولاً على الشاشة الرئيسية، أضف أداة وابحث عن Bønnetid.",
+  "exploreWidgetsAndroid": "اضغط مطولاً على الشاشة الرئيسية، اختر الأدوات وابحث عن Bønnetid.",
+  "exploreWatchAndroid": "افتح متجر Play على ساعتك وثبّت Bønnetid.",
+  "exploreJumuahBody": "اعرف أين ومتى تقام صلاة الجمعة.",
+  "exploreTravelBody": "خارج النرويج يعرض التطبيق أوقات الصلاة المحلية في مكانك تلقائياً."
 }
