@@ -55,6 +55,7 @@ export function useMosqueCalendarExport(mosque: Mosque, today: Date, asrMethod: 
               name: entry.name,
               label: entry.label,
               jamatLabel: friday && entry.name === 'duhr' ? t('prayer.jumuah') : entry.label,
+              adhanLabel: `${entry.label} · ${t('prayer.adhan')}`,
               at: entry.date,
               jamat: jamatTimes[entry.name],
             })),

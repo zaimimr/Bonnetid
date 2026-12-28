@@ -75,15 +75,19 @@ function starts(file: string): Record<string, string> {
   return result;
 }
 
-test('jamat events are written as UTC instants on both sides of the spring clock change', () => {
+test('jamat events, and adhan for prayers without jamat, are written as UTC instants on both sides of the spring clock change', () => {
   const { kind, events } = calendarEvents([calendarDay('2027-03-27', true), calendarDay('2027-03-28', true)]);
   assert.equal(kind, 'jamat');
   const file = buildCalendarFile({ name: 'Al-Noor', scope: 'mosque-971258470', events, generatedAt });
   assert.deepEqual(starts(file), {
     '2027-03-27-fajr-mosque-971258470@bonnetid.no': '20270327T053000Z',
+    '2027-03-27-duhr-mosque-971258470@bonnetid.no': '20270327T122500Z',
+    '2027-03-27-asr-mosque-971258470@bonnetid.no': '20270327T153000Z',
     '2027-03-27-maghrib-mosque-971258470@bonnetid.no': '20270327T185500Z',
     '2027-03-27-isha-mosque-971258470@bonnetid.no': '20270327T210000Z',
     '2027-03-28-fajr-mosque-971258470@bonnetid.no': '20270328T043000Z',
+    '2027-03-28-duhr-mosque-971258470@bonnetid.no': '20270328T112500Z',
+    '2027-03-28-asr-mosque-971258470@bonnetid.no': '20270328T143000Z',
     '2027-03-28-maghrib-mosque-971258470@bonnetid.no': '20270328T175500Z',
     '2027-03-28-isha-mosque-971258470@bonnetid.no': '20270328T200000Z',
   });
@@ -211,4 +215,19 @@ test('the 30 days are 30 different calendar days across both clock changes', () 
     assert.equal(dates[0].getDate(), start.getDate());
     assert.equal(dates[1].getTime() > dates[0].getTime(), true);
   }
+});
+
+test('a day after the jamat period ends gets the adhan times, marked as adhan', () => {
+  const at = osloWallClockToDate('2027-03-27', '05:00');
+  const later = osloWallClockToDate('2027-03-28', '05:00');
+  const { kind, events } = calendarEvents([
+    { isoDate: '2027-03-27', prayers: [{ name: 'fajr', label: 'Fajr', adhanLabel: 'Fajr · Adhan', at, jamat: '05:30' }] },
+    { isoDate: '2027-03-28', prayers: [{ name: 'fajr', label: 'Fajr', adhanLabel: 'Fajr · Adhan', at: later, jamat: null }] },
+  ]);
+  assert.equal(kind, 'jamat');
+  assert.deepEqual(
+    events.map((event) => event.summary),
+    ['Fajr', 'Fajr · Adhan'],
+  );
+  assert.equal(events[1].start.getTime(), later.getTime());
 });

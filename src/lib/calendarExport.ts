@@ -12,6 +12,7 @@ export type CalendarPrayer = {
   name: string;
   label: string;
   jamatLabel?: string;
+  adhanLabel?: string;
   at: Date;
   jamat?: string | null;
 };
@@ -60,23 +61,6 @@ function valid(instant: Date): boolean {
   return !Number.isNaN(instant.getTime());
 }
 
-function jamatEvents(days: CalendarDay[]): CalendarEvent[] {
-  return days.flatMap((day) =>
-    day.prayers.flatMap((prayer) => {
-      if (!prayer.jamat || !valid(prayer.at)) return [];
-      const start = localClockNear(prayer.at, prayer.jamat);
-      if (!valid(start)) return [];
-      return [
-        {
-          key: `${day.isoDate}-${prayer.name}`,
-          summary: prayer.jamatLabel ?? prayer.label,
-          start,
-        },
-      ];
-    }),
-  );
-}
-
 function adhanEvents(days: CalendarDay[]): CalendarEvent[] {
   return days.flatMap((day) =>
     day.prayers
@@ -89,10 +73,26 @@ function adhanEvents(days: CalendarDay[]): CalendarEvent[] {
   );
 }
 
+function jamatStart(prayer: CalendarPrayer): Date | null {
+  if (!prayer.jamat || !valid(prayer.at)) return null;
+  const start = localClockNear(prayer.at, prayer.jamat);
+  return valid(start) ? start : null;
+}
+
 export function calendarEvents(days: CalendarDay[]): { kind: CalendarKind; events: CalendarEvent[] } {
-  const jamat = jamatEvents(days);
-  if (jamat.length > 0) return { kind: 'jamat', events: jamat };
-  return { kind: 'adhan', events: adhanEvents(days) };
+  const anyJamat = days.some((day) => day.prayers.some((prayer) => jamatStart(prayer) != null));
+  if (!anyJamat) return { kind: 'adhan', events: adhanEvents(days) };
+
+  const events = days.flatMap((day) =>
+    day.prayers.flatMap((prayer): CalendarEvent[] => {
+      const key = `${day.isoDate}-${prayer.name}`;
+      const start = jamatStart(prayer);
+      if (start) return [{ key, summary: prayer.jamatLabel ?? prayer.label, start }];
+      if (!valid(prayer.at)) return [];
+      return [{ key, summary: prayer.adhanLabel ?? prayer.label, start: prayer.at }];
+    }),
+  );
+  return { kind: 'jamat', events };
 }
 
 function utcStamp(instant: Date): string {
