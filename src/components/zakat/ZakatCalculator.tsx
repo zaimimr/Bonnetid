@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { AppText, Card, Divider, Screen, SegmentedControl, TextField } from '@/components/ui';
+import { useFontScale } from '@/hooks/useFontScale';
 import { language, t } from '@/lib/i18n';
 import { track } from '@/lib/telemetry';
 import {
@@ -18,6 +19,7 @@ import { spacing } from '@/theme/tokens';
 type Field = ZakatAsset | 'debts' | NisabBasis;
 
 const FIELD_WIDTH = 140;
+const NARROW_WIDTH = 360;
 
 const ASSET_LABELS: Record<ZakatAsset, string> = {
   cash: t('zakat.cash'),
@@ -55,17 +57,20 @@ function AmountRow({
   decimals?: boolean;
   onChange: (value: string) => void;
 }) {
+  const { isStacked } = useFontScale();
+  const { width } = useWindowDimensions();
+  const stacked = isStacked || width < NARROW_WIDTH;
   return (
     <View
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
+        flexDirection: stacked ? 'column' : 'row',
+        alignItems: stacked ? 'stretch' : 'center',
+        gap: stacked ? spacing.xs : spacing.md,
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,
       }}>
-      <AppText style={{ flex: 1 }}>{label}</AppText>
-      <View style={{ width: FIELD_WIDTH }}>
+      <AppText style={stacked ? undefined : { flex: 1 }}>{label}</AppText>
+      <View style={stacked ? undefined : { width: FIELD_WIDTH }}>
         <TextField
           value={value}
           onChangeText={(text) => onChange(sanitizeAmount(text, decimals))}

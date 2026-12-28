@@ -50,6 +50,8 @@ test('without nisab nothing is calculated', () => {
 test('zakat is rounded to whole kroner', () => {
   assert.equal(calculateZakat({ assets: { bank: 100010 }, debts: 0, nisab: 1 }).zakat, 2500);
   assert.equal(calculateZakat({ assets: { bank: 100020 }, debts: 0, nisab: 1 }).zakat, 2501);
+  assert.equal(calculateZakat({ assets: { bank: 100060 }, debts: 0, nisab: 1 }).zakat, 2502);
+  assert.equal(calculateZakat({ assets: { bank: 999999999980 }, debts: 0, nisab: 1 }).zakat, 25000000000);
 });
 
 test('negative inputs count as zero', () => {
@@ -72,6 +74,16 @@ test('price fields keep one decimal separator and two decimals', () => {
   assert.equal(sanitizeAmount('1.234,5', true), '1.23');
   assert.equal(sanitizeAmount('12,', true), '12,');
   assert.equal(sanitizeAmount('abc', true), '');
+});
+
+test('Arabic-Indic and Persian digits are read as numbers', () => {
+  assert.equal(sanitizeAmount('\u0661\u0662\u0663\u0664', false), '1234');
+  assert.equal(sanitizeAmount('\u06f1\u06f2\u06f3', false), '123');
+  assert.equal(sanitizeAmount('\u0669\u066b\u0665', true), '9.5');
+  assert.equal(sanitizeAmount('\u0661\u066c\u0660\u0660\u0660', false), '1000');
+  assert.equal(sanitizeAmount('\u0661\u0662\u066b\u0665', false), '12');
+  assert.equal(sanitizeAmount('1\u0662\u06f3', false), '123');
+  assert.equal(parseAmount(sanitizeAmount('\u06f9\u066b\u06f8\u06f5\u06f7', true)), 9.85);
 });
 
 test('parse reads comma and dot as decimal', () => {

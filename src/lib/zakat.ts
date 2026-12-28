@@ -1,6 +1,6 @@
 export const NISAB_GOLD_GRAMS = 87.48;
 export const NISAB_SILVER_GRAMS = 612.36;
-export const ZAKAT_RATE = 0.025;
+export const ZAKAT_DIVISOR = 40;
 export const MAX_AMOUNT_DIGITS = 12;
 
 export const ZAKAT_ASSETS = ['cash', 'bank', 'gold', 'silver', 'investments', 'receivables'] as const;
@@ -18,8 +18,18 @@ export type ZakatResult = {
   zakat: number;
 };
 
+const ARABIC_INDIC_ZERO = 0x0660;
+const PERSIAN_ZERO = 0x06f0;
+
+export function toAsciiDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - ARABIC_INDIC_ZERO))
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - PERSIAN_ZERO))
+    .replace(/\u066b/g, '.');
+}
+
 export function sanitizeAmount(text: string, decimals: boolean): string {
-  const cleaned = text.replace(/[^0-9.,]/g, '');
+  const cleaned = toAsciiDigits(text).replace(/[^0-9.,]/g, '');
   const separatorAt = decimals ? cleaned.search(/[.,]/) : -1;
   if (separatorAt === -1) {
     return cleaned.replace(/[.,]\d{1,2}$/, '').replace(/[.,]/g, '').slice(0, MAX_AMOUNT_DIGITS);
@@ -52,7 +62,7 @@ export function calculateZakat(input: {
     return { status: 'needsNisab', wealth, nisab: null, zakat: 0 };
   }
   if (wealth < input.nisab) return { status: 'below', wealth, nisab: input.nisab, zakat: 0 };
-  return { status: 'due', wealth, nisab: input.nisab, zakat: Math.round(wealth * ZAKAT_RATE) };
+  return { status: 'due', wealth, nisab: input.nisab, zakat: Math.round(wealth / ZAKAT_DIVISOR) };
 }
 
 export function formatAmount(amount: number, language: string): string {
