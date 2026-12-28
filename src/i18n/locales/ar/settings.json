@@ -102,5 +102,9 @@
   "skip": "تخطٍّ",
   "now": "الآن",
   "itIsTimeFor": "حان وقت {{label}} في {{name}}.",
-  "lockScreenAndPrayer": "شاشة القفل ومتابعة الصلوات"
+  "lockScreenAndPrayer": "شاشة القفل ومتابعة الصلوات",
+  "clock": "الساعة",
+  "clockAuto": "تلقائي",
+  "clock24": "24 ساعة",
+  "clock12": "12 ساعة"
 }

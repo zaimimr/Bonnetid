@@ -10,6 +10,7 @@ import {
 import { useHijriMonth, useMosque, useMosqueJamatPeriods, useMosques } from '@/api/queries';
 import type { PrayerDay } from '@/api/types';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
+import { useClockStyle } from '@/hooks/useClock';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { useSharedHandoff } from '@/hooks/useSharedHandoff';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
@@ -53,6 +54,7 @@ export function useWidgetSync(now: Date) {
   const zone = zoneFor(location);
   const mosque = useActiveMosque();
   const showJamat = useSettings((state) => state.widgetShowJamat) && mosque != null;
+  const clock12 = useClockStyle() === '12';
   const liveActivityEnabled = useSettings((state) => state.liveActivityEnabled);
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled);
   const lockScreenEnabled = liveActivityEnabled && trackerEnabled;
@@ -154,6 +156,7 @@ export function useWidgetSync(now: Date) {
         mosqueName: mosque?.name ?? null,
         showJamat,
         lockScreenEnabled,
+        clock12,
         generatedAt: now,
         days,
       }),
@@ -166,6 +169,7 @@ export function useWidgetSync(now: Date) {
       mosque,
       showJamat,
       lockScreenEnabled,
+      clock12,
       days,
       now,
     ],

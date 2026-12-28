@@ -2,6 +2,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
 import type { PrayerEntry } from './prayerSchedule';
 import type { PrayerStatus } from './prayerLog';
+import { displayClock, type ClockStyle } from './clock';
 import { reminderBody, reminderTitle, type PrayerReminder } from './prayerReminders';
 import {
   NOTIFICATION_SOUNDS,
@@ -218,6 +219,7 @@ export type PrayerNotificationPlan = {
   zone: PrayerTimeZone;
   soundKey: NotificationSoundKey;
   markActions: boolean;
+  clockStyle: ClockStyle;
 };
 
 let pending: Promise<unknown> = Promise.resolve();
@@ -228,10 +230,15 @@ function serialize<T>(task: () => Promise<T>): Promise<T> {
   return next;
 }
 
-function adhanBody(entry: PrayerEntry, locationName: string, zone: PrayerTimeZone): string {
+function adhanBody(
+  entry: PrayerEntry,
+  locationName: string,
+  zone: PrayerTimeZone,
+  clockStyle: ClockStyle,
+): string {
   const start = t('notifications.itIsTimeFor', { label: entry.label, locationName });
   if (!entry.end) return start;
-  const endClock = formatZonedClock(entry.end.date, zone);
+  const endClock = displayClock(formatZonedClock(entry.end.date, zone), clockStyle);
   const duration = formatDurationSpaced(entry.end.date.getTime() - entry.date.getTime());
   return t('notifications.lastsUntil', { start, endClock, duration });
 }
@@ -258,8 +265,8 @@ async function runSync(plan: PrayerNotificationPlan): Promise<number> {
     seen.add(identifier);
     planned.push({
       identifier,
-      title: `${entry.label} ${entry.time}`,
-      body: adhanBody(entry, locationName ?? plan.locationName, plan.zone),
+      title: `${entry.label} ${displayClock(entry.time, plan.clockStyle)}`,
+      body: adhanBody(entry, locationName ?? plan.locationName, plan.zone, plan.clockStyle),
       date: entry.date,
       sound: sound.fileName ?? true,
       interruptionLevel: 'timeSensitive',
@@ -279,7 +286,7 @@ async function runSync(plan: PrayerNotificationPlan): Promise<number> {
     planned.push({
       identifier,
       title: reminderTitle(reminder.label),
-      body: reminderBody(reminder),
+      body: reminderBody(reminder, plan.clockStyle),
       date: reminder.fireAt,
       sound: true,
       interruptionLevel: 'active',

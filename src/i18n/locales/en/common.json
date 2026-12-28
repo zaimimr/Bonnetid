@@ -27,5 +27,9 @@
     "body": "See prayer times and count tasbih from your wrist.",
     "steps": "Open the Watch app on your iPhone, go to Available Apps and tap Install next to Bønnetid.",
     "ok": "OK"
+  },
+  "clock": {
+    "am": "{{time}} AM",
+    "pm": "{{time}} PM"
   }
 }

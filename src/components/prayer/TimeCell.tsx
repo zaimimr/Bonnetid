@@ -1,9 +1,15 @@
 import { View } from 'react-native';
+import { useClock, useClockStyle } from '@/hooks/useClock';
 import { isRTL } from '@/lib/i18n';
 import { AppText, type TextTone } from '@/components/ui';
 import { spacing, type FontSizeToken, type FontWeightToken } from '@/theme/tokens';
 
-export const TIME_COLUMN_WIDTH = 64;
+const TIME_COLUMN_WIDTH = 64;
+const TWELVE_HOUR_COLUMN_WIDTH = 86;
+
+export function useTimeColumnWidth(): number {
+  return useClockStyle() === '12' ? TWELVE_HOUR_COLUMN_WIDTH : TIME_COLUMN_WIDTH;
+}
 
 export type TimeCellProps = {
   value: string;
@@ -24,6 +30,7 @@ export function TimeCell({
   weight = 'medium',
   tone = 'textPrimary',
 }: TimeCellProps) {
+  const clock = useClock();
   if (stacked) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs }}>
@@ -33,7 +40,7 @@ export function TimeCell({
           </AppText>
         ) : null}
         <AppText size={size} weight={weight} tone={tone} tabular>
-          {value}
+          {clock(value)}
         </AppText>
       </View>
     );
@@ -47,7 +54,7 @@ export function TimeCell({
       align={isRTL() ? 'left' : 'right'}
       tabular
       style={width ? { width } : undefined}>
-      {value}
+      {clock(value)}
     </AppText>
   );
 }

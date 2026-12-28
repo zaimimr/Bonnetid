@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { AppText, Card } from '@/components/ui';
 import { PrayerIcon } from '@/components/prayer/PrayerIcon';
+import { useClock } from '@/hooks/useClock';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { formatDurationSpaced } from '@/lib/time';
@@ -29,6 +30,7 @@ function Pill({ label, primary }: { label: string; primary?: boolean }) {
 export function LockScreenPreview({ enabled, tracker }: { enabled: boolean; tracker: boolean | null }) {
   const theme = useTheme();
   const now = useNow(60_000);
+  const clock = useClock();
   const day = usePrayerDay(now).nextPrayer;
   if (!day) return null;
   const remaining = formatDurationSpaced(day.next.date.getTime() - now.getTime());
@@ -40,7 +42,7 @@ export function LockScreenPreview({ enabled, tracker }: { enabled: boolean; trac
         <View style={{ flex: 1, gap: spacing.xxs }}>
           <AppText weight="semibold">{day.next.label}</AppText>
           <AppText size="sm" tone="textMuted" tabular>
-            {day.next.time}
+            {clock(day.next.time)}
           </AppText>
         </View>
         <AppText size="lg" weight="semibold" tabular>

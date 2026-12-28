@@ -33,6 +33,7 @@ export type SnapshotInput = {
   showJamat?: boolean;
   /** Android only: post the ongoing "har du bedt?" notification when a prayer starts. */
   lockScreenEnabled?: boolean;
+  clock12?: boolean;
   generatedAt: Date;
   days: SnapshotDayInput[];
 };
@@ -72,6 +73,7 @@ export type Snapshot = {
   showJamat: boolean;
   lockScreenEnabled: boolean;
   lang: Language;
+  clock12: boolean;
   days: SnapshotDay[];
 };
 
@@ -105,6 +107,7 @@ export function buildSnapshot(input: SnapshotInput): Snapshot {
     showJamat: input.showJamat ?? false,
     lockScreenEnabled: input.lockScreenEnabled ?? false,
     lang: language(),
+    clock12: input.clock12 ?? false,
     days: input.days.map((day) => {
       const isoDate = isoDateKey(day.date);
       return {

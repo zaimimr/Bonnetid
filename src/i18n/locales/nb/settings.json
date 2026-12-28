@@ -102,5 +102,9 @@
   "skip": "Hopp over",
   "now": "nå",
   "itIsTimeFor": "Det er tid for {{label}} i {{name}}.",
-  "lockScreenAndPrayer": "Låseskjerm og bønnesporing"
+  "lockScreenAndPrayer": "Låseskjerm og bønnesporing",
+  "clock": "Klokke",
+  "clockAuto": "Automatisk",
+  "clock24": "24 t",
+  "clock12": "12 t"
 }

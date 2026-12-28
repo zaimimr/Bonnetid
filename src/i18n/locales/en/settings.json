@@ -102,5 +102,9 @@
   "skip": "Skip",
   "now": "now",
   "itIsTimeFor": "It is time for {{label}} in {{name}}.",
-  "lockScreenAndPrayer": "Lock screen and prayer tracker"
+  "lockScreenAndPrayer": "Lock screen and prayer tracker",
+  "clock": "Clock",
+  "clockAuto": "Automatic",
+  "clock24": "24 h",
+  "clock12": "12 h"
 }

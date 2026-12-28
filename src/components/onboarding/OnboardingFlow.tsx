@@ -11,6 +11,7 @@ import { PrayerIcon } from '@/components/prayer/PrayerIcon';
 import { useLocations, useMosques } from '@/api/queries';
 import type { ApiLocation } from '@/api/types';
 import { locationAt, toSavedLocation } from '@/hooks/useAutoLocation';
+import { useClock } from '@/hooks/useClock';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { ASR_METHOD_OPTIONS } from '@/lib/asrMethods';
@@ -731,6 +732,7 @@ function AdhanStatus() {
 
 function ReadyStep({ onFinish, upgrader }: { onFinish: () => void; upgrader: boolean }) {
   const theme = useTheme();
+  const clock = useClock();
   const now = useNow(30_000);
   const location = useActiveLocation();
   const mosque = useActiveMosque();
@@ -754,8 +756,8 @@ function ReadyStep({ onFinish, upgrader }: { onFinish: () => void; upgrader: boo
             accessible
             accessibilityLabel={
               current
-                ? t('onboarding.currentPrayerIsFrom', { label: shown.label, time: shown.time })
-                : t('onboarding.nextPrayerIsAt', { label: shown.label, time: shown.time })
+                ? t('onboarding.currentPrayerIsFrom', { label: shown.label, time: clock(shown.time) })
+                : t('onboarding.nextPrayerIsAt', { label: shown.label, time: clock(shown.time) })
             }
             style={{ alignItems: 'center', gap: spacing.xs }}>
             <View
@@ -782,8 +784,8 @@ function ReadyStep({ onFinish, upgrader }: { onFinish: () => void; upgrader: boo
             </AppText>
             <AppText size="lg" tone="textSecondary" tabular>
               {countdownLabel
-                ? t('onboarding.in', { time: shown.time, countdownLabel, remaining })
-                : t('onboarding.in2', { time: shown.time, remaining })}
+                ? t('onboarding.in', { time: clock(shown.time), countdownLabel, remaining })
+                : t('onboarding.in2', { time: clock(shown.time), remaining })}
             </AppText>
           </Animated.View>
         ) : (

@@ -11,6 +11,7 @@ import {
 import { buildPrayerReminders, type ScheduleDay } from '@/lib/prayerReminders';
 import { planVisitDays } from '@/lib/homeCity';
 import { isoDateKey, parseDayKey } from '@/lib/time';
+import { useClockStyle } from '@/hooks/useClock';
 import { useAsrMethodIn, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { useEffectiveCalculationMethod } from '@/hooks/useEffectiveCalculationMethod';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
@@ -29,6 +30,7 @@ export function useNotificationScheduler() {
   const location = useActiveLocation();
   const calculationMethod = useEffectiveCalculationMethod(location);
   const zone = zoneFor(location);
+  const clockStyle = useClockStyle();
 
   const today = new Date();
   const todayIso = isoDateKey(today);
@@ -91,6 +93,7 @@ export function useNotificationScheduler() {
       homeAsrMethod,
       homeCurrentMonth.dataUpdatedAt,
       homeNextMonth.dataUpdatedAt,
+      clockStyle,
     ].join('|');
     if (syncKey === lastSyncKey.current) return;
     lastSyncKey.current = syncKey;
@@ -152,6 +155,7 @@ export function useNotificationScheduler() {
       zone,
       soundKey: sound,
       markActions: trackerEnabled,
+      clockStyle,
     }).catch(() => {});
   }, [
     enabled,
@@ -179,5 +183,6 @@ export function useNotificationScheduler() {
     homeCurrentMonth.dataUpdatedAt,
     homeNextMonth.data,
     homeNextMonth.dataUpdatedAt,
+    clockStyle,
   ]);
 }

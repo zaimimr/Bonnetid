@@ -102,5 +102,9 @@
   "skip": "چھوڑ دیں",
   "now": "ابھی",
   "itIsTimeFor": "{{name}} میں {{label}} کا وقت ہو گیا ہے۔",
-  "lockScreenAndPrayer": "لاک اسکرین اور نماز ٹریکر"
+  "lockScreenAndPrayer": "لاک اسکرین اور نماز ٹریکر",
+  "clock": "گھڑی",
+  "clockAuto": "خودکار",
+  "clock24": "24 گھنٹے",
+  "clock12": "12 گھنٹے"
 }

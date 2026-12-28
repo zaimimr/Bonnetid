@@ -1,5 +1,6 @@
-import { statusOf, type PrayerLog } from './prayerLog';
+import { statusOf, type PrayerLog } from './prayerLog.ts';
 import type { PrayerEntry, PrayerName } from './prayerSchedule';
+import { displayClock, type ClockStyle } from './clock.ts';
 import { t } from './i18n.ts';
 
 export const REMINDER_LEAD_MINUTES = 30;
@@ -73,6 +74,10 @@ export function reminderTitle(label: string): string {
   return t('prayer.haveYouPrayed', { label });
 }
 
-export function reminderBody(reminder: PrayerReminder): string {
-  return t('prayer.endsAt', { label: reminder.label, endClock: reminder.endClock, endLabel: reminder.endLabel });
+export function reminderBody(reminder: PrayerReminder, clockStyle: ClockStyle = '24'): string {
+  return t('prayer.endsAt', {
+    label: reminder.label,
+    endClock: displayClock(reminder.endClock, clockStyle),
+    endLabel: reminder.endLabel,
+  });
 }

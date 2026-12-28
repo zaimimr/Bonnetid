@@ -4,6 +4,7 @@ import { useMosque } from '@/api/queries';
 import { Icon } from '@/components/icons';
 import { MosqueLogo } from '@/components/mosque/MosqueLogo';
 import { AppText, Card, Divider, ListRow, Screen } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { useMosqueAsrOverride } from '@/hooks/useEffectiveAsrMethod';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
@@ -24,6 +25,7 @@ function methodLine(day: PrayerDay, method: AsrMethodPreference): string {
 
 export default function AsrMethodScreen() {
   const theme = useTheme();
+  const clock = useClock();
   const mosque = useActiveMosque();
   const { data: mosqueData } = useMosque(mosque?.orgNr ?? '', { enabled: mosque != null });
   const asrMethod = useSettings((state) => state.asrMethod);
@@ -65,7 +67,7 @@ export default function AsrMethodScreen() {
                 {t('settings.asrToday')}
               </AppText>
               <AppText size="display" weight="bold" tabular>
-                {asrToday}
+                {clock(asrToday)}
               </AppText>
               <AppText size="sm" tone="textMuted">
                 {methodLine(today, current)}

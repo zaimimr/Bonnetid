@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { AppText, Card, Divider, ListRow, Screen, Toggle } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { EVENING_REMINDER_CLOCK } from '@/lib/fasting';
 import { notificationsSupported } from '@/lib/notifications';
 import { SUHOOR_REMINDER_MINUTES } from '@/lib/ramadan';
@@ -27,6 +28,7 @@ const VOLUNTARY_ROWS: { kind: VoluntaryFastKind; title: string; subtitle: string
 ];
 
 export default function FastingRemindersScreen() {
+  const clock = useClock();
   const ramadanEnabled = useSettings((state) => state.ramadanRemindersEnabled);
   const setRamadanEnabled = useSettings((state) => state.setRamadanRemindersEnabled);
   const dhulHijjahEnabled = useSettings((state) => state.dhulHijjahRemindersEnabled);
@@ -95,7 +97,7 @@ export default function FastingRemindersScreen() {
 
       <View style={{ marginTop: spacing.md, paddingHorizontal: spacing.md, gap: spacing.sm }}>
         <AppText size="xs" tone="textMuted">
-          {t('settings.theReminderArrivesAt', { EVENING_REMINDER_CLOCK })}
+          {t('settings.theReminderArrivesAt', { EVENING_REMINDER_CLOCK: clock(EVENING_REMINDER_CLOCK) })}
         </AppText>
       </View>
     </Screen>

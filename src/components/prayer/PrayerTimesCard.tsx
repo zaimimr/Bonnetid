@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { isRTL, t } from '@/lib/i18n';
 import { AppText, Badge, Card, Sheet, mirrored } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
 import { usePrayerMark } from '@/hooks/usePrayerMark';
@@ -17,7 +18,7 @@ import { usePrayerLog } from '@/store/prayerLog';
 import { usePrayerTrackerEnabled } from '@/store/settings';
 import { PrayerIcon } from './PrayerIcon';
 import { PrayerActionButton, PrayerStatusMark } from './PrayerStatusControl';
-import { TimeCell, TimeCellRow, TIME_COLUMN_WIDTH } from './TimeCell';
+import { TimeCell, TimeCellRow, useTimeColumnWidth } from './TimeCell';
 
 export type { JamatTimes };
 
@@ -67,7 +68,8 @@ export function PrayerTimesCard({
   const trackerEnabled = usePrayerTrackerEnabled();
   const showStatus = trackerEnabled && statusDate != null && now != null;
   const hasMosque = Boolean(mosqueName);
-  const columnWidth = scaleWidth(TIME_COLUMN_WIDTH, scale);
+  const columnWidth = scaleWidth(useTimeColumnWidth(), scale);
+  const clock = useClock();
 
   return (
     <Card padding="sm" rounded="xl">
@@ -253,7 +255,7 @@ export function PrayerTimesCard({
                 {jummah.length > 1 ? `${JUMUAH} ${index + 1}` : JUMUAH}
               </AppText>
               <AppText weight="semibold" tone="primary" tabular style={{ marginStart: 'auto' }}>
-                {(statusDate && osloTimeToLocalClock(statusDate, entry.jummah)) ?? entry.jummah}
+                {clock((statusDate && osloTimeToLocalClock(statusDate, entry.jummah)) ?? entry.jummah)}
               </AppText>
             </View>
           ))}
