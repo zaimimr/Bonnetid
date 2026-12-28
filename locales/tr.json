@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Bønnetid, yakındaki camileri ve kıble yönünü bulmak için konumunuzu kullanır.",
+    "NSCameraUsageDescription": "Bønnetid, kıble yönünü AR görünümünde göstermek için kamerayı kullanır."
+  }
+}

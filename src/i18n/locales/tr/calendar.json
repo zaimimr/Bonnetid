@@ -1,0 +1,27 @@
+{
+  "month": "Ay",
+  "prayerTimes": "Namaz vakitleri",
+  "showGregorianCalendar": "Miladi takvimi göster",
+  "showHijriCalendar": "Hicri takvimi göster",
+  "specialDaysIn": "Özel günler: {{monthLabel}}",
+  "noSpecialDaysThis": "Bu ay özel gün yok",
+  "localTimes": "{{name}} · yerel vakitler",
+  "invalidDate": "Geçersiz tarih",
+  "previousDay": "Önceki gün",
+  "nextDay": "Sonraki gün",
+  "theMosqueIsIn": "Cami başka bir belediyede, bu yüzden yalnızca Cuma vakti {{name}} kaynaklı",
+  "weekdayLabels": [
+    "Pzt",
+    "Sal",
+    "Çar",
+    "Per",
+    "Cum",
+    "Cmt",
+    "Paz"
+  ],
+  "combined": "{{primary}}. {{special_date_name}}",
+  "goToThisMonth": "Bu aya git",
+  "today": "Bugün",
+  "previousMonth": "Önceki ay",
+  "nextMonth": "Sonraki ay"
+}

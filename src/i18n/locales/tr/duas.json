@@ -1,0 +1,154 @@
+{
+  "couldNotFindThis": "Bu dua bulunamadı",
+  "dua": "Dua",
+  "couldNotFindThis2": "Bu kategori bulunamadı",
+  "countWithTasbih": "Tesbihle say",
+  "repeatedTimes": "{{repeat}} kez tekrarlanır",
+  "pronunciation": "Okunuş: {{transliteration}}",
+  "source": "Kaynak: {{source}}",
+  "now": "Şimdi",
+  "tasbih": "Tesbih",
+  "afterAdhan": {
+    "title": "Ezandan sonra",
+    "description": "Ezana icabet ve ezandan sonraki dua"
+  },
+  "wuduMosque": {
+    "title": "Abdest ve cami",
+    "description": "Abdestten sonra, camiye girerken ve çıkarken"
+  },
+  "afterSalah": {
+    "title": "Namazdan sonra",
+    "description": "Her namazdan sonra zikir ve dualar"
+  },
+  "ramadan": {
+    "title": "Ramazan",
+    "description": "İftar, oruç ve Kadir Gecesi"
+  },
+  "eid": {
+    "title": "Bayram",
+    "description": "Tekbir ve bayramlaşma"
+  },
+  "hajj": {
+    "title": "Hac ve Zilhicce",
+    "description": "Telbiye, Arefe, tekbir ve kurban"
+  },
+  "answerMuezzin": {
+    "title": "Müezzin ezan okurken",
+    "meaning": "Güç ve kuvvet ancak Allah'tandır.",
+    "note": "Müezzinin söylediklerini tekrarlayın. «Hayye ale's-salâh» ve «hayye ale'l-felâh» dediğinde bunların yerine bunu söyleyin."
+  },
+  "testimonyAfterAdhan": {
+    "title": "Ezandan sonra şehadet",
+    "meaning": "Şehadet ederim ki Allah'tan başka ibadete layık ilah yoktur, O tektir, ortağı yoktur. Muhammed O'nun kulu ve Resulüdür. Rab olarak Allah'tan, resul olarak Muhammed'den, din olarak İslam'dan razı oldum."
+  },
+  "adhanDua": {
+    "title": "Ezan duası",
+    "meaning": "Allah'ım! Ey bu eksiksiz davetin ve kılınacak namazın Rabbi! Muhammed'e vesileyi ve fazileti ver. Onu, kendisine vaat ettiğin Makam-ı Mahmud'a ulaştır."
+  },
+  "afterWudu": {
+    "title": "Abdestten sonra",
+    "meaning": "Şehadet ederim ki Allah'tan başka ibadete layık ilah yoktur, O tektir, ortağı yoktur. Yine şehadet ederim ki Muhammed O'nun kulu ve Resulüdür."
+  },
+  "enteringMosque": {
+    "title": "Camiye girerken",
+    "meaning": "Allah'ım, bana rahmet kapılarını aç."
+  },
+  "leavingMosque": {
+    "title": "Camiden çıkarken",
+    "meaning": "Allah'ım, senden lütfunu dilerim."
+  },
+  "istighfar": {
+    "title": "İstiğfar",
+    "meaning": "Allah'tan bağışlanma dilerim."
+  },
+  "antaAsSalam": {
+    "title": "Allahümme ente's-selâm",
+    "meaning": "Allah'ım, Selam sensin ve selamet sendendir. Ey celal ve ikram sahibi, sen ne yücesin."
+  },
+  "laIlahaIllallahAfter": {
+    "title": "Lâ ilâhe illallah",
+    "meaning": "Allah'tan başka ibadete layık ilah yoktur, O tektir, ortağı yoktur. Mülk O'nundur, hamd O'nadır ve O her şeye kadirdir. Allah'ım, senin verdiğine engel olacak yoktur, senin vermediğini verecek de yoktur. Servet sahibine serveti senin katında fayda vermez."
+  },
+  "tasbih2": {
+    "title": "Sübhanallah, Elhamdülillah, Allahu ekber",
+    "meaning": "Allah her türlü noksanlıktan münezzehtir.\nHamd Allah'a mahsustur.\nAllah en büyüktür.",
+    "note": "Her birini 33 kez söyleyin."
+  },
+  "tasbihCompletion": {
+    "title": "Yüze tamamlama",
+    "meaning": "Allah'tan başka ibadete layık ilah yoktur, O tektir, ortağı yoktur. Mülk O'nundur, hamd O'nadır ve O her şeye kadirdir.",
+    "note": "Üç kez 33'ten sonra bir kez söylenir, böylece toplam yüz olur."
+  },
+  "ayatAlKursi": {
+    "title": "Âyetü'l-Kürsî",
+    "meaning": "Allah, kendisinden başka hiçbir ilah olmayandır. O daima diridir, bütün varlığı ayakta tutandır. O'nu ne uyuklama tutar ne de uyku. Göklerde ve yerde ne varsa hepsi O'nundur. İzni olmadan katında kim şefaat edebilir? O, kullarının önlerindekini de arkalarındakini de bilir. Onlar ise O'nun ilminden, kendisinin dilediği kadarından başka hiçbir şeyi kavrayamazlar. O'nun kürsüsü gökleri ve yeri kaplamıştır. Onları korumak O'na ağır gelmez. O pek yücedir, pek büyüktür.",
+    "source": "Kur'an 2:255. Namazdan sonra: Nesâî, es-Sünenü'l-Kübrâ 9848"
+  },
+  "muawwidhat": {
+    "title": "Son üç sure",
+    "meaning": "İhlâs: De ki: O Allah birdir. Allah Samed'dir, her şey O'na muhtaçtır. O doğurmamış ve doğmamıştır. Hiçbir şey O'na denk değildir.\n\nFelak: De ki: Yarattığı şeylerin şerrinden, karanlığı çöktüğü zaman gecenin şerrinden, düğümlere üfleyenlerin şerrinden ve haset ettiği zaman hasetçinin şerrinden sabahın Rabbine sığınırım.\n\nNâs: De ki: Cinlerden ve insanlardan olan, insanların kalplerine vesvese veren o sinsi vesvesecinin şerrinden insanların Rabbine, insanların Melikine, insanların İlahına sığınırım.",
+    "note": "Her namazdan sonra bir kez okunur.",
+    "source": "Kur'an 112-114. Namazdan sonra: Sünen-i Ebû Dâvûd 1523, Tirmizî 2903"
+  },
+  "helpMeRemember": {
+    "title": "Seni anmama yardım et",
+    "meaning": "Allah'ım, seni anmak, sana şükretmek ve sana en güzel şekilde ibadet etmek için bana yardım et."
+  },
+  "iftar": {
+    "title": "İftar duası",
+    "meaning": "Susuzluk gitti, damarlar ıslandı ve Allah'ın izniyle sevap kesinleşti.",
+    "note": "Oruç açılırken söylenir."
+  },
+  "laylatAlQadr": {
+    "title": "Kadir Gecesi duası",
+    "meaning": "Allah'ım, sen çok affedicisin, affetmeyi seversin, beni de affet.",
+    "note": "Peygamber Efendimiz bu duayı Hz. Âişe'ye öğretmiştir."
+  },
+  "iAmFasting": {
+    "title": "Biri size sataştığında",
+    "meaning": "Ben oruçluyum.",
+    "note": "Oruçluyken biri sizinle tartışır veya size hakaret ederse söylenir."
+  },
+  "iftarAsGuest": {
+    "title": "Başkalarının yanında iftar",
+    "meaning": "Yanınızda oruçlular iftar etsin, yemeğinizi iyi kimseler yesin ve melekler size dua etsin."
+  },
+  "talbiyah": {
+    "title": "Telbiye",
+    "meaning": "Buyur Allah'ım, buyur! Buyur, senin ortağın yoktur, buyur! Şüphesiz hamd ve nimet senindir, mülk de senindir. Senin ortağın yoktur.",
+    "note": "Hacılar ihrama girdikten sonra bayram günü şeytan taşlayıncaya kadar söyler."
+  },
+  "arafah": {
+    "title": "Arefe gününün en hayırlı duası",
+    "meaning": "Allah'tan başka ibadete layık ilah yoktur, O tektir, ortağı yoktur. Mülk O'nundur, hamd O'nadır ve O her şeye kadirdir.",
+    "note": "Peygamber Efendimiz, duanın en hayırlısının Arefe günü yapılan dua olduğunu ve bunun, kendisinin ve önceki peygamberlerin söylediği en hayırlı söz olduğunu bildirmiştir."
+  },
+  "takbirDhulHijjah": {
+    "title": "Zilhicce'de tekbir",
+    "meaning": "Allah en büyüktür, Allah en büyüktür. Allah'tan başka ibadete layık ilah yoktur. Allah en büyüktür, Allah en büyüktür ve hamd Allah'a mahsustur.",
+    "note": "İlk on günde sıkça, ayrıca Arefe gününden 13 Zilhicce'ye kadar namazlardan sonra söylenir.",
+    "source": "Musannef İbn Ebî Şeybe, Abdullah b. Mes'ûd'dan"
+  },
+  "betweenTheCorners": {
+    "title": "Rükn-i Yemânî ile Hacerülesved arasında",
+    "meaning": "Rabbimiz, bize dünyada iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.",
+    "note": "Tavaf sırasında, Kâbe'nin bu iki köşesi arasında söylenir.",
+    "source": "Sünen-i Ebû Dâvûd 1892. Kur'an 2:201"
+  },
+  "qurbani": {
+    "title": "Kurban keserken",
+    "meaning": "Allah'ın adıyla, Allah en büyüktür."
+  },
+  "takbirEid": {
+    "title": "Tekbir",
+    "meaning": "Allah en büyüktür, Allah en büyüktür. Allah'tan başka ibadete layık ilah yoktur. Allah en büyüktür, Allah en büyüktür ve hamd Allah'a mahsustur.",
+    "note": "Ramazan Bayramı gecesinden bayram namazına kadar, ayrıca Arefe gününden 13 Zilhicce'ye kadar namazlardan sonra söylenir.",
+    "source": "Musannef İbn Ebî Şeybe, Abdullah b. Mes'ûd'dan"
+  },
+  "eidGreeting": {
+    "title": "Bayram tebriği",
+    "meaning": "Allah bizden de sizden de kabul etsin.",
+    "note": "Sahabe bayramda karşılaştıklarında birbirlerini böyle selamlardı.",
+    "source": "Fethu'l-Bârî, Cübeyr b. Nüfeyr'den"
+  }
+}

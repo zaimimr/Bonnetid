@@ -1,0 +1,89 @@
+{
+  "eidAlAdhaPrayer": "Kurban Bayramı namazı",
+  "eidAlFitrPrayer": "Ramazan Bayramı namazı",
+  "eidAlAdha": "Kurban Bayramı",
+  "eid": "Bayram",
+  "months": {
+    "1": {
+      "name": "Muharrem",
+      "start": "1 Muharrem - Birinci ay (Hicri yılbaşı)"
+    },
+    "2": {
+      "name": "Safer",
+      "start": "1 Safer - İkinci ay"
+    },
+    "3": {
+      "name": "Rebiülevvel",
+      "start": "1 Rebiülevvel - Üçüncü ay"
+    },
+    "4": {
+      "name": "Rebiülahir",
+      "start": "1 Rebiülahir - Dördüncü ay"
+    },
+    "5": {
+      "name": "Cemaziyelevvel",
+      "start": "1 Cemaziyelevvel - Beşinci ay"
+    },
+    "6": {
+      "name": "Cemaziyelahir",
+      "start": "1 Cemaziyelahir - Altıncı ay"
+    },
+    "7": {
+      "name": "Recep",
+      "start": "1 Recep - Yedinci ay"
+    },
+    "8": {
+      "name": "Şaban",
+      "start": "1 Şaban - Sekizinci ay"
+    },
+    "9": {
+      "name": "Ramazan",
+      "start": "1 Ramazan - Dokuzuncu ay (Oruç ayı)"
+    },
+    "10": {
+      "name": "Şevval",
+      "start": "1 Şevval - Onuncu ay (Ramazan Bayramı)"
+    },
+    "11": {
+      "name": "Zilkade",
+      "start": "1 Zilkade - On birinci ay"
+    },
+    "12": {
+      "name": "Zilhicce",
+      "start": "1 Zilhicce - On ikinci ay (Hac)"
+    }
+  },
+  "yearlyEvents": {
+    "1-10": "10 Muharrem - Aşure Günü",
+    "3-12": "12 Rebiülevvel - Mevlid Kandili (Peygamberimizin doğumu)",
+    "7-27": "27 Recep - Miraç Kandili (İsra gecesi)",
+    "8-15": "15 Şaban - Berat Kandili (Af gecesi)",
+    "9-21": "21 Ramazan - Son on gün",
+    "9-27": "27 Ramazan - Kadir Gecesi",
+    "12-9": "9 Zilhicce - Arefe",
+    "12-10": "10 Zilhicce - Kurban Bayramı"
+  },
+  "gregorianMonths": [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık"
+  ],
+  "weekdays": [
+    "Pazar",
+    "Pazartesi",
+    "Salı",
+    "Çarşamba",
+    "Perşembe",
+    "Cuma",
+    "Cumartesi"
+  ]
+}

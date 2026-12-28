@@ -1,0 +1,15 @@
+{
+  "searchForAPlace": "Yer, belediye veya il ara",
+  "clearSearch": "Aramayı temizle",
+  "myLocation": "Konumum",
+  "allPlaces": "Tüm yerler",
+  "prayerTimesFor": "Namaz vakitleri: {{name}}",
+  "showMosquesAcrossThe": "Ülke genelindeki camileri göster",
+  "places": "{{length}} yer",
+  "places2": "{{totalMatches}} yer",
+  "placesWithRegisteredMosques": "Kayıtlı camisi olan {{totalMatches}} yer",
+  "noPlacesMatch": "“{{value}}” ile eşleşen yer yok",
+  "otherPlaces": "Diğer yerler",
+  "n1Mosque": "1 cami",
+  "mosques": "{{count}} cami"
+}

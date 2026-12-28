@@ -1,0 +1,39 @@
+{
+  "customize": "Özelleştir",
+  "shortcuts": "Kısayollar",
+  "reset": "Varsayılana sıfırla",
+  "block": {
+    "nextPrayer": "Sonraki namaz",
+    "shortcuts": "Kısayollar",
+    "afterPrayer": "Namazdan sonra",
+    "announcement": "Camiden duyuru",
+    "season": "Ramazan ve bayramlar",
+    "night": "Mübarek geceler",
+    "prayerTimes": "Bugünün namaz vakitleri",
+    "specialDays": "Yaklaşan özel günler"
+  },
+  "feature": {
+    "calendar": "Takvim",
+    "qibla": "Kıble",
+    "mosques": "Camiler",
+    "jumuah": "Cuma",
+    "duas": "Dua",
+    "tasbih": "Tesbih",
+    "tracker": "Takip"
+  },
+  "done": "Bitti",
+  "addShortcut": "Kısayol ekle",
+  "add": "Ekle",
+  "remove": "Kaldır",
+  "drag": "Taşı",
+  "showsWhenRelevant": "Zamanı geldiğinde görünür",
+  "addTab": "Sekme ekle",
+  "resetConfirm": "Kartlar, kısayollar ve sekmeler sıfırlansın mı?",
+  "resetAction": "Sıfırla",
+  "cancel": "Vazgeç",
+  "chooseCards": "Kartları seç",
+  "moveUp": "Yukarı taşı",
+  "moveDown": "Aşağı taşı",
+  "moveToStart": "Başa doğru taşı",
+  "moveToEnd": "Sona doğru taşı"
+}

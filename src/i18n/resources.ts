@@ -86,6 +86,28 @@ import urTasbih from './locales/ur/tasbih.json' with { type: 'json' };
 import urTracker from './locales/ur/tracker.json' with { type: 'json' };
 import urTravel from './locales/ur/travel.json' with { type: 'json' };
 import urWhatsNew from './locales/ur/whatsNew.json' with { type: 'json' };
+import trCalendar from './locales/tr/calendar.json' with { type: 'json' };
+import trCommon from './locales/tr/common.json' with { type: 'json' };
+import trCustomize from './locales/tr/customize.json' with { type: 'json' };
+import trDuas from './locales/tr/duas.json' with { type: 'json' };
+import trFeedback from './locales/tr/feedback.json' with { type: 'json' };
+import trHijri from './locales/tr/hijri.json' with { type: 'json' };
+import trHome from './locales/tr/home.json' with { type: 'json' };
+import trIrn from './locales/tr/irn.json' with { type: 'json' };
+import trMore from './locales/tr/more.json' with { type: 'json' };
+import trMosque from './locales/tr/mosque.json' with { type: 'json' };
+import trNavigation from './locales/tr/navigation.json' with { type: 'json' };
+import trNotifications from './locales/tr/notifications.json' with { type: 'json' };
+import trOnboarding from './locales/tr/onboarding.json' with { type: 'json' };
+import trPlaces from './locales/tr/places.json' with { type: 'json' };
+import trPrayer from './locales/tr/prayer.json' with { type: 'json' };
+import trQibla from './locales/tr/qibla.json' with { type: 'json' };
+import trSeason from './locales/tr/season.json' with { type: 'json' };
+import trSettings from './locales/tr/settings.json' with { type: 'json' };
+import trTasbih from './locales/tr/tasbih.json' with { type: 'json' };
+import trTracker from './locales/tr/tracker.json' with { type: 'json' };
+import trTravel from './locales/tr/travel.json' with { type: 'json' };
+import trWhatsNew from './locales/tr/whatsNew.json' with { type: 'json' };
 
 export const resources = {
   nb: {
@@ -190,6 +212,32 @@ export const resources = {
       travel: urTravel,
       whatsNew: urWhatsNew,
       customize: urCustomize,
+    },
+  },
+  tr: {
+    translation: {
+      calendar: trCalendar,
+      common: trCommon,
+      duas: trDuas,
+      feedback: trFeedback,
+      hijri: trHijri,
+      home: trHome,
+      irn: trIrn,
+      more: trMore,
+      mosque: trMosque,
+      navigation: trNavigation,
+      notifications: trNotifications,
+      onboarding: trOnboarding,
+      places: trPlaces,
+      prayer: trPrayer,
+      qibla: trQibla,
+      season: trSeason,
+      settings: trSettings,
+      tasbih: trTasbih,
+      tracker: trTracker,
+      travel: trTravel,
+      whatsNew: trWhatsNew,
+      customize: trCustomize,
     },
   },
 } as const;
