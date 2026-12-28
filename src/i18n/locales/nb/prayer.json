@@ -97,5 +97,11 @@
     "midnightSunTitle": "Midnattssol",
     "midnightSunBody": "Solen går ikke ned her nå. Da vises ikke de vanlige tegnene for Fajr, Maghrib og Isha på himmelen.",
     "rule": "Tidene du ser er satt etter en fast regel fra IRN. Derfor kan de avvike fra andre apper og kalendere."
+  },
+  "share": {
+    "action": "Del bønnetiden",
+    "prayer": "{{prayer}} er kl. {{time}} i {{place}}.",
+    "prayerTomorrow": "{{prayer}} er kl. {{time}} i morgen i {{place}}.",
+    "jamaat": "Jamaat i {{mosque}} kl. {{time}}."
   }
 }

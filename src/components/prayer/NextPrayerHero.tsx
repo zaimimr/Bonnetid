@@ -26,6 +26,7 @@ export type NextPrayerHeroProps = {
   hijriText: string;
   gregorianText: string;
   onPressDate?: () => void;
+  onShare?: () => void;
 };
 
 export function NextPrayerHero({
@@ -35,6 +36,7 @@ export function NextPrayerHero({
   hijriText,
   gregorianText,
   onPressDate,
+  onShare,
 }: NextPrayerHeroProps) {
   const theme = useTheme();
 
@@ -43,7 +45,7 @@ export function NextPrayerHero({
       {eidPrayer ? (
         <EidPrayerBlock prayer={eidPrayer} now={now} />
       ) : (
-        nextPrayer && <NextPrayerBlock nextPrayer={nextPrayer} now={now} />
+        nextPrayer && <NextPrayerBlock nextPrayer={nextPrayer} now={now} onShare={onShare} />
       )}
       <Pressable
         onPress={onPressDate}
@@ -76,7 +78,16 @@ export function NextPrayerHero({
   );
 }
 
-function NextPrayerBlock({ nextPrayer, now }: { nextPrayer: NextPrayerResult; now: Date }) {
+function NextPrayerBlock({
+  nextPrayer,
+  now,
+  onShare,
+}: {
+  nextPrayer: NextPrayerResult;
+  now: Date;
+  onShare?: () => void;
+}) {
+  const theme = useTheme();
   const clock = useClock();
   const current = nextPrayer.current;
   const countdownTarget = current?.end?.date ?? nextPrayer.next.date;
@@ -85,13 +96,25 @@ function NextPrayerBlock({ nextPrayer, now }: { nextPrayer: NextPrayerResult; no
 
   return (
     <View style={{ gap: spacing.xxs }}>
-      <AppText size="sm" weight="medium" tone="textMuted">
-        {current
-          ? t('prayer.currentPrayer')
-          : nextPrayer.isTomorrow
-            ? t('prayer.nextPrayerTomorrow')
-            : t('prayer.nextPrayer')}
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <AppText size="sm" weight="medium" tone="textMuted" style={{ flex: 1 }}>
+          {current
+            ? t('prayer.currentPrayer')
+            : nextPrayer.isTomorrow
+              ? t('prayer.nextPrayerTomorrow')
+              : t('prayer.nextPrayer')}
+        </AppText>
+        {onShare && (
+          <Pressable
+            onPress={onShare}
+            hitSlop={hitSlop}
+            accessibilityRole="button"
+            accessibilityLabel={t('prayer.share.action')}
+            style={({ pressed }) => pressed && { opacity: opacity.pressed }}>
+            <Icon name="paper-plane-tilt" size={18} color={theme.colors.textMuted} />
+          </Pressable>
+        )}
+      </View>
       <View
         style={{
           flexDirection: 'row',

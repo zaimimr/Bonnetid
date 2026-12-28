@@ -97,5 +97,11 @@
     "midnightSunTitle": "Midnight sun",
     "midnightSunBody": "The sun does not set here right now. The usual signs in the sky for Fajr, Maghrib and Isha do not appear.",
     "rule": "The times you see follow a fixed rule from IRN. That is why they can differ from other apps and calendars."
+  },
+  "share": {
+    "action": "Share prayer time",
+    "prayer": "{{prayer}} is at {{time}} in {{place}}.",
+    "prayerTomorrow": "{{prayer}} is at {{time}} tomorrow in {{place}}.",
+    "jamaat": "Jamaat at {{mosque}} is at {{time}}."
   }
 }
