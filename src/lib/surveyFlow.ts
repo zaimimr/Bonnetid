@@ -1,5 +1,14 @@
 export type SurveyAnswer = string | string[] | number | null;
 
+export type QuestionTranslation = {
+  question?: string;
+  description?: string | null;
+  buttonText?: string;
+  lowerBoundLabel?: string;
+  upperBoundLabel?: string;
+  choices?: string[];
+};
+
 export type FlowQuestion = {
   id?: string;
   type: string;
@@ -7,6 +16,8 @@ export type FlowQuestion = {
   description?: string | null;
   optional?: boolean;
   choices?: string[];
+  choiceLabels?: string[];
+  translations?: Record<string, QuestionTranslation>;
   scale?: number;
   lowerBoundLabel?: string;
   upperBoundLabel?: string;
@@ -22,6 +33,8 @@ export type FlowSurvey = {
   start_date?: string | null;
   end_date?: string | null;
   linked_flag_key?: string | null;
+  targeting_flag_key?: string | null;
+  internal_targeting_flag_key?: string | null;
 };
 
 export function pickSurvey(
@@ -37,9 +50,40 @@ export function pickSurvey(
         survey.end_date == null &&
         !seen.includes(survey.id) &&
         survey.questions.length > 0 &&
-        (survey.linked_flag_key == null || isFlagOn(survey.linked_flag_key)),
+        [survey.linked_flag_key, survey.targeting_flag_key, survey.internal_targeting_flag_key].every(
+          (key) => !key || isFlagOn(key),
+        ),
     ) ?? null
   );
+}
+
+function translationFor(question: FlowQuestion, language: string): QuestionTranslation | null {
+  const translations = question.translations ?? {};
+  const target = language.toLowerCase();
+  const keys = Object.keys(translations);
+  const key =
+    keys.find((entry) => entry.toLowerCase() === target) ??
+    keys.find((entry) => entry.toLowerCase() === target.split('-')[0]);
+  return key ? translations[key] : null;
+}
+
+export function localizeQuestion(question: FlowQuestion, language: string): FlowQuestion {
+  const translation = translationFor(question, language);
+  if (!translation) return question;
+  const choices = question.choices ?? [];
+  return {
+    ...question,
+    question: translation.question || question.question,
+    description: translation.description || question.description,
+    buttonText: translation.buttonText || question.buttonText,
+    lowerBoundLabel: translation.lowerBoundLabel || question.lowerBoundLabel,
+    upperBoundLabel: translation.upperBoundLabel || question.upperBoundLabel,
+    choiceLabels: translation.choices?.length === choices.length ? translation.choices : undefined,
+  };
+}
+
+export function answersOnTap(question: FlowQuestion): boolean {
+  return question.type === 'rating' || question.type === 'single_choice';
 }
 
 function ratingBucket(question: FlowQuestion, value: number): string {

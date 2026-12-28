@@ -33,4 +33,8 @@ export function useAnalyticsContext() {
       irn_upgrade: irnUpgrade,
     });
   }, [location.name, timesMode, calculated, irnUpgrade]);
+
+  useEffect(() => {
+    if (hydrated) posthog.setPersonPropertiesForFlags({ irn_upgrade: irnUpgrade }, false);
+  }, [hydrated, irnUpgrade]);
 }

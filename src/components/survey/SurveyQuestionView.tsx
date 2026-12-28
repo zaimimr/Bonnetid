@@ -23,16 +23,11 @@ export function SurveyQuestionView({ question, value, onChange }: SurveyQuestion
 
   return (
     <View style={{ gap: spacing.md }}>
-      <View style={{ gap: spacing.xs }}>
-        <AppText size="lg" weight="semibold">
-          {question.question}
+      {question.description ? (
+        <AppText size="sm" tone="textMuted">
+          {question.description}
         </AppText>
-        {question.description ? (
-          <AppText size="sm" tone="textMuted">
-            {question.description}
-          </AppText>
-        ) : null}
-      </View>
+      ) : null}
 
       {question.type === 'open' && (
         <TextField
@@ -87,7 +82,7 @@ export function SurveyQuestionView({ question, value, onChange }: SurveyQuestion
 
       {(question.type === 'single_choice' || question.type === 'multiple_choice') && (
         <View style={{ gap: spacing.xs }}>
-          {(question.choices ?? []).map((choice) => {
+          {(question.choices ?? []).map((choice, choiceIndex) => {
             const multiple = question.type === 'multiple_choice';
             const selected = multiple ? selectedList.includes(choice) : value === choice;
             const icon = multiple
@@ -121,7 +116,7 @@ export function SurveyQuestionView({ question, value, onChange }: SurveyQuestion
                   backgroundColor: theme.colors.surfaceSunken,
                 }}>
                 <Icon name={icon} size={20} color={theme.colors.primary} weight={selected ? 'fill' : 'regular'} />
-                <AppText style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>{choice}</AppText>
+                <AppText style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>{question.choiceLabels?.[choiceIndex] ?? choice}</AppText>
               </Pressable>
             );
           })}

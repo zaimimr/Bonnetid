@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextQuestionIndex, pickSurvey, responseProperties, type FlowSurvey } from './surveyFlow.ts';
+import {
+  answersOnTap,
+  localizeQuestion,
+  nextQuestionIndex,
+  pickSurvey,
+  responseProperties,
+  type FlowQuestion,
+  type FlowSurvey,
+} from './surveyFlow.ts';
 
 const base: FlowSurvey = {
   id: 's1',
@@ -22,6 +30,43 @@ test('pickSurvey skips seen, drafts, ended, non-api and flag-gated surveys', () 
   assert.equal(pickSurvey([{ ...base, end_date: '2026-10-02T00:00:00Z' }], [], () => true), null);
   assert.equal(pickSurvey([{ ...base, type: 'popover' }], [], () => true), null);
   assert.equal(pickSurvey([{ ...base, linked_flag_key: 'x' }], [], () => false), null);
+});
+
+test('pickSurvey needs every targeting flag the survey names', () => {
+  const targeted = { ...base, targeting_flag_key: 'target', internal_targeting_flag_key: 'internal' };
+  assert.equal(pickSurvey([targeted], [], () => true)?.id, 's1');
+  assert.equal(pickSurvey([targeted], [], (key) => key !== 'target'), null);
+  assert.equal(pickSurvey([targeted], [], (key) => key !== 'internal'), null);
+  assert.equal(pickSurvey([{ ...base, targeting_flag_key: '' }], [], () => false)?.id, 's1');
+});
+
+test('localizeQuestion shows the translation and keeps the original choices as values', () => {
+  const question: FlowQuestion = {
+    id: 'q',
+    type: 'single_choice',
+    question: 'Hvordan?',
+    choices: ['Bedre', 'Dårligere'],
+    translations: {
+      en: { question: 'How?', choices: ['Better', 'Worse'] },
+      ur: { question: 'کیسی؟', choices: ['بہتر'] },
+    },
+  };
+  const en = localizeQuestion(question, 'en-GB');
+  assert.equal(en.question, 'How?');
+  assert.deepEqual(en.choices, ['Bedre', 'Dårligere']);
+  assert.deepEqual(en.choiceLabels, ['Better', 'Worse']);
+  const ur = localizeQuestion(question, 'ur');
+  assert.equal(ur.question, 'کیسی؟');
+  assert.equal(ur.choiceLabels, undefined);
+  assert.equal(localizeQuestion(question, 'nb'), question);
+  assert.equal(localizeQuestion({ ...question, translations: { EN: { question: '' } } }, 'en').question, 'Hvordan?');
+});
+
+test('rating and single choice answer on tap, the rest need the button', () => {
+  assert.equal(answersOnTap(base.questions[0]), true);
+  assert.equal(answersOnTap(base.questions[2]), true);
+  assert.equal(answersOnTap(base.questions[1]), false);
+  assert.equal(answersOnTap({ type: 'multiple_choice', question: 'Hva?' }), false);
 });
 
 test('default branching goes to next question then end', () => {
