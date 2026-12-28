@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { isRTL, t } from '@/lib/i18n';
 import { AppText, Badge, Card, Sheet, mirrored } from '@/components/ui';
-import { useClock } from '@/hooks/useClock';
+import { useClock, useClockStyle } from '@/hooks/useClock';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
 import { usePrayerMark } from '@/hooks/usePrayerMark';
@@ -71,13 +71,15 @@ export function PrayerTimesCard({
   const explained = lowSunPrayers(nightKind);
   const { scale, isStacked } = useFontScale();
   const { isWide } = useResponsive();
-  const stacked = isStacked && !isWide;
   const hasJamat = Object.values(jamatTimes).some(Boolean);
   const trackerEnabled = usePrayerTrackerEnabled();
   const showStatus = trackerEnabled && statusDate != null && now != null;
   const hasMosque = Boolean(mosqueName);
   const showBells = onOpenNotificationSettings != null;
-  const crowded = hasJamat && showBells && showStatus && !stacked;
+  const full = hasJamat && showBells && showStatus;
+  const twelveHour = useClockStyle() === '12';
+  const stacked = (isStacked || (full && twelveHour)) && !isWide;
+  const crowded = full && !stacked;
   const baseColumnWidth = useTimeColumnWidth();
   const columnWidth = scaleWidth(
     crowded ? baseColumnWidth - CROWDED_COLUMN_SAVING : baseColumnWidth,

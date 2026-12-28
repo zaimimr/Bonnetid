@@ -277,7 +277,6 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (!editing) return;
-    track('customize_opened');
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [editing, scrollRef]);
 
