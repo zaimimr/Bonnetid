@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 import { useIsFocused } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { AppText, Card, enterUp, IconButton } from '@/components/ui';
-import { DEFAULT_HOME_LAYOUT, DEFAULT_SHORTCUTS, DEFAULT_TAB_SLOTS } from '@/lib/customization';
+import { customizationChanges, DEFAULT_CUSTOMIZATION } from '@/lib/customization';
 import { pickTip, type DiscoverId } from '@/lib/discover';
 import { t } from '@/lib/i18n';
 import { track } from '@/lib/telemetry';
@@ -19,9 +19,7 @@ const TIP_DELAY_MS = 7000;
 
 function usedFeatures(): DiscoverId[] {
   const settings = useSettings.getState();
-  const customized =
-    JSON.stringify([settings.homeLayout, settings.tabSlots, settings.shortcuts]) !==
-    JSON.stringify([DEFAULT_HOME_LAYOUT, DEFAULT_TAB_SLOTS, DEFAULT_SHORTCUTS]);
+  const customized = customizationChanges(DEFAULT_CUSTOMIZATION, settings).any;
   const used: Record<string, boolean> = {
     tracker: settings.prayerTrackerEnabled,
     jamat: settings.mosque != null,

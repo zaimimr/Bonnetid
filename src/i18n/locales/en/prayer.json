@@ -75,6 +75,15 @@
   "midnight": "Midnight",
   "n12HoursAfterMidday": "12 hours after midday",
   "tahajjud": "Tahajjud",
+  "extra": {
+    "title": "More times",
+    "forbidden": "Forbidden time",
+    "afterFajr": "After Fajr",
+    "zawal": "Zawal",
+    "beforeMaghrib": "Before Maghrib",
+    "ishraq": "Ishraq",
+    "until": "until {{time}}"
+  },
   "lastThirdOfThe": "Last third of the night, until Fajr",
   "weHaveNoFriday": "We have no Friday prayer time registered for this mosque. It does not mean they do not hold Jumuah, only that the time is not registered with us.",
   "jumuahNotRegistered": "Jumuah not registered",

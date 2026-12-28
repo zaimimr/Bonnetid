@@ -52,7 +52,7 @@ test('orderHomeBlocks applies the dragged order and keeps hidden blocks last', (
   const layout = setHomeBlockVisible(normalizeHomeLayout([]), 'night', false);
   const visible = layout.filter((block) => block.visible).map((block) => block.id);
   const ordered = orderHomeBlocks(layout, [...visible].reverse());
-  assert.deepEqual(ordered.map((block) => block.id), [...[...visible].reverse(), 'night']);
+  assert.deepEqual(ordered.map((block) => block.id), [...[...visible].reverse(), 'night', 'extra-times']);
   assert.equal(ordered.at(-1)?.visible, false);
 });
 
@@ -139,4 +139,18 @@ test('customizationChanges ignores the order of hidden blocks', () => {
     ).any,
     false,
   );
+});
+
+test('extra times is off by default and switches on like the other cards', () => {
+  const hidden = (layout: { id: string; visible: boolean }[]) =>
+    layout.filter((block) => !block.visible).map((block) => block.id);
+  assert.deepEqual(hidden(DEFAULT_HOME_LAYOUT), ['extra-times']);
+  assert.deepEqual(hidden(normalizeHomeLayout([{ id: 'next-prayer', visible: true }])), ['extra-times']);
+  assert.equal(customizationChanges(DEFAULT_CUSTOMIZATION, {
+    ...DEFAULT_CUSTOMIZATION,
+    homeLayout: DEFAULT_HOME_LAYOUT.filter((block) => block.id !== 'extra-times'),
+  }).any, false);
+  const shown = addHomeBlock(DEFAULT_HOME_LAYOUT, 'extra-times');
+  assert.deepEqual(shown.at(-1), { id: 'extra-times', visible: true });
+  assert.deepEqual(hidden(normalizeHomeLayout(shown)), []);
 });

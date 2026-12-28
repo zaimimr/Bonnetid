@@ -21,6 +21,7 @@ export const HOME_BLOCK_IDS = [
   'season',
   'night',
   'prayer-times',
+  'extra-times',
   'special-days',
 ] as const;
 
@@ -32,7 +33,12 @@ export const LOCKED_HOME_BLOCKS: readonly HomeBlockId[] = ['next-prayer', 'praye
 
 export const ASIDE_HOME_BLOCKS: readonly HomeBlockId[] = ['prayer-times', 'special-days'];
 
-export const DEFAULT_HOME_LAYOUT: HomeBlock[] = HOME_BLOCK_IDS.map((id) => ({ id, visible: true }));
+export const DEFAULT_HIDDEN_HOME_BLOCKS: readonly HomeBlockId[] = ['extra-times'];
+
+export const DEFAULT_HOME_LAYOUT: HomeBlock[] = HOME_BLOCK_IDS.map((id) => ({
+  id,
+  visible: !DEFAULT_HIDDEN_HOME_BLOCKS.includes(id),
+}));
 
 function isFeatureId(id: unknown): id is FeatureId {
   return (FEATURE_IDS as readonly unknown[]).includes(id);
@@ -70,7 +76,7 @@ export function normalizeHomeLayout(layout: unknown): HomeBlock[] {
     result.push({ id, visible });
   }
   for (const id of HOME_BLOCK_IDS) {
-    if (!seen.has(id)) result.push({ id, visible: true });
+    if (!seen.has(id)) result.push({ id, visible: !DEFAULT_HIDDEN_HOME_BLOCKS.includes(id) });
   }
   return result;
 }

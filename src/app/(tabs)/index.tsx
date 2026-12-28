@@ -9,6 +9,7 @@ import { AfterPrayerCard } from '@/components/duas/AfterPrayerCard';
 import { NextPrayerHero } from '@/components/prayer/NextPrayerHero';
 import { IrnSourceLine } from '@/components/prayer/IrnSourceLine';
 import { JamatCheckedRow } from '@/components/prayer/JamatCheckedRow';
+import { ExtraTimesTodayCard } from '@/components/prayer/ExtraTimesTodayCard';
 import { PrayerTimesCard } from '@/components/prayer/PrayerTimesCard';
 import { nightKind } from '@/lib/lowSun';
 import { EventCard } from '@/components/calendar/EventCard';
@@ -43,6 +44,7 @@ import { useTimezoneNote } from '@/hooks/useTimezoneNote';
 import { useVerticalFold } from '@/hooks/useWindowGeometry';
 import { ASIDE_HOME_BLOCKS, type HomeBlockId } from '@/lib/customization';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
+import { zoneFor } from '@/hooks/usePrayerMonth';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
@@ -70,7 +72,16 @@ export default function HomeScreen() {
   const location = useActiveLocation();
   const calculated = location.mode === 'calculated';
   const mosque = useActiveMosque();
-  const { todaySchedule, nextPrayer, isLoading, isError, refetch } = usePrayerDay(now);
+  const {
+    today: todayRow,
+    yesterday: yesterdayRow,
+    tomorrow: tomorrowRow,
+    todaySchedule,
+    nextPrayer,
+    isLoading,
+    isError,
+    refetch,
+  } = usePrayerDay(now);
   const { refreshing, onRefresh } = useRefresh();
   const fold = useVerticalFold();
   const homeLayout = useSettings((state) => state.homeLayout);
@@ -245,6 +256,18 @@ export default function HomeScreen() {
         {mosque && mosqueInLocation && <JamatCheckedRow orgNr={mosque.orgNr} now={now} />}
         {!calculated && <IrnSourceLine style={{ marginTop: spacing.md }} />}
       </View>
+    ),
+    'extra-times': (
+      <ExtraTimesTodayCard
+        day={todayRow}
+        previousDay={yesterdayRow}
+        nextDay={tomorrowRow}
+        date={today}
+        zone={zoneFor(location)}
+        now={now}
+        irnTimes={!calculated}
+        onPress={() => router.push({ pathname: '/day/[date]', params: { date: todayIso } })}
+      />
     ),
     'special-days': upcomingEvents.length > 0 && (
       <View>

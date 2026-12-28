@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FEATURE_FLAGS, featureResultEnabled, flagEnabled } from './featureFlags.ts';
+import {
+  FEATURE_FLAGS,
+  featureResultEnabled,
+  flagEnabled,
+  OPT_IN_FLAGS,
+  optInResultEnabled,
+} from './featureFlags.ts';
 
 test('unknown flag value means enabled', () => {
   assert.equal(flagEnabled(undefined), true);
@@ -23,4 +29,11 @@ test('flag result: not loaded or missing key means enabled, explicit off disable
   assert.equal(featureResultEnabled(undefined), true);
   assert.equal(featureResultEnabled({ enabled: true }), true);
   assert.equal(featureResultEnabled({ enabled: false }), false);
+});
+
+test('opt-in flag stays off until PostHog says it is on', () => {
+  assert.deepEqual([...OPT_IN_FLAGS], ['forbidden-times']);
+  assert.equal(optInResultEnabled(undefined), false);
+  assert.equal(optInResultEnabled({ enabled: false }), false);
+  assert.equal(optInResultEnabled({ enabled: true }), true);
 });
