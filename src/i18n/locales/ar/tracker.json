@@ -4,5 +4,9 @@
   "markedAsPrayed": "{{label}}، مُعلَّمة كمُصلّاة",
   "notMarked": "{{label}}، غير مُعلَّمة",
   "previousDay": "اليوم السابق",
-  "nextDay": "اليوم التالي"
+  "nextDay": "اليوم التالي",
+  "fastsToMakeUp": "أيام صيام للقضاء",
+  "madeUpOne": "قضيت يومًا",
+  "oneMore": "زيادة يوم",
+  "oneFewer": "إنقاص يوم"
 }

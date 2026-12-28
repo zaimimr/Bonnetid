@@ -4,6 +4,7 @@ import { Icon } from '@/components/icons';
 import { AppText, Card, EmptyState, ErrorState, Screen, Skeleton } from '@/components/ui';
 import { PrayerActionButton, PrayerStatusMark } from '@/components/prayer/PrayerStatusControl';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
+import { FastKazaCard } from '@/components/season/FastKazaCard';
 import { useClock } from '@/hooks/useClock';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
@@ -192,6 +193,8 @@ function TrackerScreen() {
             </Card>
           )}
         </View>
+
+        <FastKazaCard />
       </View>
     </Screen>
   );

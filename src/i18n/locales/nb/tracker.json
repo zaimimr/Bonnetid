@@ -4,5 +4,9 @@
   "markedAsPrayed": "{{label}}, markert som bedt",
   "notMarked": "{{label}}, ikke markert",
   "previousDay": "Forrige dag",
-  "nextDay": "Neste dag"
+  "nextDay": "Neste dag",
+  "fastsToMakeUp": "Faster å ta igjen",
+  "madeUpOne": "Tatt igjen én",
+  "oneMore": "Én mer",
+  "oneFewer": "Én mindre"
 }

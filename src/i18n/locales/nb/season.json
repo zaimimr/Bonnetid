@@ -59,5 +59,6 @@
   "ramadanBeginsTomorrow": "Ramadan begynner i morgen",
   "ramadanBeginsIn": "Ramadan begynner om {{days}} dager",
   "today": "i dag",
-  "byDate": "innen {{date}}"
+  "byDate": "innen {{date}}",
+  "didNotFastToday": "Fastet ikke i dag"
 }

@@ -4,5 +4,9 @@
   "markedAsPrayed": "{{label}}, marked as prayed",
   "notMarked": "{{label}}, not marked",
   "previousDay": "Previous day",
-  "nextDay": "Next day"
+  "nextDay": "Next day",
+  "fastsToMakeUp": "Fasts to make up",
+  "madeUpOne": "Made up one",
+  "oneMore": "One more",
+  "oneFewer": "One fewer"
 }
