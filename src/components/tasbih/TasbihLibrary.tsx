@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useNavigation, useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { useNow } from '@/hooks/useNow';
-import { AppText, Button, Screen, SectionHeader } from '@/components/ui';
+import { AppText, Button, Screen, SectionHeader, mirrored } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import {
   AFTER_PRAYER_ID,
@@ -142,13 +142,14 @@ function StatsCard() {
           />
         ))}
       </View>
-      <Icon name="caret-right" size={16} color={theme.colors.textMuted} />
+      <Icon name="caret-right" size={16} color={theme.colors.textMuted} style={mirrored} />
     </Pressable>
   );
 }
 
 function FreeCountRow({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
+  const goal = useTasbihStore((store) => store.freeGoal);
   return (
     <Pressable
       onPress={onPress}
@@ -168,10 +169,10 @@ function FreeCountRow({ onPress }: { onPress: () => void }) {
       <AppText size="lg" weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
         {t('tasbih.freeCount')}
       </AppText>
-      <AppText size="sm" tone="textMuted">
-        {t('tasbih.noGoal')}
+      <AppText size="sm" tone="textMuted" tabular>
+        {goal === null ? t('tasbih.noGoal') : t('tasbih.goalValue', { goal })}
       </AppText>
-      <Icon name="caret-right" size={16} color={theme.colors.textMuted} />
+      <Icon name="caret-right" size={16} color={theme.colors.textMuted} style={mirrored} />
     </Pressable>
   );
 }
@@ -204,6 +205,8 @@ function SeriesCard({ series, onPress, onLongPress }: { series: TasbihSeries; on
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
+      accessibilityActions={onLongPress ? [{ name: 'longpress', label: t('tasbih.editSeries') }] : undefined}
+      onAccessibilityAction={onLongPress}
       style={({ pressed }) => ({
         gap: spacing.sm,
         padding: spacing.lg,

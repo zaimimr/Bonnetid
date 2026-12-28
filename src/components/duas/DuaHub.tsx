@@ -60,7 +60,7 @@ function CategoryTile({ category, onPress }: { category: DuaCategory; onPress: (
       rounded="xl"
       padding="md"
       onPress={onPress}
-      style={{ flex: 1, height: 150, overflow: 'hidden', gap: spacing.xxs }}>
+      style={{ flex: 1, minHeight: 150, overflow: 'hidden', gap: spacing.xxs }}>
       <DuaArt id={category.id} height={110} />
       <AppText weight="semibold">{category.title}</AppText>
       <AppText size="sm" tone="textMuted" tabular>

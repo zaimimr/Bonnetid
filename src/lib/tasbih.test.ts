@@ -9,6 +9,7 @@ import {
   MAX_TARGET,
   advance,
   dhikrIn,
+  hasDhikrInfo,
   phraseOf,
   ringBeads,
   ringKind,
@@ -123,4 +124,9 @@ test('long dhikr splits into matching colour-linked parts, short ones do not', (
   assert.equal(parts?.arabic.length, 2);
   assert.equal(parts?.transliteration.length, 2);
   assert.equal(linkedParts(DHIKR.subhanallah), null);
+});
+
+test('a dhikr without virtue or explanation text has no info to open', () => {
+  assert.equal(hasDhikrInfo('subhanallah'), true);
+  assert.equal(hasDhikrInfo('rabbi-inni-audhu-bika'), false);
 });

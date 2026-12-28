@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated
 import { Icon, type IconName } from '@/components/icons';
 import { AppText, Button } from '@/components/ui';
 import { t } from '@/lib/i18n';
-import { isFree } from '@/lib/tasbih';
+import { hasDhikrInfo, isFree } from '@/lib/tasbih';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, radius, spacing } from '@/theme/tokens';
 import { Completion } from './Completion';
@@ -80,7 +80,9 @@ export function TasbihCounter({ session, fromDuas = false }: { session: TasbihSe
       { text: t('tasbih.reset'), style: 'destructive', onPress: reset },
     ]);
   };
-  const label = target ? t('tasbih.countOf', { count: state.count, target }) : t('tasbih.count', { count: state.count });
+  const counted = target ? t('tasbih.countOf', { count: state.count, target }) : t('tasbih.count', { count: state.count });
+  const label = dhikr ? `${t(`tasbih.names.${dhikr}`)}, ${counted}` : counted;
+  const openInfo = dhikr && hasDhikrInfo(dhikr) ? () => setInfoOpen(true) : undefined;
 
   return (
     <>
@@ -108,10 +110,10 @@ export function TasbihCounter({ session, fromDuas = false }: { session: TasbihSe
           }}>
           <ResumeBanner session={session} />
           {!free ? (
-            <PhaseStrip session={session} onInfo={dhikr ? () => setInfoOpen(true) : undefined} />
-          ) : dhikr ? (
+            <PhaseStrip session={session} onInfo={openInfo} />
+          ) : openInfo ? (
             <View style={{ alignItems: 'flex-end' }}>
-              <InfoButton onPress={() => setInfoOpen(true)} />
+              <InfoButton onPress={openInfo} />
             </View>
           ) : null}
           <Pressable

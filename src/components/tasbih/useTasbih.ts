@@ -134,29 +134,33 @@ export function useTasbih(seriesId: string, resumeNow = false) {
   const setGoal = useCallback(
     (goal: TasbihGoal) => {
       setFreeGoal(goal);
-      setState((current) =>
-        current.done || (goal !== null && current.count >= goal) ? initialTasbih(FREE_ID, goal) : { ...current, goal },
-      );
+      const restart = state.done || (goal !== null && state.count >= goal);
+      if (restart) forget();
+      setState(restart ? initialTasbih(FREE_ID, goal) : { ...state, goal });
     },
-    [setFreeGoal],
+    [state, setFreeGoal],
   );
 
   const setFreeDhikr = useCallback(
     (dhikr: DhikrId) => {
+      if (dhikr === freeDhikr) return;
       setStoredFreeDhikr(dhikr);
+      forget();
       setOffer(null);
       setState((current) => initialTasbih(FREE_ID, current.goal));
     },
-    [setStoredFreeDhikr],
+    [freeDhikr, setStoredFreeDhikr],
   );
 
   const jump = useCallback(
     (step: number) => {
       Haptics.selectionAsync().catch(() => {});
+      const next = jumpTo(state, step, steps);
+      if (!shouldSave(next)) forget();
       setOffer(null);
-      setState((current) => jumpTo(current, step, steps));
+      setState(next);
     },
-    [steps],
+    [state, steps],
   );
 
   const resumeOffer =
