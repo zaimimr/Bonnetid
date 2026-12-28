@@ -7,6 +7,7 @@ import { Icon, type IconName } from '@/components/icons';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { t } from '@/lib/i18n';
 import { AppText, Button, Card, Divider, ListRow, Screen } from '@/components/ui';
+import { IrnSourceLine } from '@/components/prayer/IrnSourceLine';
 import { PrayerIcon } from '@/components/prayer/PrayerIcon';
 import { useLocations, useMosques } from '@/api/queries';
 import type { ApiLocation } from '@/api/types';
@@ -297,27 +298,7 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
           size="lg"
           fullWidth
         />
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: spacing.sm,
-          }}>
-          <Image
-            source={
-              theme.scheme === 'dark'
-                ? require('../../../assets/images/irn-logo-dark.png')
-                : require('../../../assets/images/irn-logo.png')
-            }
-            style={{ width: 16, height: 18 }}
-            contentFit="contain"
-            accessible={false}
-          />
-          <AppText size="sm" tone="textSecondary">
-            {t('onboarding.prayerTimesFromThe')}
-          </AppText>
-        </View>
+        <IrnSourceLine />
       </Animated.View>
     </View>
   );
