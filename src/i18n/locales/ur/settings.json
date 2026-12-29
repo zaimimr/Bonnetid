@@ -28,7 +28,7 @@
   "arafah": "عرفہ",
   "theEveningBefore9th": "9 ذوالحجہ سے پہلے کی شام",
   "otherSpecialDays": "دیگر خاص دن",
-  "theReminderArrivesAt": "یاد دہانی ایک دن پہلے شام {{EVENING_REMINDER_CLOCK}} بجے آتی ہے۔ چاند نظر آنے کے مطابق تاریخیں بدل سکتی ہیں۔",
+  "theReminderArrivesAt": "یاد دہانی ایک دن پہلے شام {{EVENING_REMINDER_CLOCK}} بجے آتی ہے۔",
   "fix": "ٹھیک کریں",
   "allowed": "اجازت ہے",
   "notAllowed": "اجازت نہیں",

@@ -27,7 +27,7 @@
   "minutesBeforeFajr": "{{SUHOOR_REMINDER_MINUTES}} daqiiqo ka hor Fajr",
   "arafah": "Carafo",
   "theEveningBefore9th": "Fiidka ka horreeya 9-ka Dhul Hijjah",
-  "theReminderArrivesAt": "Xusuusintu waxay imanaysaa {{EVENING_REMINDER_CLOCK}} fiidka ka horreeya. Taariikhuhu waxay isla beddeli karaan aragtida bisha.",
+  "theReminderArrivesAt": "Xusuusintu waxay imanaysaa {{EVENING_REMINDER_CLOCK}} fiidka ka horreeya.",
   "fix": "Sax",
   "allowed": "La oggol yahay",
   "notAllowed": "Lama oggola",

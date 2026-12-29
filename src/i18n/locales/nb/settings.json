@@ -28,7 +28,7 @@
   "arafah": "Arafah",
   "theEveningBefore9th": "Kvelden før den 9. Dhul Hijjah",
   "otherSpecialDays": "Andre merkedager",
-  "theReminderArrivesAt": "Påminnelsen kommer kl. {{EVENING_REMINDER_CLOCK}} kvelden før. Datoene kan flytte seg ved månesikting.",
+  "theReminderArrivesAt": "Påminnelsen kommer kl. {{EVENING_REMINDER_CLOCK}} kvelden før.",
   "fix": "Fiks",
   "allowed": "Tillatt",
   "notAllowed": "Ikke tillatt",

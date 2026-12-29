@@ -28,7 +28,7 @@
   "arafah": "عرفة",
   "theEveningBefore9th": "عشية التاسع من ذي الحجة",
   "otherSpecialDays": "مناسبات أخرى",
-  "theReminderArrivesAt": "يصل التذكير الساعة {{EVENING_REMINDER_CLOCK}} مساء اليوم السابق. قد تتغير التواريخ بحسب رؤية الهلال.",
+  "theReminderArrivesAt": "يصل التذكير الساعة {{EVENING_REMINDER_CLOCK}} مساء اليوم السابق.",
   "fix": "إصلاح",
   "allowed": "مسموح",
   "notAllowed": "غير مسموح",

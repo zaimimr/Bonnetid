@@ -27,7 +27,7 @@
   "minutesBeforeFajr": "{{SUHOOR_REMINDER_MINUTES}} minuta para Fajr",
   "arafah": "Arafati",
   "theEveningBefore9th": "Mbrëmjen para 9 Dhul Hijjah",
-  "theReminderArrivesAt": "Kujtesa vjen në orën {{EVENING_REMINDER_CLOCK}} mbrëmjen para. Datat mund të ndryshojnë me shikimin e hënës.",
+  "theReminderArrivesAt": "Kujtesa vjen në orën {{EVENING_REMINDER_CLOCK}} mbrëmjen para.",
   "fix": "Rregullo",
   "allowed": "Lejohet",
   "notAllowed": "Nuk lejohet",

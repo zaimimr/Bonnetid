@@ -28,7 +28,7 @@
   "arafah": "Arefe",
   "theEveningBefore9th": "9 Zilhicce'den önceki akşam",
   "otherSpecialDays": "Diğer özel günler",
-  "theReminderArrivesAt": "Hatırlatıcı bir önceki akşam saat {{EVENING_REMINDER_CLOCK}} olduğunda gelir. Tarihler hilalin görülmesine göre değişebilir.",
+  "theReminderArrivesAt": "Hatırlatıcı bir önceki akşam saat {{EVENING_REMINDER_CLOCK}} olduğunda gelir.",
   "fix": "Düzelt",
   "allowed": "İzin verildi",
   "notAllowed": "İzin verilmedi",

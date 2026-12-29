@@ -28,7 +28,7 @@
   "arafah": "Arafah",
   "theEveningBefore9th": "The evening before 9th Dhul Hijjah",
   "otherSpecialDays": "Other special days",
-  "theReminderArrivesAt": "The reminder arrives at {{EVENING_REMINDER_CLOCK}} the evening before. Dates may shift with the moon sighting.",
+  "theReminderArrivesAt": "The reminder arrives at {{EVENING_REMINDER_CLOCK}} the evening before.",
   "fix": "Fix",
   "allowed": "Allowed",
   "notAllowed": "Not allowed",
