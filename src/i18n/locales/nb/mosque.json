@@ -57,7 +57,13 @@
   "chooseAsMyMosque": "Velg {{mosqueName}} som min moské",
   "chooseAsMyMosque2": "Velg som min moské",
   "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
+<<<<<<< HEAD
   "myJumuahMosque": "Min Jumuah-moské",
   "chooseForJumuah": "Velg {{mosqueName}} for Jumuah",
   "chooseForJumuah2": "Velg for Jumuah"
+||||||| ecd2b12
+  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her"
+=======
+  "addToCalendar": "Legg til i kalender"
+>>>>>>> issues/calendar-export
 }

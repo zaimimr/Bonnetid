@@ -57,7 +57,13 @@
   "chooseAsMyMosque": "Choose {{mosqueName}} as my mosque",
   "chooseAsMyMosque2": "Choose as my mosque",
   "noJumuahMosques": "No mosques with Jumuah times here",
+<<<<<<< HEAD
   "myJumuahMosque": "My Jumuah mosque",
   "chooseForJumuah": "Choose {{mosqueName}} for Jumuah",
   "chooseForJumuah2": "Choose for Jumuah"
+||||||| ecd2b12
+  "noJumuahMosques": "No mosques with Jumuah times here"
+=======
+  "addToCalendar": "Add to calendar"
+>>>>>>> issues/calendar-export
 }

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   fetchHijriYear,
   fetchLocations,
@@ -25,6 +25,17 @@ function hijriYearOptions(year: number) {
   };
 }
 
+function prayerTimesOptions(queryClient: QueryClient, locationIso: string, year: number, month: number) {
+  return {
+    queryKey: ['prayertimes', locationIso, year, month] as const,
+    queryFn: async () => {
+      const hijri = await queryClient.ensureQueryData(hijriYearOptions(year));
+      return fetchPrayerTimes(locationIso, year, month, hijri);
+    },
+    gcTime: 60 * DAY,
+  };
+}
+
 export function useLocations() {
   return useQuery({
     queryKey: ['locations'],
@@ -42,15 +53,19 @@ export function usePrayerTimes(
 ) {
   const queryClient = useQueryClient();
   return useQuery({
-    queryKey: ['prayertimes', locationIso, year, month],
-    queryFn: async () => {
-      const hijri = await queryClient.ensureQueryData(hijriYearOptions(year));
-      return fetchPrayerTimes(locationIso, year, month, hijri);
-    },
+    ...prayerTimesOptions(queryClient, locationIso, year, month),
     staleTime: (query) => (query.state.data?.length ? 3 * DAY : HOUR),
-    gcTime: 60 * DAY,
     enabled: options?.enabled ?? true,
   });
+}
+
+export function usePrayerTimesLoader() {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (locationIso: string, year: number, month: number) =>
+      queryClient.ensureQueryData(prayerTimesOptions(queryClient, locationIso, year, month)),
+    [queryClient],
+  );
 }
 
 export function useMosques(options?: { enabled?: boolean }) {
