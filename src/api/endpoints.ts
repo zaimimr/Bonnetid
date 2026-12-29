@@ -371,19 +371,15 @@ export async function fetchJamatChangedSince(orgNr: string, since: string | null
 }
 
 export async function fetchMosqueKhutbahs(orgNr: string): Promise<Khutbah[]> {
-  try {
-    const { data, error } = await supabase
-      .from('mosque_khutbah')
-      .select(KHUTBAH_COLUMNS)
-      .eq('mosque_id', orgNr)
-      .eq('published', true)
-      .order('khutbah_date', { ascending: false })
-      .limit(KHUTBAH_LIMIT);
-    if (error || !data) return [];
-    return khutbahList(data as unknown as KhutbahRow[], language());
-  } catch {
-    return [];
-  }
+  const { data, error } = await supabase
+    .from('mosque_khutbah')
+    .select(KHUTBAH_COLUMNS)
+    .eq('mosque_id', orgNr)
+    .eq('published', true)
+    .order('khutbah_date', { ascending: false })
+    .limit(KHUTBAH_LIMIT);
+  if (error) throw error;
+  return khutbahList(data as unknown as KhutbahRow[], language());
 }
 
 export async function fetchHijriYear(year: number): Promise<HijriDay[]> {

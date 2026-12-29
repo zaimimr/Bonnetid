@@ -98,7 +98,7 @@ test('the list is newest first whatever order the rows come in', () => {
   assert.deepEqual(list.map((khutbah) => khutbah.id), ['3', '2', '1']);
 });
 
-test('one entry per Friday: app language first, then nb, then whatever exists', () => {
+test('one language per Friday: app language first, then nb, then whatever exists', () => {
   const rows = [
     row({ id: 1, khutbah_date: '2027-01-08', language: 'ar' }),
     row({ id: 2, khutbah_date: '2027-01-08', language: 'nb' }),
@@ -108,6 +108,18 @@ test('one entry per Friday: app language first, then nb, then whatever exists', 
   assert.deepEqual(khutbahList(rows, 'ur').map((khutbah) => khutbah.id), ['3', '4']);
   assert.deepEqual(khutbahList(rows, 'en').map((khutbah) => khutbah.id), ['2', '4']);
   assert.deepEqual(khutbahList(rows, 'ar').map((khutbah) => khutbah.id), ['1', '4']);
+});
+
+test('two khutbahs on the same Friday in the same language both show, in the order they came', () => {
+  const rows = [
+    row({ id: 1, khutbah_date: '2027-01-08', language: 'nb', title: 'Første Jumuah' }),
+    row({ id: 2, khutbah_date: '2027-01-08', language: 'en' }),
+    row({ id: 3, khutbah_date: '2027-01-08', language: 'nb', title: 'Andre Jumuah' }),
+    row({ id: 4, khutbah_date: '2027-01-15', language: 'nb' }),
+  ];
+  assert.deepEqual(khutbahList(rows, 'nb').map((khutbah) => khutbah.id), ['4', '1', '3']);
+  assert.deepEqual(khutbahList(rows, 'en').map((khutbah) => khutbah.id), ['4', '2']);
+  assert.deepEqual(khutbahList(rows, 'ur').map((khutbah) => khutbah.id), ['4', '1', '3']);
 });
 
 test('invalid rows do not reach the list', () => {

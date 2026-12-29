@@ -46,8 +46,10 @@ const BACK = t('navigation.back');
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error, query) =>
-      trackError(error, 'react-query', { queryKey: JSON.stringify(query.queryKey) }),
+    onError: (error, query) => {
+      if (query.queryKey[0] === 'mosque-khutbah') return;
+      trackError(error, 'react-query', { queryKey: JSON.stringify(query.queryKey) });
+    },
   }),
   defaultOptions: {
     queries: {

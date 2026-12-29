@@ -73,16 +73,17 @@ function languageRank(khutbah: Khutbah, language: string): number {
 }
 
 export function khutbahList(rows: KhutbahRow[], language: string): Khutbah[] {
-  const byDate = new Map<string, Khutbah>();
+  const byDate = new Map<string, Khutbah[]>();
   for (const row of rows) {
     const khutbah = toKhutbah(row);
     if (!khutbah) continue;
     const current = byDate.get(khutbah.date);
-    if (!current || languageRank(khutbah, language) < languageRank(current, language)) {
-      byDate.set(khutbah.date, khutbah);
-    }
+    const rank = languageRank(khutbah, language);
+    const currentRank = current ? languageRank(current[0], language) : Infinity;
+    if (rank < currentRank) byDate.set(khutbah.date, [khutbah]);
+    else if (rank === currentRank) current?.push(khutbah);
   }
-  return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
+  return [...byDate.values()].flat().sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function khutbahDate(khutbah: Khutbah): Date {
