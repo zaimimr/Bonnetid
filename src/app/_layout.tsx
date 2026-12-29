@@ -354,6 +354,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="death-notices"
+          options={{
+            headerShown: true,
+            title: t('more.deathNotices.title'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="feedback"
           options={{
             headerShown: true,

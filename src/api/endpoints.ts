@@ -1,9 +1,15 @@
+import {
+  DEATH_NOTICE_COLUMNS,
+  DEATH_NOTICE_TABLE,
+  toDeathNotices,
+  type DeathNoticeRow,
+} from '@/lib/deathNotices';
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
 import { language } from '@/lib/i18n';
 import { vippsNumberFrom, vippsUrlFrom } from '@/lib/mosqueDonations';
 import { mosqueDisplayName } from '@/lib/mosqueName';
 import { supabase } from './supabase';
-import type { ApiLocation, HijriDay, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
+import type { ApiLocation, DeathNotice, HijriDay, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
@@ -379,4 +385,17 @@ export async function fetchHijriYear(year: number): Promise<HijriDay[]> {
   if (days.error) throw days.error;
 
   return days.data.map((row) => toHijriDay(row, HIJRI_META));
+}
+
+export async function fetchDeathNotices(): Promise<DeathNotice[]> {
+  const { data, error } = await supabase
+    .from(DEATH_NOTICE_TABLE)
+    .select(DEATH_NOTICE_COLUMNS)
+    .eq('published', true)
+    .eq('consent_confirmed', true)
+    .gt('expires_at', new Date().toISOString())
+    .order('id', { ascending: false });
+  if (error) throw error;
+
+  return toDeathNotices(data as unknown as DeathNoticeRow[]);
 }

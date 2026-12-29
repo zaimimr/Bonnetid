@@ -92,3 +92,18 @@ export type HijriDay = {
   hijri_date: string;
   special_date_name: string | null;
 };
+
+export type DeathNotice = {
+  id: number;
+  mosque_id: string | null;
+  location_iso: string | null;
+  name: string;
+  age: number | null;
+  janazah_at: string | null;
+  janazah_place: string | null;
+  burial_place: string | null;
+  contact_name: string | null;
+  contact_phone: string | null;
+  message: string | null;
+  expires_at: string;
+};

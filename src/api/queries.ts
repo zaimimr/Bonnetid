@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  fetchDeathNotices,
   fetchHijriYear,
   fetchLocations,
   fetchMosque,
@@ -9,7 +10,7 @@ import {
   fetchPrayerTimes,
 } from './endpoints';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
-import type { HijriDay } from './types';
+import type { DeathNotice, HijriDay } from './types';
 
 const MOSQUE_CACHE_VERSION = 'jamat-updated-v1';
 
@@ -136,4 +137,24 @@ export function useHijriMonthDays(
     isError: first.isError || (spansYears && last.isError),
     refetch,
   };
+}
+
+const DEATH_NOTICES_KEY = ['death-notices'] as const;
+
+export function useDeathNotices(options: { enabled: boolean }) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: DEATH_NOTICES_KEY,
+    queryFn: async (): Promise<DeathNotice[]> => {
+      try {
+        return await fetchDeathNotices();
+      } catch {
+        return queryClient.getQueryData<DeathNotice[]>(DEATH_NOTICES_KEY) ?? [];
+      }
+    },
+    staleTime: HOUR,
+    gcTime: DAY,
+    retry: false,
+    enabled: options.enabled,
+  });
 }

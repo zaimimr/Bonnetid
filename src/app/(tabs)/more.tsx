@@ -7,6 +7,7 @@ import { AppText, Badge, Card, Divider, enterUp, ListRow, Screen } from '@/compo
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 import { FEATURES, useAvailableFeatures } from '@/components/customization/features';
+import { useOptInFeature } from '@/hooks/useFeature';
 import { useSupportThread } from '@/hooks/useSupportThread';
 import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
 import { t } from '@/lib/i18n';
@@ -22,6 +23,7 @@ export default function MoreScreen() {
   const isFocused = useIsFocused();
   const support = useSupportThread(isFocused);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const deathNotices = useOptInFeature('death-notices');
   const tiles: { key: string; icon: IconName; label: string; onPress: () => void }[] = [
     ...available.map((id) => ({
       key: id,
@@ -80,6 +82,18 @@ export default function MoreScreen() {
 
       <View style={{ flexGrow: 1, minHeight: spacing.xl }} />
       <Card padding="sm" rounded="xl">
+        {deathNotices && (
+          <>
+            <ListRow
+              title={t('more.deathNotices.title')}
+              leading={<Icon name="star-and-crescent" size={20} color={theme.colors.primary} />}
+              chevron
+              onPress={() => router.push('/death-notices')}
+              style={ROW}
+            />
+            <Divider />
+          </>
+        )}
         <ListRow
           title={t('more.explore')}
           leading={<Icon name="compass" size={20} color={theme.colors.primary} />}
