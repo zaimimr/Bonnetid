@@ -68,6 +68,7 @@ export function ListRow({
       <Pressable
         onPress={onPress}
         hitSlop={hitSlop}
+        accessibilityRole="button"
         style={({ pressed }) => [rowStyle, pressed && { opacity: opacity.pressed }, style]}>
         {content}
       </Pressable>

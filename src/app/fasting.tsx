@@ -1,12 +1,12 @@
 import { Fragment, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icons';
 import {
   AppText,
   Button,
   Card,
   Divider,
-  IconButton,
   ListRow,
   Screen,
   SectionHeader,
@@ -15,7 +15,14 @@ import {
 import { RamadanFastGrid } from '@/components/season/RamadanFastGrid';
 import { useNow } from '@/hooks/useNow';
 import { useRamadanFasts } from '@/hooks/useRamadanFasts';
-import { MAX_EARLIER_FASTS, hasMadeUpOn, owedFasts, recentDays } from '@/lib/fastKaza';
+import {
+  MAX_EARLIER_FASTS,
+  earlierLeft,
+  hasMadeUpOn,
+  owedFasts,
+  recentDays,
+  shiftIsoDay,
+} from '@/lib/fastKaza';
 import { formatGregorianLong } from '@/lib/hijri';
 import { t, tCount } from '@/lib/i18n';
 import { useFastKaza } from '@/store/fastKaza';
@@ -26,6 +33,8 @@ const ROW = { paddingHorizontal: spacing.md } as const;
 const STEP_SIZE = 40;
 const COUNT_WIDTH = 44;
 const STEP_FONT_SCALE = 1.2;
+const REMOVE_HIT_SIZE = 44;
+const REMOVE_ICON_SIZE = 16;
 
 function longDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number);
@@ -34,15 +43,24 @@ function longDate(isoDate: string): string {
 
 export default function FastingScreen() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const now = useNow();
   const fasts = useRamadanFasts(now);
   const kaza = useFastKaza((state) => state.kaza);
   const madeUp = useFastKaza((state) => state.madeUp);
   const removeMadeUp = useFastKaza((state) => state.removeMadeUp);
-  const setEarlier = useFastKaza((state) => state.setEarlier);
+  const stepEarlier = useFastKaza((state) => state.stepEarlier);
   const [adding, setAdding] = useState(false);
 
   const owed = owedFasts(kaza);
+  const earlier = earlierLeft(kaza);
+  const yesterdayIso = shiftIsoDay(fasts.todayIso, -1);
+  const dayLabel = (isoDate: string) =>
+    isoDate === fasts.todayIso
+      ? t('tracker.today')
+      : isoDate === yesterdayIso
+        ? t('tracker.yesterday')
+        : longDate(isoDate);
   const ramadanDays = fasts.days.map((day) => day.isoDate);
   const canMakeUpToday =
     owed > 0 && !hasMadeUpOn(kaza, fasts.todayIso) && !ramadanDays.includes(fasts.todayIso);
@@ -50,24 +68,16 @@ export default function FastingScreen() {
   const addable = recentDays(kaza, fasts.todayIso).filter((day) => !ramadanDays.includes(day));
 
   return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <Screen scroll edges={[]}>
-      <View style={{ marginTop: spacing.lg, gap: spacing.md }}>
-        <AppText size="xxl" weight="bold" heading>
-          {owed > 0 ? tCount('tracker.daysOwed', owed) : t('tracker.noDaysOwed')}
-        </AppText>
-        {canMakeUpToday && (
-          <Button
-            label={t('tracker.fastedToday')}
-            fullWidth
-            onPress={() => madeUp(fasts.todayIso)}
-          />
-        )}
-      </View>
+      <AppText size="xxl" weight="bold" heading style={{ marginTop: spacing.lg }}>
+        {owed > 0 ? tCount('tracker.daysOwed', owed) : t('tracker.noDaysOwed')}
+      </AppText>
 
       {fasts.days.length > 0 && (
         <>
           <SectionHeader title={t('tracker.ramadanYear', { year: fasts.hijriYear })} />
-          <Card rounded="xl" padding="lg">
+          <Card rounded="xl" padding="md">
             <RamadanFastGrid days={fasts.days} todayIso={fasts.todayIso} />
           </Card>
         </>
@@ -86,11 +96,23 @@ export default function FastingScreen() {
                     <Icon name="check-circle" weight="fill" size={20} color={theme.colors.primary} />
                   }
                   trailing={
-                    <IconButton
-                      name="x"
-                      accessibilityLabel={t('tracker.removeDate', { date: longDate(isoDate) })}
+                    <Pressable
                       onPress={() => removeMadeUp(isoDate)}
-                    />
+                      accessibilityRole="button"
+                      accessibilityLabel={t('tracker.removeDate', { date: longDate(isoDate) })}
+                      style={({ pressed }) => [
+                        {
+                          width: REMOVE_HIT_SIZE,
+                          height: REMOVE_HIT_SIZE,
+                          marginVertical: -spacing.md,
+                          marginEnd: -spacing.md,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        },
+                        pressed && { opacity: opacity.pressed },
+                      ]}>
+                      <Icon name="x" size={REMOVE_ICON_SIZE} color={theme.colors.textMuted} />
+                    </Pressable>
                   }
                   style={ROW}
                 />
@@ -126,8 +148,8 @@ export default function FastingScreen() {
           <StepButton
             glyph="−"
             accessibilityLabel={t('tracker.oneFewer')}
-            disabled={kaza.earlier <= 0}
-            onPress={() => setEarlier(kaza.earlier - 1)}
+            disabled={earlier <= 0}
+            onPress={() => stepEarlier(-1)}
           />
           <AppText
             size="lg"
@@ -136,13 +158,13 @@ export default function FastingScreen() {
             align="center"
             maxFontSizeMultiplier={STEP_FONT_SCALE}
             style={{ minWidth: COUNT_WIDTH }}>
-            {kaza.earlier}
+            {earlier}
           </AppText>
           <StepButton
             glyph="+"
             accessibilityLabel={t('tracker.oneMore')}
             disabled={kaza.earlier >= MAX_EARLIER_FASTS}
-            onPress={() => setEarlier(kaza.earlier + 1)}
+            onPress={() => stepEarlier(1)}
           />
         </View>
       </Card>
@@ -150,9 +172,9 @@ export default function FastingScreen() {
       <Sheet visible={adding} onClose={() => setAdding(false)} title={t('tracker.addDay')}>
         {addable.map((isoDate, index) => (
           <Fragment key={isoDate}>
-            {index > 0 && <Divider />}
+            {index > 0 && <Divider inset={0} />}
             <ListRow
-              title={longDate(isoDate)}
+              title={dayLabel(isoDate)}
               onPress={() => {
                 madeUp(isoDate);
                 setAdding(false);
@@ -162,6 +184,24 @@ export default function FastingScreen() {
         ))}
       </Sheet>
     </Screen>
+      {canMakeUpToday && (
+        <View
+          style={{
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md,
+            paddingBottom: insets.bottom + spacing.md,
+            backgroundColor: theme.colors.surface,
+            borderTopWidth: 1,
+            borderTopColor: theme.colors.border,
+          }}>
+          <Button
+            label={t('tracker.fastedToday')}
+            fullWidth
+            onPress={() => madeUp(fasts.todayIso)}
+          />
+        </View>
+      )}
+    </View>
   );
 }
 

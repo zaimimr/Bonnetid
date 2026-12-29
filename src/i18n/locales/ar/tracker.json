@@ -30,5 +30,8 @@
   "daysLabel": "الأيام",
   "addDay": "إضافة يوم",
   "removeDate": "إزالة {{date}}",
-  "fastDayMadeUp": "اليوم {{day}}، تم قضاؤه"
+  "fastDayMadeUp": "اليوم {{day}}، تم قضاؤه",
+  "fastingBody": "تابع أيام الصيام التي عليك قضاؤها.",
+  "tapDaysNotFasted": "اضغط على الأيام التي لم تصمها",
+  "yesterday": "أمس"
 }

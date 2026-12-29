@@ -28,7 +28,7 @@ export function useRamadanFasts(now: Date): RamadanFasts {
     { enabled: hijriYear != null },
   );
   const kaza = useFastKaza((state) => state.kaza);
-  const applyExempt = useFastKaza((state) => state.applyExempt);
+  const syncRamadan = useFastKaza((state) => state.syncRamadan);
   const exemptSince = useExemptSince();
 
   const ramadanDays = useMemo(
@@ -44,12 +44,12 @@ export function useRamadanFasts(now: Date): RamadanFasts {
 
   useEffect(() => {
     if (ramadanDays.length === 0) return;
-    applyExempt(
+    syncRamadan(
       ramadanDays.map((day) => day.isoDate),
       exemptSince,
       todayIso,
     );
-  }, [ramadanDays, exemptSince, todayIso, applyExempt]);
+  }, [ramadanDays, exemptSince, todayIso, syncRamadan]);
 
   const days = useMemo(
     () => ramadanFastDays(kaza, ramadanDays, todayIso),

@@ -46,8 +46,31 @@ export function owedFasts(kaza: FastKaza): number {
 }
 
 export function madeUpDays(kaza: FastKaza): string[] {
-  const credits = Math.max(0, kaza.madeUp.length - kaza.earlier);
-  return kaza.notFasted.slice(0, credits);
+  return kaza.notFasted.slice(0, kaza.madeUp.length);
+}
+
+function paidFromEarlier(kaza: FastKaza): number {
+  return Math.max(0, kaza.madeUp.length - kaza.notFasted.length);
+}
+
+export function earlierLeft(kaza: FastKaza): number {
+  return Math.max(0, kaza.earlier - paidFromEarlier(kaza));
+}
+
+export function stepEarlier(kaza: FastKaza, delta: number): FastKaza {
+  const paid = paidFromEarlier(kaza);
+  const next = clampEarlier(Math.max(paid, Math.max(kaza.earlier, paid) + delta));
+  return next === kaza.earlier ? kaza : { ...kaza, earlier: next };
+}
+
+export function foldEarlierRamadans(kaza: FastKaza, firstRamadanDay: string): FastKaza {
+  const older = kaza.notFasted.filter((day) => day < firstRamadanDay);
+  if (older.length === 0) return kaza;
+  return {
+    ...kaza,
+    notFasted: kaza.notFasted.filter((day) => day >= firstRamadanDay),
+    earlier: clampEarlier(kaza.earlier + older.length),
+  };
 }
 
 export function fastAnswer(kaza: FastKaza, isoDate: string): FastAnswer {
@@ -67,11 +90,6 @@ export function setFastDay(kaza: FastKaza, isoDate: string, fasted: boolean): Fa
 
 export function toggleFastDay(kaza: FastKaza, isoDate: string): FastKaza {
   return setFastDay(kaza, isoDate, kaza.notFasted.includes(isoDate));
-}
-
-export function setEarlier(kaza: FastKaza, earlier: number): FastKaza {
-  const next = clampEarlier(earlier);
-  return next === kaza.earlier ? kaza : { ...kaza, earlier: next };
 }
 
 export function hasMadeUpOn(kaza: FastKaza, isoDate: string): boolean {
@@ -138,9 +156,16 @@ export function recentDays(kaza: FastKaza, todayIso: string, count: number = REC
   );
 }
 
-export function dayAndMonth(isoDate: string): string {
+const SLASH_DATE_LANGUAGES = ['en', 'ar', 'ur'];
+
+export function dayAndMonth(isoDate: string, language: string): string {
   const [, month, day] = isoDate.split('-').map(Number);
-  return `${day}.${month}.`;
+  return SLASH_DATE_LANGUAGES.includes(language) ? `${day}/${month}` : `${day}.${month}`;
+}
+
+export function weekdayIndex(isoDate: string): number {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
 }
 
 function isoDays(value: unknown): string[] {

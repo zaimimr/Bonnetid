@@ -28,5 +28,8 @@
   "daysLabel": "Dager",
   "addDay": "Legg til dag",
   "removeDate": "Fjern {{date}}",
-  "fastDayMadeUp": "Dag {{day}}, tatt igjen"
+  "fastDayMadeUp": "Dag {{day}}, tatt igjen",
+  "fastingBody": "Hold oversikt over fastedager du skal ta igjen.",
+  "tapDaysNotFasted": "Trykk på dagene du ikke fastet",
+  "yesterday": "I går"
 }

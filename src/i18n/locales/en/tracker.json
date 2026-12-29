@@ -28,5 +28,8 @@
   "daysLabel": "Days",
   "addDay": "Add day",
   "removeDate": "Remove {{date}}",
-  "fastDayMadeUp": "Day {{day}}, made up"
+  "fastDayMadeUp": "Day {{day}}, made up",
+  "fastingBody": "Keep track of fasting days to make up.",
+  "tapDaysNotFasted": "Tap the days you did not fast",
+  "yesterday": "Yesterday"
 }

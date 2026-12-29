@@ -45,7 +45,7 @@ export default function MoreScreen() {
     })),
     {
       key: 'fasting',
-      icon: 'moon',
+      icon: 'lantern',
       label: t('tracker.fasting'),
       onPress: () => {
         track('more_feature_opened', { feature: 'fasting' });

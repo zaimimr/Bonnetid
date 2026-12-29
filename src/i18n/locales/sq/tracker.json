@@ -28,5 +28,8 @@
   "daysLabel": "Ditë",
   "addDay": "Shto ditë",
   "removeDate": "Hiq {{date}}",
-  "fastDayMadeUp": "Dita {{day}}, kompensuar"
+  "fastDayMadeUp": "Dita {{day}}, kompensuar",
+  "fastingBody": "Mbaj shënim ditët e agjërimit për t'u kompensuar.",
+  "tapDaysNotFasted": "Prek ditët që nuk agjërove",
+  "yesterday": "Dje"
 }

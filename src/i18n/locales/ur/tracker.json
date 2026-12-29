@@ -28,5 +28,8 @@
   "daysLabel": "دن",
   "addDay": "دن شامل کریں",
   "removeDate": "{{date}} ہٹائیں",
-  "fastDayMadeUp": "دن {{day}}، قضا ہو گیا"
+  "fastDayMadeUp": "دن {{day}}، قضا ہو گیا",
+  "fastingBody": "قضا روزوں کا حساب رکھیں۔",
+  "tapDaysNotFasted": "جن دنوں روزہ نہیں رکھا ان پر ٹیپ کریں",
+  "yesterday": "گزشتہ کل"
 }

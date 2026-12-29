@@ -38,8 +38,9 @@ export function useExploreItems(): ExploreItem[] {
       open: () => router.push(trackerEnabled ? '/tracker' : '/settings-tracker'),
     },
     fasting: {
-      icon: 'moon',
+      icon: 'lantern',
       title: t('tracker.fasting'),
+      body: t('tracker.fastingBody'),
       open: () => router.push('/fasting'),
     },
     widgets: {

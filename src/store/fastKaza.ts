@@ -4,39 +4,45 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   EMPTY_FAST_KAZA,
   applyExemptDays,
+  foldEarlierRamadans,
   owedFasts,
   parseFastKaza,
   recordMadeUp,
   removeMadeUp,
-  setEarlier,
   setFastDay,
+  stepEarlier,
   toggleFastDay,
   type FastKaza,
 } from '@/lib/fastKaza';
 
 type FastKazaState = {
   kaza: FastKaza;
-  setEarlier: (earlier: number) => void;
+  stepEarlier: (delta: number) => void;
   madeUp: (isoDate: string) => void;
   removeMadeUp: (isoDate: string) => void;
   toggleDay: (isoDate: string) => void;
   setDay: (isoDate: string, fasted: boolean) => void;
-  applyExempt: (ramadanDays: string[], exemptSince: string | null, todayIso: string) => void;
+  syncRamadan: (ramadanDays: string[], exemptSince: string | null, todayIso: string) => void;
 };
 
 export const useFastKaza = create<FastKazaState>()(
   persist(
     (set) => ({
       kaza: EMPTY_FAST_KAZA,
-      setEarlier: (earlier) => set((state) => ({ kaza: setEarlier(state.kaza, earlier) })),
+      stepEarlier: (delta) => set((state) => ({ kaza: stepEarlier(state.kaza, delta) })),
       madeUp: (isoDate) => set((state) => ({ kaza: recordMadeUp(state.kaza, isoDate) })),
       removeMadeUp: (isoDate) => set((state) => ({ kaza: removeMadeUp(state.kaza, isoDate) })),
       toggleDay: (isoDate) => set((state) => ({ kaza: toggleFastDay(state.kaza, isoDate) })),
       setDay: (isoDate, fasted) =>
         set((state) => ({ kaza: setFastDay(state.kaza, isoDate, fasted) })),
-      applyExempt: (ramadanDays, exemptSince, todayIso) =>
+      syncRamadan: (ramadanDays, exemptSince, todayIso) =>
         set((state) => {
-          const kaza = applyExemptDays(state.kaza, ramadanDays, exemptSince, todayIso);
+          const kaza = applyExemptDays(
+            ramadanDays.length > 0 ? foldEarlierRamadans(state.kaza, ramadanDays[0]) : state.kaza,
+            ramadanDays,
+            exemptSince,
+            todayIso,
+          );
           return kaza === state.kaza ? state : { kaza };
         }),
     }),

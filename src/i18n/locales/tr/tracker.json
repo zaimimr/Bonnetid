@@ -28,5 +28,8 @@
   "daysLabel": "Gün",
   "addDay": "Gün ekle",
   "removeDate": "{{date}} kaldır",
-  "fastDayMadeUp": "{{day}}. gün, kaza edildi"
+  "fastDayMadeUp": "{{day}}. gün, kaza edildi",
+  "fastingBody": "Kaza edilecek oruç günlerini takip edin.",
+  "tapDaysNotFasted": "Oruç tutmadığın günlere dokun",
+  "yesterday": "Dün"
 }

@@ -28,5 +28,8 @@
   "daysLabel": "Maalmo",
   "addDay": "Maalin ku dar",
   "removeDate": "Ka saar {{date}}",
-  "fastDayMadeUp": "Maalinta {{day}}, la qalleeyay"
+  "fastDayMadeUp": "Maalinta {{day}}, la qalleeyay",
+  "fastingBody": "La soco maalmaha soonka ee la qallaynayo.",
+  "tapDaysNotFasted": "Taabo maalmaha aadan soomin",
+  "yesterday": "Shalay"
 }

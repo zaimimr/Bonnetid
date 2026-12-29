@@ -91,7 +91,7 @@ function TrackerScreen() {
         <Card padding="sm" rounded="xl">
           <ListRow
             title={t('tracker.fasting')}
-            leading={<Icon name="moon" size={20} color={theme.colors.primary} />}
+            leading={<Icon name="lantern" size={20} color={theme.colors.primary} />}
             trailing={
               owedFasts > 0 ? (
                 <AppText size="sm" tone="textMuted" tabular>
