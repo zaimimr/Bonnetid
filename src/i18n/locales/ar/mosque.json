@@ -57,9 +57,6 @@
   "chooseAsMyMosque": "اختيار {{mosqueName}} مسجدًا لي",
   "chooseAsMyMosque2": "اختيار كمسجدي",
   "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
-  "myJumuahMosque": "مسجدي للجمعة",
-  "chooseForJumuah": "اختيار {{mosqueName}} لصلاة الجمعة",
-  "chooseForJumuah2": "اختيار للجمعة",
   "addToCalendar": "أضف إلى التقويم",
   "guide": {
     "title": "الزيارة الأولى",

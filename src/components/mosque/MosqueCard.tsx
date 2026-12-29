@@ -19,7 +19,6 @@ export type MosqueCardProps = {
   jummahStale?: boolean;
   place?: string;
   selected?: boolean;
-  jumuahSelected?: boolean;
   accessory?: 'chevron' | 'check' | 'none';
   onPress: () => void;
 };
@@ -32,7 +31,6 @@ export function MosqueCard({
   jummahStale = false,
   place,
   selected,
-  jumuahSelected,
   accessory = 'chevron',
   onPress,
 }: MosqueCardProps) {
@@ -67,7 +65,6 @@ export function MosqueCard({
               marginTop: spacing.xxs,
             }}>
             {selected && <Badge label={t('mosque.myMosque')} variant="primary" />}
-            {jumuahSelected && <Badge label={t('mosque.myJumuahMosque')} variant="primary" />}
             {distanceKm != null && <Badge label={formatDistance(distanceKm)} variant="neutral" />}
             {eidPeriod && eidTimes.length > 0 && (
               <Badge label={`${eidBadgeLabel(eidPeriod)} ${eidTimes.map((time) => clock(time)).join(' · ')}`} variant="primary" />

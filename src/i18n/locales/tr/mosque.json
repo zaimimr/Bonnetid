@@ -57,9 +57,6 @@
   "chooseAsMyMosque": "{{mosqueName}} camim olsun",
   "chooseAsMyMosque2": "Camim olarak seç",
   "noJumuahMosques": "Burada Cuma vakti olan cami yok",
-  "myJumuahMosque": "Cuma camim",
-  "chooseForJumuah": "{{mosqueName}} Cuma camim olsun",
-  "chooseForJumuah2": "Cuma için seç",
   "addToCalendar": "Takvime ekle",
   "guide": {
     "title": "İlk ziyaret",

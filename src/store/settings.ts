@@ -9,7 +9,6 @@ import type { BellMode, PrayerSoundChoice } from '@/lib/prayerBell';
 import type { PrayerName } from '@/lib/prayerSchedule';
 import type { ArabicFontKey, ArabicSizeKey } from '@/theme/tokens';
 import { addActiveDay, localDayKey } from '@/lib/reviewTrigger';
-import { separateJumuahMosque } from '@/lib/jumuahMosque';
 import { migrateSettings } from './settingsMigration';
 import {
   DEFAULT_HOME_LAYOUT,
@@ -89,7 +88,6 @@ type SettingsState = {
   homeLocation: SavedLocation | null;
   calculationMethod: CalculationMethodKey | null;
   mosque: SavedMosque | null;
-  jumuahMosque: SavedMosque | null;
   asrMethod: AsrMethodPreference | null;
   themePreference: ThemePreference;
   clockFormat: ClockPreference;
@@ -155,7 +153,6 @@ type SettingsState = {
   setLocation: (location: SavedLocation) => void;
   setCalculationMethod: (method: CalculationMethodKey | null) => void;
   setMosque: (mosque: SavedMosque | null) => void;
-  setJumuahMosque: (mosque: SavedMosque | null) => void;
   setAsrMethod: (method: AsrMethodPreference) => void;
   setThemePreference: (preference: ThemePreference) => void;
   setClockFormat: (format: ClockPreference) => void;
@@ -213,7 +210,6 @@ export const useSettings = create<SettingsState>()(
       homeLocation: null,
       calculationMethod: null,
       mosque: null,
-      jumuahMosque: null,
       asrMethod: null,
       themePreference: 'system',
       clockFormat: 'auto',
@@ -303,10 +299,7 @@ export const useSettings = create<SettingsState>()(
             : { location, homeLocation: home, asrMethod: null, calculationMethod };
         }),
       setCalculationMethod: (calculationMethod) => set({ calculationMethod }),
-      setMosque: (mosque) =>
-        set((state) => ({ mosque, jumuahMosque: separateJumuahMosque(mosque, state.jumuahMosque) })),
-      setJumuahMosque: (jumuahMosque) =>
-        set((state) => ({ jumuahMosque: separateJumuahMosque(state.mosque, jumuahMosque) })),
+      setMosque: (mosque) => set({ mosque }),
       setAsrMethod: (asrMethod) => set({ asrMethod }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setClockFormat: (clockFormat) => set({ clockFormat }),

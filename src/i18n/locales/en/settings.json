@@ -109,8 +109,6 @@
   "clockAuto": "Automatic",
   "clock24": "24 h",
   "clock12": "12 h",
-  "jumuahMosque": "Mosque for Jumuah",
-  "sameAsMyMosque": "Same as my mosque",
   "trackOtherPrayers": "Sunnah prayers",
   "otherPrayersList": "Sunnah before Fajr, Duha, Witr, Tahajjud"
 }

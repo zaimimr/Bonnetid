@@ -12,7 +12,6 @@ import type { PrayerDay } from '@/api/types';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useClockStyle } from '@/hooks/useClock';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
-import { useJumuahMosque } from '@/hooks/useJumuahMosque';
 import { useSharedHandoff } from '@/hooks/useSharedHandoff';
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
 import { formatHijri } from '@/lib/hijri';
@@ -24,7 +23,6 @@ import {
   adhanTimesFromSchedule,
   buildDaySchedule,
   jamatTimesForDate,
-  jumuahForDate,
   mosqueJamatForDate,
   nextPrayerDay,
 } from '@/lib/prayerSchedule';
@@ -63,7 +61,6 @@ export function useWidgetSync(now: Date) {
   const lockScreenEnabled = liveActivityEnabled && trackerEnabled && !exempt;
   const mosqueDetails = useMosque(mosque?.orgNr ?? '', { enabled: mosque != null });
   const jamatPeriods = useMosqueJamatPeriods(mosque?.orgNr ?? '', { enabled: mosque != null });
-  const jumuahSource = useJumuahMosque(mosque).source;
   const mosqueList = useMosques();
 
   const { dayKey } = useActiveDayKeys(now);
@@ -104,9 +101,7 @@ export function useWidgetSync(now: Date) {
       const hijriRow = hijriRows.find((entry) => entry.gregorian_date === iso);
       // The Jumuah rides along separately, so a widget can drop back to Dhuhr on its own
       // once the last congregation is over, without the app having to write a new snapshot.
-      const daily = mosqueJamatForDate(mosqueDetails.data, jamatPeriods.data, iso);
-      const { jamat } = daily;
-      const { jummah } = jumuahForDate(daily, jumuahSource, iso);
+      const { jamat, jummah } = mosqueJamatForDate(mosqueDetails.data, jamatPeriods.data, iso);
       const jamatTimes = jamatTimesForDate(
         mosqueInLocation ? jamat : null,
         iso,
@@ -136,7 +131,6 @@ export function useWidgetSync(now: Date) {
     mosqueInLocation,
     mosqueDetails.data,
     jamatPeriods.data,
-    jumuahSource,
   ]);
 
   // The car app ranks these against its own position, so every mosque with coordinates ships.
