@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
+  fetchHalalPlaces,
+  fetchHalalProducts,
   fetchHijriYear,
   fetchLocations,
   fetchMosque,
@@ -10,8 +12,9 @@ import {
   fetchMosques,
   fetchPrayerTimes,
 } from './endpoints';
+import { halalStaleTime, loadHalal, type HalalCache } from '@/lib/halal';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
-import type { HijriDay } from './types';
+import type { HalalPlace, HalalProduct, HijriDay } from './types';
 
 const MOSQUE_CACHE_VERSION = 'jamat-updated-v1';
 
@@ -119,6 +122,32 @@ export function useMosqueKhutbahs(orgNr: string, options: { enabled: boolean }) 
     staleTime: (query) => (query.state.data?.length ? 3 * DAY : HOUR),
     gcTime: 30 * DAY,
     retry: false,
+    enabled: options.enabled,
+  });
+}
+
+export function useHalalPlaces(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['halal-places'],
+    queryFn: ({ client, queryKey }) =>
+      loadHalal(fetchHalalPlaces, client.getQueryData<HalalCache<HalalPlace>>(queryKey), Date.now()),
+    staleTime: (query) => halalStaleTime(query.state.data, query.state.dataUpdatedAt),
+    gcTime: 30 * DAY,
+    retry: false,
+    refetchOnReconnect: false,
+    enabled: options.enabled,
+  });
+}
+
+export function useHalalProducts(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['halal-products'],
+    queryFn: ({ client, queryKey }) =>
+      loadHalal(fetchHalalProducts, client.getQueryData<HalalCache<HalalProduct>>(queryKey), Date.now()),
+    staleTime: (query) => halalStaleTime(query.state.data, query.state.dataUpdatedAt),
+    gcTime: 30 * DAY,
+    retry: false,
+    refetchOnReconnect: false,
     enabled: options.enabled,
   });
 }

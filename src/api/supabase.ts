@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { isHalalRequest } from '@/lib/halal';
 import { setServiceDown } from '@/store/serviceStatus';
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -27,7 +28,13 @@ async function internetReachable(): Promise<boolean> {
   }
 }
 
+function requestUrl(input: Parameters<typeof fetch>[0]): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
 const trackedFetch: typeof fetch = async (input, init) => {
+  if (isHalalRequest(requestUrl(input))) return withTimeout(fetch(input, init));
   try {
     const response = await withTimeout(fetch(input, init));
     setServiceDown(response.status >= 500);

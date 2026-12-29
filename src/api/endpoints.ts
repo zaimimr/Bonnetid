@@ -1,3 +1,11 @@
+import {
+  HALAL_PLACE_COLUMNS,
+  HALAL_PRODUCT_COLUMNS,
+  toHalalPlaces,
+  toHalalProducts,
+  type HalalPlaceRow,
+  type HalalProductRow,
+} from '@/lib/halal';
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
 import { KHUTBAH_COLUMNS, KHUTBAH_FETCH_LIMIT, khutbahList, type KhutbahRow } from '@/lib/khutbah';
 import { language } from '@/lib/i18n';
@@ -7,6 +15,8 @@ import { mosqueDisplayName } from '@/lib/mosqueName';
 import { supabase } from './supabase';
 import type {
   ApiLocation,
+  HalalPlace,
+  HalalProduct,
   HijriDay,
   Khutbah,
   Mosque,
@@ -414,4 +424,24 @@ export async function fetchHijriYear(year: number): Promise<HijriDay[]> {
   if (days.error) throw days.error;
 
   return days.data.map((row) => toHijriDay(row, HIJRI_META));
+}
+
+export async function fetchHalalPlaces(): Promise<HalalPlace[]> {
+  const { data, error } = await supabase
+    .from('halal_place')
+    .select(HALAL_PLACE_COLUMNS)
+    .eq('active', true)
+    .order('name');
+  if (error) throw error;
+  return toHalalPlaces(data as unknown as HalalPlaceRow[]);
+}
+
+export async function fetchHalalProducts(): Promise<HalalProduct[]> {
+  const { data, error } = await supabase
+    .from('halal_product')
+    .select(HALAL_PRODUCT_COLUMNS)
+    .eq('active', true)
+    .order('name');
+  if (error) throw error;
+  return toHalalProducts(data as unknown as HalalProductRow[]);
 }

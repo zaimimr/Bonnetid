@@ -1,0 +1,16 @@
+{
+  "halal": "Halal",
+  "places": "Places",
+  "products": "Products",
+  "searchPlaces": "Search for a place",
+  "searchProducts": "Search for a product",
+  "noPlaces": "No certified places yet",
+  "noProducts": "No certified products yet",
+  "noMatch": "No results for “{{search}}”",
+  "certifiedTo": "Certified until {{date}}",
+  "kindRestaurant": "Restaurant",
+  "kindButcher": "Butcher",
+  "kindShop": "Shop",
+  "kindBakery": "Bakery",
+  "kindProducer": "Producer"
+}
