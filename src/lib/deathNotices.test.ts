@@ -179,6 +179,15 @@ test('city and source chips list each value once, sorted', () => {
   assert.deepEqual(noticeCities([]), []);
 });
 
+test('a cached notice without a city does not break the city chips', () => {
+  const [oslo, cached] = toDeathNotices([
+    { ...ROW, id: 1, city: 'Oslo' },
+    { ...ROW, id: 2, city: 'Bergen' },
+  ]);
+  const withoutCity = { ...cached, city: undefined } as unknown as typeof cached;
+  assert.deepEqual(noticeCities([oslo, withoutCity]), ['Oslo']);
+});
+
 test('city and source filters combine, and no filter keeps all', () => {
   const notices = toDeathNotices([
     { ...ROW, id: 1, city: 'Oslo', source_name: 'Byrå B' },

@@ -123,8 +123,8 @@ export function splitDeathNotices(notices: DeathNotice[], now: Date): DeathNotic
 
 export type DeathNoticeFilter = { city: string | null; source: string | null };
 
-function distinct(values: (string | null)[]): string[] {
-  return [...new Set(values.filter((value) => value !== null))].sort((a, b) => a.localeCompare(b, 'nb'));
+function distinct(values: (string | null | undefined)[]): string[] {
+  return [...new Set(values.filter((value) => typeof value === 'string'))].sort((a, b) => a.localeCompare(b, 'nb'));
 }
 
 export function noticeCities(notices: DeathNotice[]): string[] {
