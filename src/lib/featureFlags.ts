@@ -2,7 +2,7 @@ export const FEATURE_FLAGS = ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', '
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
-export const OPT_IN_FLAGS = ['zakat'] as const;
+export const OPT_IN_FLAGS = ['zakat', 'inheritance'] as const;
 
 export type OptInFlag = (typeof OPT_IN_FLAGS)[number];
 

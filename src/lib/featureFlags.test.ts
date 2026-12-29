@@ -37,9 +37,12 @@ test('opt-in flag: off unless PostHog returns true', () => {
   assert.equal(optInResultEnabled({ enabled: true }), true);
 });
 
-test('zakat is opt-in, the older flags stay on by default', () => {
+test('zakat and inheritance are opt-in, the older flags stay on by default', () => {
   assert.equal(flagResultEnabled('zakat', undefined), false);
   assert.equal(flagResultEnabled('zakat', { enabled: true }), true);
+  assert.equal(flagResultEnabled('inheritance', undefined), false);
+  assert.equal(flagResultEnabled('inheritance', { enabled: false }), false);
+  assert.equal(flagResultEnabled('inheritance', { enabled: true }), true);
   assert.equal(flagResultEnabled('duas', undefined), true);
   assert.equal(flagResultEnabled('duas', { enabled: false }), false);
 });

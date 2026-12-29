@@ -362,6 +362,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="inheritance"
+          options={{
+            headerShown: true,
+            title: t('more.inheritance'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="feedback"
           options={{
             headerShown: true,

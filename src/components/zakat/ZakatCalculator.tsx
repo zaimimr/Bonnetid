@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
-import { AppText, Card, Divider, Screen, SegmentedControl, TextField } from '@/components/ui';
-import { useFontScale } from '@/hooks/useFontScale';
+import { View } from 'react-native';
+import { AmountRow } from '@/components/zakat/AmountRow';
+import { AppText, Card, Divider, Screen, SegmentedControl } from '@/components/ui';
 import { language, t } from '@/lib/i18n';
 import { track } from '@/lib/telemetry';
 import {
@@ -9,7 +9,6 @@ import {
   formatAmount,
   nisabAmount,
   parseAmount,
-  sanitizeAmount,
   ZAKAT_ASSETS,
   type NisabBasis,
   type ZakatAsset,
@@ -17,9 +16,6 @@ import {
 import { spacing } from '@/theme/tokens';
 
 type Field = ZakatAsset | 'debts' | NisabBasis;
-
-const FIELD_WIDTH = 140;
-const NARROW_WIDTH = 360;
 
 const ASSET_LABELS: Record<ZakatAsset, string> = {
   cash: t('zakat.cash'),
@@ -44,43 +40,6 @@ const NISAB_LABELS: Record<NisabBasis, string> = {
 
 function kroner(amount: number): string {
   return t('zakat.kr', { amount: formatAmount(amount, language()) });
-}
-
-function AmountRow({
-  label,
-  value,
-  decimals = false,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  decimals?: boolean;
-  onChange: (value: string) => void;
-}) {
-  const { isStacked } = useFontScale();
-  const { width } = useWindowDimensions();
-  const stacked = isStacked || width < NARROW_WIDTH;
-  return (
-    <View
-      style={{
-        flexDirection: stacked ? 'column' : 'row',
-        alignItems: stacked ? 'stretch' : 'center',
-        gap: stacked ? spacing.xs : spacing.md,
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.sm,
-      }}>
-      <AppText style={stacked ? undefined : { flex: 1 }}>{label}</AppText>
-      <View style={stacked ? undefined : { width: FIELD_WIDTH }}>
-        <TextField
-          value={value}
-          onChangeText={(text) => onChange(sanitizeAmount(text, decimals))}
-          keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
-          placeholder="0"
-          accessibilityLabel={label}
-        />
-      </View>
-    </View>
-  );
 }
 
 function SummaryRow({ label, value }: { label: string; value: string }) {

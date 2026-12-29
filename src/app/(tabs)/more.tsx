@@ -21,6 +21,7 @@ export default function MoreScreen() {
   const theme = useTheme();
   const available = useAvailableFeatures();
   const zakat = useFeature('zakat');
+  const inheritance = useFeature('inheritance');
   const isFocused = useIsFocused();
   const support = useSupportThread(isFocused);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -41,6 +42,16 @@ export default function MoreScreen() {
             icon: 'calculator' as const,
             label: t('more.zakat'),
             onPress: () => router.push('/zakat'),
+          },
+        ]
+      : []),
+    ...(inheritance
+      ? [
+          {
+            key: 'inheritance',
+            icon: 'users-three' as const,
+            label: t('more.inheritance'),
+            onPress: () => router.push('/inheritance'),
           },
         ]
       : []),
