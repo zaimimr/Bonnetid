@@ -48,8 +48,11 @@ ${styles}
 <div id="map"></div>
 <script>${LEAFLET_JS}</script>
 <script>
-  function createMap(lat, lon, zoom) {
-    var map = L.map('map', { zoomControl: false, preferCanvas: true }).setView([lat, lon], zoom);
+  function createMap(lat, lon, zoom, options) {
+    var settings = { zoomControl: false, preferCanvas: true };
+    for (var key in options || {}) settings[key] = options[key];
+    var map = L.map('map', settings).setView([lat, lon], zoom);
+    if (map.attributionControl) map.attributionControl.setPrefix(false);
     L.tileLayer('${TILE_URL}', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap',

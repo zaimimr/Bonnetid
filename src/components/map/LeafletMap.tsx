@@ -9,6 +9,10 @@ import { spacing } from '@/theme/tokens';
 
 const MAX_AUTOMATIC_RELOADS = 2;
 
+function staysOnMap(request: { url: string }): boolean {
+  return request.url.startsWith('about:') || request.url.startsWith('data:');
+}
+
 type RecoveryState = {
   instance: number;
   deaths: number;
@@ -108,6 +112,7 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(function
       overScrollMode="never"
       androidLayerType="hardware"
       javaScriptCanOpenWindowsAutomatically={false}
+      onShouldStartLoadWithRequest={staysOnMap}
       onLoadEnd={onReady}
       onMessage={handleMessage}
       onRenderProcessGone={handleProcessGone}
