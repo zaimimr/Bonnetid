@@ -8,5 +8,9 @@
   "fastsToMakeUp": "أيام صيام للقضاء",
   "madeUpOne": "قضيت يومًا",
   "oneMore": "زيادة يوم",
-  "oneFewer": "إنقاص يوم"
+  "oneFewer": "إنقاص يوم",
+  "sunnahFajr": "سنة الفجر",
+  "sunnahDuha": "الضحى",
+  "sunnahWitr": "الوتر",
+  "sunnahTahajjud": "التهجد"
 }

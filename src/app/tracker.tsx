@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { AppText, Card, EmptyState, ErrorState, Screen, Skeleton } from '@/components/ui';
 import { PrayerActionButton, PrayerStatusMark } from '@/components/prayer/PrayerStatusControl';
+import { SunnahRow } from '@/components/prayer/SunnahRow';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
 import { FastKazaCard } from '@/components/season/FastKazaCard';
 import { useClock } from '@/hooks/useClock';
@@ -21,6 +22,7 @@ import { isoDateKey, todayKey } from '@/lib/time';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, radius, spacing } from '@/theme/tokens';
 import { usePrayerLog } from '@/store/prayerLog';
+import { useSunnahLog } from '@/store/sunnahLog';
 import { useActiveLocation } from '@/store/settings';
 import { FeatureGate } from '@/components/FeatureGate';
 import { isRTL, t } from '@/lib/i18n';
@@ -46,6 +48,7 @@ function TrackerScreen() {
   const zone = zoneFor(location);
   const log = usePrayerLog((state) => state.log);
   const markPrayer = usePrayerMark();
+  const sunnahEnabled = useSunnahLog((state) => state.enabled);
   const { isStacked } = useFontScale();
   const clock = useClock();
   const { todaySchedule, isLoading, isError, refetch } = usePrayerDay(now);
@@ -197,6 +200,7 @@ function TrackerScreen() {
                   </View>
                 );
               })}
+              {sunnahEnabled && <SunnahRow isoDate={selected} />}
             </Card>
           )}
         </View>

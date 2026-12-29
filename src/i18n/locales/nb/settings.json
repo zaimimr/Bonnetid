@@ -109,5 +109,7 @@
   "clock24": "24 t",
   "clock12": "12 t",
   "jumuahMosque": "Moské for Jumuah",
-  "sameAsMyMosque": "Samme som min moské"
+  "sameAsMyMosque": "Samme som min moské",
+  "trackOtherPrayers": "Sunnah-bønner",
+  "otherPrayersList": "Sunnah før Fajr, Duha, Witr, Tahajjud"
 }
