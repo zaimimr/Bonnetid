@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, {
   type SharedValue,
@@ -6,26 +6,25 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Icon } from '@/components/icons';
+import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
+import { Icon } from '@/components/icons';
 import { t } from '@/lib/i18n';
 import { AppText } from '@/components/ui';
 import { useQiblaAligned } from '@/hooks/useQiblaAligned';
 import { useResponsive } from '@/hooks/useResponsive';
-import {
-  formatAccuracy,
-  isBearingTrustworthy,
-  normalizeAngleDelta,
-} from '@/lib/geo';
+import { dialRotation, turnDirection } from '@/lib/compassHeading';
+import { formatAccuracy, isBearingTrustworthy } from '@/lib/geo';
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 
-const MAX_COMPASS_SIZE = 280;
-const MIN_COMPASS_SIZE = 160;
-
-function shortestRotation(from: number, to: number): number {
-  return from + normalizeAngleDelta(to - from);
-}
+const MAX_COMPASS_SIZE = 340;
+const MIN_COMPASS_SIZE = 180;
+const POINTER_WIDTH = 34;
+const POINTER_HEIGHT = 24;
+const POINTER_OVERLAP = 6;
+const MARKER_SIZE = 56;
+const DIAL_BORDER = 4;
 
 const CARDINALS = [
   { label: t('qibla.n'), angle: 0 },
@@ -34,36 +33,25 @@ const CARDINALS = [
   { label: t('qibla.w'), angle: 270 },
 ];
 
-function sectorPath(size: number, centreBearing: number, halfAngle: number): string {
-  const centre = size / 2;
-  const radius = centre - 6;
-  const toPoint = (degrees: number) => {
-    const radians = (degrees * Math.PI) / 180;
-    return [centre + radius * Math.sin(radians), centre - radius * Math.cos(radians)];
-  };
-  const [startX, startY] = toPoint(centreBearing - halfAngle);
-  const [endX, endY] = toPoint(centreBearing + halfAngle);
-  const largeArc = halfAngle * 2 > 180 ? 1 : 0;
-  return `M ${centre} ${centre} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${endX} ${endY} Z`;
-}
-
 function UprightLabel({
   rotation,
   angle,
+  offset,
   children,
 }: {
   rotation: SharedValue<number>;
   angle: number;
+  offset: number;
   children: ReactNode;
 }) {
   const style = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${-angle - rotation.value}deg` }],
+    transform: [{ translateY: offset }, { rotate: `${-angle - rotation.value}deg` }],
   }));
-  return <Animated.View style={[{ marginTop: spacing.sm }, style]}>{children}</Animated.View>;
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 export type QiblaCompassProps = {
-  heading: number;
+  heading: number | null;
   qiblaBearing: number;
   uncertaintyDegrees?: number;
   accuracyM?: number | null;
@@ -78,20 +66,36 @@ export function QiblaCompass({
   const theme = useTheme();
   const { paneWidth, height } = useResponsive();
   const roseRotation = useSharedValue(0);
+  const wasAligned = useRef(false);
 
   const compassSize = Math.round(
-    Math.max(MIN_COMPASS_SIZE, Math.min(MAX_COMPASS_SIZE, paneWidth - spacing.xxl * 2, height * 0.42)),
+    Math.max(MIN_COMPASS_SIZE, Math.min(MAX_COMPASS_SIZE, paneWidth - spacing.xl * 2, height * 0.45)),
   );
 
   const trustworthy = isBearingTrustworthy(uncertaintyDegrees);
   const isAligned = useQiblaAligned(heading, qiblaBearing, uncertaintyDegrees);
-  const wedgeHalfAngle = Math.min(uncertaintyDegrees, 89);
+  const instruction =
+    heading == null
+      ? null
+      : isAligned
+        ? trustworthy
+          ? t('qibla.youAreFacingThe')
+          : t('qibla.youArePointingWithin')
+        : turnDirection(heading, qiblaBearing) === 'left'
+          ? t('qibla.turnLeft')
+          : t('qibla.turnRight');
 
   useEffect(() => {
-    roseRotation.value = withTiming(shortestRotation(roseRotation.value, -heading), {
-      duration: 200,
-    });
+    if (heading == null) return;
+    roseRotation.set(withTiming(dialRotation(roseRotation.get(), heading), { duration: 200 }));
   }, [heading, roseRotation]);
+
+  useEffect(() => {
+    if (isAligned && !wasAligned.current) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
+    wasAligned.current = isAligned;
+  }, [isAligned]);
 
   const kaabaStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${-qiblaBearing - roseRotation.value}deg` }],
@@ -101,43 +105,34 @@ export function QiblaCompass({
     transform: [{ rotate: `${roseRotation.value}deg` }],
   }));
 
+  const stateColor = isAligned ? theme.colors.primary : theme.colors.textPrimary;
+
   return (
     <View style={{ alignItems: 'center', gap: spacing.xl }}>
-      <View style={{ width: compassSize, height: compassSize + 20, alignItems: 'center' }}>
-        <Icon
-          name="caret-down"
-          size={26}
-          color={isAligned ? theme.colors.primary : theme.colors.textMuted}
-          style={{ marginBottom: -8, zIndex: 2 }}
-        />
+      <View style={{ alignItems: 'center' }}>
+        <Svg
+          width={POINTER_WIDTH}
+          height={POINTER_HEIGHT}
+          style={{ marginBottom: -POINTER_OVERLAP, zIndex: 2 }}>
+          <Path
+            d={`M 0 0 L ${POINTER_WIDTH} 0 L ${POINTER_WIDTH / 2} ${POINTER_HEIGHT} Z`}
+            fill={stateColor}
+          />
+        </Svg>
         <Animated.View
           style={[
             {
               width: compassSize,
               height: compassSize,
               borderRadius: compassSize / 2,
-              borderWidth: 3,
-              borderColor: isAligned ? theme.colors.primary : theme.colors.border,
-              backgroundColor: theme.colors.surface,
+              borderWidth: DIAL_BORDER,
+              borderColor: isAligned ? theme.colors.primary : theme.colors.borderStrong,
+              backgroundColor: isAligned ? theme.colors.primarySoft : theme.colors.surface,
               alignItems: 'center',
               justifyContent: 'center',
             },
             roseStyle,
           ]}>
-          {wedgeHalfAngle > 1 && (
-            <Svg
-              width={compassSize}
-              height={compassSize}
-              style={{ position: 'absolute' }}
-              pointerEvents="none">
-              <Path
-                d={sectorPath(compassSize, qiblaBearing, wedgeHalfAngle)}
-                fill={theme.colors.primarySoft}
-                opacity={0.55}
-              />
-            </Svg>
-          )}
-
           {CARDINALS.map((cardinal) => (
             <View
               key={cardinal.label}
@@ -146,13 +141,18 @@ export function QiblaCompass({
                 width: compassSize,
                 height: compassSize,
                 alignItems: 'center',
+                justifyContent: 'center',
                 transform: [{ rotate: `${cardinal.angle}deg` }],
               }}>
-              <UprightLabel rotation={roseRotation} angle={cardinal.angle}>
+              <UprightLabel
+                rotation={roseRotation}
+                angle={cardinal.angle}
+                offset={-compassSize * 0.2}>
                 <AppText
-                  size="sm"
+                  size="md"
                   weight={cardinal.angle === 0 ? 'bold' : 'medium'}
-                  tone={cardinal.angle === 0 ? 'danger' : 'textMuted'}>
+                  tone={cardinal.angle === 0 ? 'danger' : 'textMuted'}
+                  maxFontSizeMultiplier={1.2}>
                   {cardinal.label}
                 </AppText>
               </UprightLabel>
@@ -170,23 +170,17 @@ export function QiblaCompass({
             <Animated.View
               style={[
                 {
-                  marginTop: 20,
-                  width: 48,
-                  height: 48,
+                  marginTop: spacing.sm,
+                  width: MARKER_SIZE,
+                  height: MARKER_SIZE,
                   borderRadius: radius.full,
-                  backgroundColor: isAligned ? theme.colors.primary : theme.colors.primarySoft,
+                  backgroundColor: theme.colors.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderWidth: 2,
-                  borderColor: isAligned ? theme.colors.primary : theme.colors.border,
                 },
                 kaabaStyle,
               ]}>
-              <Icon
-                name="cube"
-                size={22}
-                color={isAligned ? theme.colors.onPrimary : theme.colors.onPrimarySoft}
-              />
+              <Icon name="cube" size={28} color={theme.colors.onPrimary} />
             </Animated.View>
           </View>
 
@@ -202,22 +196,26 @@ export function QiblaCompass({
       </View>
 
       <View style={{ alignItems: 'center', gap: spacing.xs }}>
-        <AppText size="display" weight="bold" heading tabular>
+        {instruction && (
+          <AppText
+            size="xxl"
+            weight="bold"
+            heading
+            align="center"
+            tone={isAligned ? 'primary' : 'textPrimary'}
+            accessibilityLiveRegion="polite">
+            {instruction}
+          </AppText>
+        )}
+        <AppText size="lg" weight="semibold" tabular>
           {Math.round(qiblaBearing)}°
         </AppText>
-        <AppText tone="textMuted">
+        <AppText size="sm" tone="textMuted" align="center">
           {t('qibla.qiblaDirectionFromYour')}
         </AppText>
         {!trustworthy && accuracyM != null && (
           <AppText size="sm" tone="notice" align="center">
             {t('qibla.yourLocationIsUncertain', { accuracy: formatAccuracy(accuracyM), degrees: Math.round(uncertaintyDegrees) })}
-          </AppText>
-        )}
-        {isAligned && (
-          <AppText weight="semibold" tone="primary">
-            {trustworthy
-              ? t('qibla.youAreFacingThe')
-              : t('qibla.youArePointingWithin')}
           </AppText>
         )}
       </View>

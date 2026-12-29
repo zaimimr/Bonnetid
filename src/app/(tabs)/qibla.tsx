@@ -102,7 +102,7 @@ export default function QiblaScreen() {
               ) : (
                 <>
                   <QiblaCompass
-                    heading={screenHeading ?? 0}
+                    heading={screenHeading}
                     qiblaBearing={bearing}
                     uncertaintyDegrees={uncertainty}
                     accuracyM={coords.accuracyM}
