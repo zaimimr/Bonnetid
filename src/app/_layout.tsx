@@ -354,6 +354,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="halal"
+          options={{
+            headerShown: true,
+            title: t('halal.halal'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="feedback"
           options={{
             headerShown: true,

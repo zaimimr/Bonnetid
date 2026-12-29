@@ -1,0 +1,16 @@
+{
+  "halal": "حلال",
+  "places": "الأماكن",
+  "products": "المنتجات",
+  "searchPlaces": "ابحث عن مكان",
+  "searchProducts": "ابحث عن منتج",
+  "noPlaces": "لا توجد أماكن معتمدة بعد",
+  "noProducts": "لا توجد منتجات معتمدة بعد",
+  "noMatch": "لا توجد نتائج لـ «{{search}}»",
+  "certifiedTo": "معتمد حتى {{date}}",
+  "kindRestaurant": "مطعم",
+  "kindButcher": "ملحمة",
+  "kindShop": "متجر",
+  "kindBakery": "مخبز",
+  "kindProducer": "منتِج"
+}

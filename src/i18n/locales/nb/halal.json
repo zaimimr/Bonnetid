@@ -1,0 +1,16 @@
+{
+  "halal": "Halal",
+  "places": "Steder",
+  "products": "Produkter",
+  "searchPlaces": "Søk etter sted",
+  "searchProducts": "Søk etter produkt",
+  "noPlaces": "Ingen sertifiserte steder ennå",
+  "noProducts": "Ingen sertifiserte produkter ennå",
+  "noMatch": "Ingen treff på «{{search}}»",
+  "certifiedTo": "Sertifisert til {{date}}",
+  "kindRestaurant": "Restaurant",
+  "kindButcher": "Slakter",
+  "kindShop": "Butikk",
+  "kindBakery": "Bakeri",
+  "kindProducer": "Produsent"
+}

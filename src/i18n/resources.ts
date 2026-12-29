@@ -3,6 +3,7 @@ import nbCommon from './locales/nb/common.json' with { type: 'json' };
 import nbCustomize from './locales/nb/customize.json' with { type: 'json' };
 import nbDuas from './locales/nb/duas.json' with { type: 'json' };
 import nbFeedback from './locales/nb/feedback.json' with { type: 'json' };
+import nbHalal from './locales/nb/halal.json' with { type: 'json' };
 import nbHijri from './locales/nb/hijri.json' with { type: 'json' };
 import nbHome from './locales/nb/home.json' with { type: 'json' };
 import nbIrn from './locales/nb/irn.json' with { type: 'json' };
@@ -25,6 +26,7 @@ import enCommon from './locales/en/common.json' with { type: 'json' };
 import enCustomize from './locales/en/customize.json' with { type: 'json' };
 import enDuas from './locales/en/duas.json' with { type: 'json' };
 import enFeedback from './locales/en/feedback.json' with { type: 'json' };
+import enHalal from './locales/en/halal.json' with { type: 'json' };
 import enHijri from './locales/en/hijri.json' with { type: 'json' };
 import enHome from './locales/en/home.json' with { type: 'json' };
 import enIrn from './locales/en/irn.json' with { type: 'json' };
@@ -47,6 +49,7 @@ import arCommon from './locales/ar/common.json' with { type: 'json' };
 import arCustomize from './locales/ar/customize.json' with { type: 'json' };
 import arDuas from './locales/ar/duas.json' with { type: 'json' };
 import arFeedback from './locales/ar/feedback.json' with { type: 'json' };
+import arHalal from './locales/ar/halal.json' with { type: 'json' };
 import arHijri from './locales/ar/hijri.json' with { type: 'json' };
 import arHome from './locales/ar/home.json' with { type: 'json' };
 import arIrn from './locales/ar/irn.json' with { type: 'json' };
@@ -69,6 +72,7 @@ import urCommon from './locales/ur/common.json' with { type: 'json' };
 import urCustomize from './locales/ur/customize.json' with { type: 'json' };
 import urDuas from './locales/ur/duas.json' with { type: 'json' };
 import urFeedback from './locales/ur/feedback.json' with { type: 'json' };
+import urHalal from './locales/ur/halal.json' with { type: 'json' };
 import urHijri from './locales/ur/hijri.json' with { type: 'json' };
 import urHome from './locales/ur/home.json' with { type: 'json' };
 import urIrn from './locales/ur/irn.json' with { type: 'json' };
@@ -94,6 +98,7 @@ export const resources = {
       common: nbCommon,
       duas: nbDuas,
       feedback: nbFeedback,
+      halal: nbHalal,
       hijri: nbHijri,
       home: nbHome,
       irn: nbIrn,
@@ -120,6 +125,7 @@ export const resources = {
       common: enCommon,
       duas: enDuas,
       feedback: enFeedback,
+      halal: enHalal,
       hijri: enHijri,
       home: enHome,
       irn: enIrn,
@@ -146,6 +152,7 @@ export const resources = {
       common: arCommon,
       duas: arDuas,
       feedback: arFeedback,
+      halal: arHalal,
       hijri: arHijri,
       home: arHome,
       irn: arIrn,
@@ -172,6 +179,7 @@ export const resources = {
       common: urCommon,
       duas: urDuas,
       feedback: urFeedback,
+      halal: urHalal,
       hijri: urHijri,
       home: urHome,
       irn: urIrn,

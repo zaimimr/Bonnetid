@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  fetchHalalPlaces,
+  fetchHalalProducts,
   fetchHijriYear,
   fetchLocations,
   fetchMosque,
@@ -8,6 +10,7 @@ import {
   fetchMosques,
   fetchPrayerTimes,
 } from './endpoints';
+import { halalStaleTime } from '@/lib/halal';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
 import type { HijriDay } from './types';
 
@@ -80,6 +83,30 @@ export function useMosqueJamatPeriods(orgNr: string, options?: { enabled?: boole
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
     enabled: options?.enabled ?? true,
+  });
+}
+
+export function useHalalPlaces(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['halal-places'],
+    queryFn: () => fetchHalalPlaces().catch(() => null),
+    staleTime: (query) => halalStaleTime(query.state.data),
+    gcTime: 30 * DAY,
+    retry: false,
+    refetchOnReconnect: false,
+    enabled: options.enabled,
+  });
+}
+
+export function useHalalProducts(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['halal-products'],
+    queryFn: () => fetchHalalProducts().catch(() => null),
+    staleTime: (query) => halalStaleTime(query.state.data),
+    gcTime: 30 * DAY,
+    retry: false,
+    refetchOnReconnect: false,
+    enabled: options.enabled,
   });
 }
 

@@ -1,0 +1,16 @@
+{
+  "halal": "حلال",
+  "places": "مقامات",
+  "products": "مصنوعات",
+  "searchPlaces": "جگہ تلاش کریں",
+  "searchProducts": "مصنوعات تلاش کریں",
+  "noPlaces": "ابھی کوئی تصدیق شدہ جگہ نہیں",
+  "noProducts": "ابھی کوئی تصدیق شدہ مصنوعات نہیں",
+  "noMatch": "«{{search}}» کے لیے کوئی نتیجہ نہیں",
+  "certifiedTo": "{{date}} تک تصدیق شدہ",
+  "kindRestaurant": "ریستوران",
+  "kindButcher": "قصاب",
+  "kindShop": "دکان",
+  "kindBakery": "بیکری",
+  "kindProducer": "پروڈیوسر"
+}

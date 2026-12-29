@@ -92,3 +92,27 @@ export type HijriDay = {
   hijri_date: string;
   special_date_name: string | null;
 };
+
+export type HalalPlaceKind = 'restaurant' | 'butcher' | 'shop' | 'bakery' | 'producer';
+
+export type HalalPlace = {
+  id: string;
+  name: string;
+  kind: HalalPlaceKind | null;
+  address: string | null;
+  post_no: string | null;
+  lat: number | null;
+  lon: number | null;
+  scope: string | null;
+  certified_from: string | null;
+  certified_to: string | null;
+};
+
+export type HalalProduct = {
+  id: string;
+  ean: string | null;
+  name: string;
+  brand: string | null;
+  certified_from: string | null;
+  certified_to: string | null;
+};
