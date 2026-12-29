@@ -56,5 +56,12 @@
   "youAreAtThe": "Du er i moskeen",
   "chooseAsMyMosque": "Velg {{mosqueName}} som min moské",
   "chooseAsMyMosque2": "Velg som min moské",
-  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her"
+  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
+  "khutbah": "Khutbah",
+  "khutbahEmpty": "Ingen khutbah lagt ut ennå",
+  "khutbahEarlier": "Tidligere",
+  "khutbahMainPoints": "Hovedpunkter",
+  "khutbahReferences": "Referanser",
+  "khutbahQuran": "Koranen",
+  "khutbahHadith": "Hadith"
 }

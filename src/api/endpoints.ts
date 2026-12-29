@@ -1,9 +1,10 @@
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
+import { KHUTBAH_COLUMNS, KHUTBAH_LIMIT, khutbahList, type KhutbahRow } from '@/lib/khutbah';
 import { language } from '@/lib/i18n';
 import { vippsNumberFrom, vippsUrlFrom } from '@/lib/mosqueDonations';
 import { mosqueDisplayName } from '@/lib/mosqueName';
 import { supabase } from './supabase';
-import type { ApiLocation, HijriDay, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
+import type { ApiLocation, HijriDay, Khutbah, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
@@ -367,6 +368,22 @@ export async function fetchJamatChangedSince(orgNr: string, since: string | null
   const { data, error } = await (since ? query.gt('updated_at', since) : query).limit(1);
   if (error) throw error;
   return data.length > 0;
+}
+
+export async function fetchMosqueKhutbahs(orgNr: string): Promise<Khutbah[]> {
+  try {
+    const { data, error } = await supabase
+      .from('mosque_khutbah')
+      .select(KHUTBAH_COLUMNS)
+      .eq('mosque_id', orgNr)
+      .eq('published', true)
+      .order('khutbah_date', { ascending: false })
+      .limit(KHUTBAH_LIMIT);
+    if (error || !data) return [];
+    return khutbahList(data as unknown as KhutbahRow[], language());
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchHijriYear(year: number): Promise<HijriDay[]> {

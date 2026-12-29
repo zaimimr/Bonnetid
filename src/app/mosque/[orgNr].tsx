@@ -79,6 +79,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
   const theme = useTheme();
   const router = useRouter();
   const donationEnabled = useFeature('mosque-donation');
+  const khutbahEnabled = useFeature('khutbah');
   const { scale, isStacked } = useFontScale();
   const { isWide } = useResponsive();
   const stacked = isStacked && !isWide;
@@ -223,6 +224,18 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
       {mosque.announcement && (
         <Card rounded="xl">
           <MosqueAnnouncement text={mosque.announcement} />
+        </Card>
+      )}
+
+      {!mosque.map_only && khutbahEnabled && (
+        <Card padding="sm" rounded="xl">
+          <ListRow
+            title={t('mosque.khutbah')}
+            leading={<Icon name="book-open" size={20} color={theme.colors.primary} />}
+            chevron
+            onPress={() => router.push({ pathname: '/khutbah/[orgNr]', params: { orgNr: mosque.org_nr } })}
+            style={{ paddingHorizontal: spacing.md }}
+          />
         </Card>
       )}
 

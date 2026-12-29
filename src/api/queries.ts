@@ -5,6 +5,7 @@ import {
   fetchLocations,
   fetchMosque,
   fetchMosqueJamatPeriods,
+  fetchMosqueKhutbahs,
   fetchMosques,
   fetchPrayerTimes,
 } from './endpoints';
@@ -80,6 +81,17 @@ export function useMosqueJamatPeriods(orgNr: string, options?: { enabled?: boole
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
     enabled: options?.enabled ?? true,
+  });
+}
+
+export function useMosqueKhutbahs(orgNr: string, options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['mosque-khutbah', orgNr],
+    queryFn: () => fetchMosqueKhutbahs(orgNr),
+    staleTime: (query) => (query.state.data?.length ? 3 * DAY : HOUR),
+    gcTime: 30 * DAY,
+    retry: false,
+    enabled: options.enabled,
   });
 }
 

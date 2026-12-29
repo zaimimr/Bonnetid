@@ -338,6 +338,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="khutbah/[orgNr]"
+          options={{
+            headerShown: true,
+            title: t('mosque.khutbah'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="whats-new"
           options={{
             headerShown: true,

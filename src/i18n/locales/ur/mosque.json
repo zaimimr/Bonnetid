@@ -56,5 +56,12 @@
   "youAreAtThe": "آپ مسجد میں ہیں",
   "chooseAsMyMosque": "{{mosqueName}} کو اپنی مسجد منتخب کریں",
   "chooseAsMyMosque2": "اپنی مسجد منتخب کریں",
-  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں"
+  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں",
+  "khutbah": "خطبہ",
+  "khutbahEmpty": "ابھی تک کوئی خطبہ شائع نہیں ہوا",
+  "khutbahEarlier": "پچھلے",
+  "khutbahMainPoints": "اہم نکات",
+  "khutbahReferences": "حوالہ جات",
+  "khutbahQuran": "قرآن",
+  "khutbahHadith": "حدیث"
 }
