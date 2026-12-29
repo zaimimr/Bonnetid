@@ -22,6 +22,8 @@ export default function MoreScreen() {
   const available = useAvailableFeatures();
   const halal = useFeature('halal-places');
   const halalScanner = useFeature('halal-scanner');
+  const zakat = useFeature('zakat');
+  const inheritance = useFeature('inheritance');
   const isFocused = useIsFocused();
   const support = useSupportThread(isFocused);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -51,6 +53,16 @@ export default function MoreScreen() {
       : []),
     ...(halalScanner
       ? [{ key: 'halal-scanner', icon: 'barcode' as const, label: t('halal.title'), onPress: () => router.push('/scanner') }]
+      : []),
+    ...(zakat || inheritance
+      ? [
+          {
+            key: 'calculators',
+            icon: 'calculator' as const,
+            label: t('more.calculators'),
+            onPress: () => router.push('/calculators'),
+          },
+        ]
       : []),
     {
       key: 'settings',

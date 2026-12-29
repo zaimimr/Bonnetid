@@ -23,6 +23,7 @@ export type ScreenProps = PropsWithChildren<{
   scrollRef?: Ref<ScrollView>;
   aside?: ReactNode;
   header?: ReactNode;
+  keyboardAware?: boolean;
 }>;
 
 export function Screen({
@@ -38,6 +39,7 @@ export function Screen({
   scrollRef,
   aside,
   header,
+  keyboardAware = false,
 }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -77,6 +79,9 @@ export function Screen({
         style={[base, style]}
         contentContainerStyle={[padding, styles.scrollContent, contentStyle]}
         showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets={keyboardAware}
+        keyboardShouldPersistTaps={keyboardAware ? 'handled' : 'never'}
+        keyboardDismissMode={keyboardAware ? 'on-drag' : 'none'}
         refreshControl={
           primary && onRefresh ? (
             <RefreshControl

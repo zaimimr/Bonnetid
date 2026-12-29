@@ -10,6 +10,8 @@ export const OPT_IN_FLAGS = [
   'dua-morning-evening',
   'halal-scanner',
   'death-notices',
+  'zakat',
+  'inheritance',
 ] as const;
 
 export type OptInFlag = (typeof OPT_IN_FLAGS)[number];

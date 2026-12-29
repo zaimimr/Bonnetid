@@ -416,6 +416,30 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="calculators"
+          options={{
+            headerShown: true,
+            title: t('more.calculators'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
+          name="zakat"
+          options={{
+            headerShown: true,
+            title: t('more.zakat'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
+          name="inheritance"
+          options={{
+            headerShown: true,
+            title: t('more.inheritance'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="feedback"
           options={{
             headerShown: true,

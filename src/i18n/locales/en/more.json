@@ -12,5 +12,8 @@
   "exploreTravelBody": "Abroad, the app shows local prayer times where you are, automatically.",
   "deathNotices": {
     "title": "Janazah"
-  }
+  },
+  "zakat": "Zakat",
+  "inheritance": "Inheritance",
+  "calculators": "Calculators"
 }

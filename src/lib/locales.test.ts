@@ -9,6 +9,7 @@ type Tree = { readonly [key: string]: Tree } | readonly unknown[] | string;
 const ENGLISH_FALLBACK_LANGUAGES = ['so', 'sq'] as const;
 const ENGLISH_FALLBACK_TASBIH = ['names', 'meanings', 'virtues', 'explanations'];
 const ENGLISH_FALLBACK_JANAZAH = ['verse', 'deathSteps', 'prayerFacts', 'prayerSteps', 'prayerNote'];
+const ENGLISH_FALLBACK_INHERITANCE = /^(rule[A-Z]|reason[A-Z]|awl$|radd$|school$|law$)/;
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 const nb = resources.nb.translation;
 const en = resources.en.translation;
@@ -18,6 +19,7 @@ function fallsBackToEnglish(path: string[]): boolean {
   if (namespace === 'tasbih') return ENGLISH_FALLBACK_TASBIH.includes(key);
   if (namespace === 'halal') return key === 'rule';
   if (namespace === 'janazah') return ENGLISH_FALLBACK_JANAZAH.includes(key);
+  if (namespace === 'inheritance') return ENGLISH_FALLBACK_INHERITANCE.test(key);
   if (namespace !== 'duas') return false;
   const entry = (nb.duas as Record<string, Tree>)[key];
   return typeof entry === 'object' && 'meaning' in entry;

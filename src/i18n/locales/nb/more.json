@@ -12,5 +12,8 @@
   "exploreTravelBody": "I utlandet vises lokale bønnetider der du er, automatisk.",
   "deathNotices": {
     "title": "Janazah"
-  }
+  },
+  "zakat": "Zakat",
+  "inheritance": "Arv",
+  "calculators": "Kalkulatorer"
 }

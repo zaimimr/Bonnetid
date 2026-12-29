@@ -12,5 +12,8 @@
   "exploreTravelBody": "Yurt dışında, bulunduğunuz yerin yerel namaz vakitleri otomatik olarak gösterilir.",
   "deathNotices": {
     "title": "Cenaze"
-  }
+  },
+  "zakat": "Zekât",
+  "inheritance": "Miras",
+  "calculators": "Hesaplayıcılar"
 }
