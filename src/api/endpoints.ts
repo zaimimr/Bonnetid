@@ -4,12 +4,18 @@ import {
   toDeathNotices,
   type DeathNoticeRow,
 } from '@/lib/deathNotices';
+import {
+  FUNERAL_AGENCY_COLUMNS,
+  FUNERAL_AGENCY_TABLE,
+  toFuneralAgencies,
+  type FuneralAgencyRow,
+} from '@/lib/funeralAgencies';
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
 import { language } from '@/lib/i18n';
 import { vippsNumberFrom, vippsUrlFrom } from '@/lib/mosqueDonations';
 import { mosqueDisplayName } from '@/lib/mosqueName';
 import { supabase } from './supabase';
-import type { ApiLocation, DeathNotice, HijriDay, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
+import type { ApiLocation, DeathNotice, FuneralAgency, HijriDay, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
@@ -398,4 +404,14 @@ export async function fetchDeathNotices(): Promise<DeathNotice[]> {
   if (error) throw error;
 
   return toDeathNotices(data as unknown as DeathNoticeRow[]);
+}
+
+export async function fetchFuneralAgencies(): Promise<FuneralAgency[]> {
+  const { data, error } = await supabase
+    .from(FUNERAL_AGENCY_TABLE)
+    .select(FUNERAL_AGENCY_COLUMNS)
+    .eq('published', true);
+  if (error) throw error;
+
+  return toFuneralAgencies(data as unknown as FuneralAgencyRow[]);
 }

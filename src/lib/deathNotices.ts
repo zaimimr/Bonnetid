@@ -1,16 +1,19 @@
 import type { DeathNotice } from '../api/types.ts';
-import { osloOffsetMinutes } from './time.ts';
+import { daysBetweenIso, osloDateKey, osloOffsetMinutes } from './time.ts';
 
 export const DEATH_NOTICE_TABLE = 'death_announcement';
 
 export const DEATH_NOTICE_COLUMNS =
-  'id, mosque_id, location_iso, deceased_name, age, janazah_at, janazah_place, burial_place, contact_name, contact_phone, message, consent_confirmed, published, expires_at';
+  'id, mosque_id, location_iso, city, deceased_name, birth_year, death_year, age, janazah_at, janazah_place, burial_place, contact_name, contact_phone, message, source_name, consent_confirmed, published, expires_at';
 
 export type DeathNoticeRow = {
   id: number | string;
   mosque_id: string | null;
   location_iso: string | null;
+  city: string | null;
   deceased_name: string | null;
+  birth_year: number | string | null;
+  death_year: number | string | null;
   age: number | string | null;
   janazah_at: string | null;
   janazah_place: string | null;
@@ -18,6 +21,7 @@ export type DeathNoticeRow = {
   contact_name: string | null;
   contact_phone: string | null;
   message: string | null;
+  source_name: string | null;
   consent_confirmed: boolean | null;
   published: boolean | null;
   expires_at: string | null;
@@ -26,6 +30,8 @@ export type DeathNoticeRow = {
 const MINUTE_MS = 60_000;
 const MAX_AGE = 130;
 const MIN_PHONE_DIGITS = 5;
+const MIN_YEAR = 1850;
+const MAX_YEAR = 2200;
 
 function text(value: string | null | undefined): string | null {
   const trimmed = typeof value === 'string' ? value.trim() : '';
@@ -44,6 +50,12 @@ function wholeAge(value: number | string | null | undefined): number | null {
   return Number.isInteger(age) && age >= 0 && age <= MAX_AGE ? age : null;
 }
 
+function wholeYear(value: number | string | null | undefined): number | null {
+  if (value == null || value === '') return null;
+  const year = Number(value);
+  return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR ? year : null;
+}
+
 export function toDeathNotice(row: DeathNoticeRow): DeathNotice | null {
   const id = Number(row.id);
   const name = text(row.deceased_name);
@@ -55,7 +67,10 @@ export function toDeathNotice(row: DeathNoticeRow): DeathNotice | null {
     id,
     mosque_id: text(row.mosque_id),
     location_iso: text(row.location_iso),
+    city: text(row.city),
     name,
+    birth_year: wholeYear(row.birth_year),
+    death_year: wholeYear(row.death_year),
     age: wholeAge(row.age),
     janazah_at: instant(row.janazah_at),
     janazah_place: text(row.janazah_place),
@@ -63,6 +78,7 @@ export function toDeathNotice(row: DeathNoticeRow): DeathNotice | null {
     contact_name: text(row.contact_name),
     contact_phone: text(row.contact_phone),
     message: text(row.message),
+    source: text(row.source_name),
     expires_at: expiresAt,
   };
 }
@@ -78,9 +94,64 @@ export function visibleDeathNotices(notices: DeathNotice[], now: Date): DeathNot
     .sort((a, b) => b.id - a.id);
 }
 
-export function deathNoticesInCity(notices: DeathNotice[], locationIso: string | null): DeathNotice[] {
-  if (!locationIso) return notices;
-  return notices.filter((notice) => notice.location_iso === locationIso);
+export function lifeYears(notice: DeathNotice): string | null {
+  const { birth_year: born, death_year: died } = notice;
+  if (born == null || died == null || born > died) return null;
+  return `${born}\u2013${died}`;
+}
+
+export function janazahDayOffset(janazahAt: string | null, now: Date): number | null {
+  if (!janazahAt) return null;
+  return daysBetweenIso(osloDateKey(now), osloDateKey(new Date(janazahAt)));
+}
+
+export type DeathNoticeSections = { upcoming: DeathNotice[]; recent: DeathNotice[] };
+
+export function splitDeathNotices(notices: DeathNotice[], now: Date): DeathNoticeSections {
+  const upcoming: DeathNotice[] = [];
+  const recent: DeathNotice[] = [];
+  for (const notice of visibleDeathNotices(notices, now)) {
+    const offset = janazahDayOffset(notice.janazah_at, now);
+    (offset != null && offset < 0 ? recent : upcoming).push(notice);
+  }
+  const at = (notice: DeathNotice) =>
+    notice.janazah_at ? Date.parse(notice.janazah_at) : Number.POSITIVE_INFINITY;
+  upcoming.sort((a, b) => at(a) - at(b) || b.id - a.id);
+  recent.sort((a, b) => at(b) - at(a) || b.id - a.id);
+  return { upcoming, recent };
+}
+
+export type DeathNoticeFilter = { city: string | null; source: string | null };
+
+function distinct(values: (string | null)[]): string[] {
+  return [...new Set(values.filter((value) => value !== null))].sort((a, b) => a.localeCompare(b, 'nb'));
+}
+
+export function noticeCities(notices: DeathNotice[]): string[] {
+  return distinct(notices.map((notice) => notice.city));
+}
+
+export function noticeSources(notices: DeathNotice[]): string[] {
+  return distinct(notices.map((notice) => notice.source));
+}
+
+export function filterDeathNotices(notices: DeathNotice[], filter: DeathNoticeFilter): DeathNotice[] {
+  return notices.filter(
+    (notice) =>
+      (filter.city === null || notice.city === filter.city) &&
+      (filter.source === null || notice.source === filter.source),
+  );
+}
+
+export function activeFilterValue(selected: string | null, available: string[]): string | null {
+  return selected !== null && available.includes(selected) ? selected : null;
+}
+
+export function deathNoticeShareText(lines: (string | null | undefined)[]): string {
+  return lines
+    .map((line) => line?.trim())
+    .filter((line) => line)
+    .join('\n');
 }
 
 export type JanazahWhen = { year: number; monthIndex: number; day: number; time: string };
@@ -116,11 +187,18 @@ export function phoneLabel(phone: string): string {
 export type NamedMosque = { org_nr: string; name: string };
 
 export function needsMosqueNames(notices: DeathNotice[]): boolean {
-  return notices.some((notice) => notice.janazah_place === null && notice.mosque_id !== null);
+  return notices.some((notice) => notice.mosque_id !== null);
+}
+
+export function mosqueName(notice: DeathNotice, mosques: NamedMosque[] | undefined): string | null {
+  if (!notice.mosque_id) return null;
+  return mosques?.find((mosque) => mosque.org_nr === notice.mosque_id)?.name || null;
 }
 
 export function janazahPlace(notice: DeathNotice, mosques: NamedMosque[] | undefined): string | null {
-  if (notice.janazah_place) return notice.janazah_place;
-  if (!notice.mosque_id) return null;
-  return mosques?.find((mosque) => mosque.org_nr === notice.mosque_id)?.name || null;
+  return notice.janazah_place ?? mosqueName(notice, mosques);
+}
+
+export function janazahMosque(notice: DeathNotice, mosques: NamedMosque[] | undefined): string | null {
+  return notice.janazah_place ? mosqueName(notice, mosques) : null;
 }

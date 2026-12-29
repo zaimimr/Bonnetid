@@ -11,12 +11,6 @@
   "exploreJumuahBody": "Se hvor og når det er Jumuah.",
   "exploreTravelBody": "I utlandet vises lokale bønnetider der du er, automatisk.",
   "deathNotices": {
-    "title": "Dødsfall og janazah",
-    "empty": "Ingen kunngjøringer nå",
-    "all": "Hele landet",
-    "timeNotSet": "Tid ikke fastsatt",
-    "age": "{{age}} år",
-    "burial": "Gravlegging",
-    "contact": "Kontakt"
+    "title": "Janazah"
   }
 }

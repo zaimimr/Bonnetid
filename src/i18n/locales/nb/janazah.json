@@ -1,0 +1,79 @@
+{
+  "verse": "Vi tilhører Allah, og til Ham skal vi vende tilbake. (Koranen 2:156)",
+  "tabs": {
+    "notices": "Annonser",
+    "agencies": "Byråer",
+    "prayer": "Bønnen"
+  },
+  "upcoming": "Kommende",
+  "recent": "Siste dager",
+  "empty": "Ingen annonser nå",
+  "allCities": "Alle byer",
+  "allSources": "Alle kilder",
+  "today": "I dag",
+  "tomorrow": "I morgen",
+  "timeNotSet": "Tid ikke fastsatt",
+  "age": "{{age}} år",
+  "burial": "Gravlegging",
+  "contact": "Kontakt",
+  "source": "Kilde: {{source}}",
+  "share": "Del",
+  "correction": "Pårørende kan få en annonse rettet eller fjernet.",
+  "correctionLink": "Ta kontakt",
+  "correctionDraft": "Gjelder janazah-annonse: ",
+  "whenSomeoneDies": "Når noen dør",
+  "deathSteps": [
+    {
+      "title": "Ring lege",
+      "body": "Hjemme: ring fastlegen eller legevakten på 116 117. Ring 113 hvis det haster eller dødsfallet er uventet. På sykehus og sykehjem ordner personalet dette."
+    },
+    {
+      "title": "Legen bekrefter dødsfallet",
+      "body": "Det må være gjort før den avdøde kan hentes."
+    },
+    {
+      "title": "Ring et begravelsesbyrå",
+      "body": "Byrået henter den avdøde, ordner papirene og avtaler grav med kommunen."
+    },
+    {
+      "title": "Ring moskeen",
+      "body": "Avtal vask (ghusl), svøping (kafan) og tid og sted for janazah."
+    },
+    {
+      "title": "Gi beskjed til familie og venner",
+      "body": "Del tid og sted når det er avtalt."
+    }
+  ],
+  "agencies": "Begravelsesbyråer",
+  "noAgencies": "Ingen byråer lagt inn ennå",
+  "prayerTitle": "Slik ber du janazah",
+  "prayerFacts": [
+    "Fire takbirer",
+    "Hele bønnen stående",
+    "Ingen ruku eller sujud",
+    "Ingen adhan eller iqamah"
+  ],
+  "prayerSteps": [
+    {
+      "title": "Intensjon",
+      "body": "Still deg i rekke bak imamen, vendt mot qibla, med intensjon om å be janazah for den avdøde."
+    },
+    {
+      "title": "Første takbir",
+      "body": "Imamen sier Allahu akbar. Løft hendene og si det stille etter ham. Les så åpningslovprisningen (thana) eller al-Fatiha, slik moskeen din gjør det."
+    },
+    {
+      "title": "Andre takbir",
+      "body": "Les salawat over Profeten, den samme som i slutten av de daglige bønnene."
+    },
+    {
+      "title": "Tredje takbir",
+      "body": "Be dua for den avdøde og for alle muslimer."
+    },
+    {
+      "title": "Fjerde takbir",
+      "body": "Imamen avslutter med salam. Gjør som ham."
+    }
+  ],
+  "prayerNote": "Kan du ikke duaene, følger du imamen og sier takbir sammen med ham."
+}

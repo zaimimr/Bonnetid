@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchDeathNotices,
+  fetchFuneralAgencies,
   fetchHijriYear,
   fetchLocations,
   fetchMosque,
@@ -148,6 +149,18 @@ export function useDeathNotices(options: { enabled: boolean }) {
     meta: { quietErrors: true },
     staleTime: HOUR,
     gcTime: DAY,
+    retry: false,
+    enabled: options.enabled,
+  });
+}
+
+export function useFuneralAgencies(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['funeral-agencies'],
+    queryFn: fetchFuneralAgencies,
+    meta: { quietErrors: true },
+    staleTime: DAY,
+    gcTime: 30 * DAY,
     retry: false,
     enabled: options.enabled,
   });
