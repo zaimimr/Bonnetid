@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
 import { DuaLink } from '@/components/duas/DuaLink';
+import { MissedFastToggle } from '@/components/season/MissedFastToggle';
 import { SeasonCountdownCard } from '@/components/season/SeasonCountdownCard';
 import { useClock } from '@/hooks/useClock';
 import { useFontScale } from '@/hooks/useFontScale';
@@ -156,6 +157,8 @@ function FastingDayCard({
           {t('season.in', { label: countdown.label, value: formatDurationShort(countdown.target.getTime() - now.getTime()) })}
         </AppText>
       )}
+
+      <MissedFastToggle now={now} />
 
       <DuaLink duaId={DUA_LINKS.iftar} label={t('season.duaAtIftar')} />
     </Card>

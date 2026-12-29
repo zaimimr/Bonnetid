@@ -59,5 +59,6 @@
   "ramadanBeginsTomorrow": "رمضان کل شروع ہو گا",
   "ramadanBeginsIn": "رمضان {{value}} میں شروع ہو گا",
   "today": "آج",
-  "byDate": "{{date}} تک"
+  "byDate": "{{date}} تک",
+  "didNotFastToday": "آج روزہ نہیں رکھا"
 }
