@@ -1,0 +1,16 @@
+{
+  "today": "Sot",
+  "noPrayerTimesFor": "Nuk ka kohë namazi për këtë ditë",
+  "markedAsPrayed": "{{label}}, shënuar si i falur",
+  "notMarked": "{{label}}, pa shënim",
+  "previousDay": "Dita e mëparshme",
+  "nextDay": "Dita tjetër",
+  "fastsToMakeUp": "Agjërime për t'u kompensuar",
+  "madeUpOne": "Kompensova një",
+  "oneMore": "Një më shumë",
+  "oneFewer": "Një më pak",
+  "sunnahFajr": "Suneti para Fajr",
+  "sunnahDuha": "Duha",
+  "sunnahWitr": "Witr",
+  "sunnahTahajjud": "Tahajjud"
+}

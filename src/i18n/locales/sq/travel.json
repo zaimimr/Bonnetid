@@ -1,0 +1,7 @@
+{
+  "travelMode": "Modaliteti i udhëtimit",
+  "localTimes": "Kohët lokale",
+  "timesAreShownIn": "Kohët shfaqen në kohën lokale për {{name}} ({{localOffset}}). Telefoni yt është vendosur në {{deviceOffset}}",
+  "timesAreForIn": "Kohët janë për {{name}} në kohën norvegjeze, të shfaqura në kohën tënde lokale ({{deviceOffset}})",
+  "yourLocation": "Vendndodhja jote"
+}

@@ -1,0 +1,89 @@
+{
+  "eidAlAdhaPrayer": "Salaadda Ciidul Adxa",
+  "eidAlFitrPrayer": "Salaadda Ciidul Fitr",
+  "eidAlAdha": "Ciidul Adxa",
+  "eid": "Ciid",
+  "months": {
+    "1": {
+      "name": "Muharram",
+      "start": "1 Muharram - Bisha koowaad (Sannadka cusub ee Islaamka)"
+    },
+    "2": {
+      "name": "Safar",
+      "start": "1 Safar - Bisha labaad"
+    },
+    "3": {
+      "name": "Rabi al-Awwal",
+      "start": "1 Rabi al-Awwal - Bisha saddexaad"
+    },
+    "4": {
+      "name": "Rabi al-Thani",
+      "start": "1 Rabi al-Thani - Bisha afraad"
+    },
+    "5": {
+      "name": "Jumada al-Ula",
+      "start": "1 Jumada al-Ula - Bisha shanaad"
+    },
+    "6": {
+      "name": "Jumada al-Akhirah",
+      "start": "1 Jumada al-Akhirah - Bisha lixaad"
+    },
+    "7": {
+      "name": "Rajab",
+      "start": "1 Rajab - Bisha toddobaad"
+    },
+    "8": {
+      "name": "Shaban",
+      "start": "1 Shaban - Bisha siddeedaad"
+    },
+    "9": {
+      "name": "Ramadaan",
+      "start": "1 Ramadaan - Bisha sagaalaad (Bisha soonka)"
+    },
+    "10": {
+      "name": "Shawwal",
+      "start": "1 Shawwal - Bisha tobnaad (Ciidul Fitr)"
+    },
+    "11": {
+      "name": "Dhul Qadah",
+      "start": "1 Dhul Qadah - Bisha kow iyo tobnaad"
+    },
+    "12": {
+      "name": "Dhul Hijjah",
+      "start": "1 Dhul Hijjah - Bisha laba iyo tobnaad (Xaj)"
+    }
+  },
+  "yearlyEvents": {
+    "1-10": "10 Muharram - Caashuuraa",
+    "3-12": "12 Rabi al-Awwal - Mawlid an-Nabi (Dhalashada Nabiga)",
+    "7-27": "27 Rajab - Shab-e-Miraj (Habeenka Israa)",
+    "8-15": "15 Shaban - Laylat al-Baraat (Habeenka Dambi-dhaafka)",
+    "9-21": "21 Ramadaan - Tobanka dambe",
+    "9-27": "27 Ramadaan - Laylat al-Qadr (Habeenka Qaddarka)",
+    "12-9": "9 Dhul Hijjah - Carafo",
+    "12-10": "10 Dhul Hijjah - Ciidul Adxa"
+  },
+  "gregorianMonths": [
+    "Jannaayo",
+    "Febraayo",
+    "Maarso",
+    "Abriil",
+    "Maajo",
+    "Juun",
+    "Luulyo",
+    "Agoosto",
+    "Sebtembar",
+    "Oktoobar",
+    "Nofembar",
+    "Desembar"
+  ],
+  "weekdays": [
+    "Axad",
+    "Isniin",
+    "Talaado",
+    "Arbaco",
+    "Khamiis",
+    "Jimce",
+    "Sabti"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "couldNotFindThis": "Kjo dua nuk u gjet",
+  "dua": "Dua",
+  "couldNotFindThis2": "Kjo kategori nuk u gjet",
+  "countWithTasbih": "Numëro me tespih",
+  "repeatedTimes": "Përsëritet {{repeat}} herë",
+  "pronunciation": "Shqiptimi: {{transliteration}}",
+  "source": "Burimi: {{source}}",
+  "now": "Tani",
+  "tasbih": "Tespih",
+  "afterAdhan": {
+    "title": "Pas ezanit",
+    "description": "Përgjigjja ndaj ezanit dhe duaja pas tij"
+  },
+  "wuduMosque": {
+    "title": "Abdesi dhe xhamia",
+    "description": "Pas abdesit, hyrja dhe dalja nga xhamia"
+  },
+  "afterSalah": {
+    "title": "Pas namazit",
+    "description": "Dhikër dhe dua pas çdo namazi"
+  },
+  "ramadan": {
+    "title": "Ramazani",
+    "description": "Iftari, agjërimi dhe Laylat al-Qadr"
+  },
+  "eid": {
+    "title": "Bajrami",
+    "description": "Tekbiri dhe urimi"
+  },
+  "hajj": {
+    "title": "Haxhi dhe Dhul Hijjah",
+    "description": "Telbija, Arafati, tekbiri dhe kurbani"
+  }
+}

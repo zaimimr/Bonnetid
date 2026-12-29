@@ -1,0 +1,9 @@
+{
+  "announcementFrom": "Njoftim nga {{name}}",
+  "todaySPrayerTimes": "Kohët e namazit sot",
+  "localTimes": "Kohët lokale",
+  "theMosqueIsIn": "Xhamia është në një komunë tjetër, prandaj vetëm Jumuah vjen nga {{name}}",
+  "upcomingSpecialDays": "Ditët e veçanta që vijnë",
+  "jamatChecked": "Xhemati u kontrollua {{when}}",
+  "checkNow": "Përditëso"
+}

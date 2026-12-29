@@ -1,0 +1,16 @@
+{
+  "halal": "Xalaal",
+  "places": "Goobo",
+  "products": "Alaabo",
+  "searchPlaces": "Raadi goob",
+  "searchProducts": "Raadi alaab",
+  "noPlaces": "Weli ma jiraan goobo shahaado leh",
+  "noProducts": "Weli ma jiraan alaabo shahaado leh",
+  "noMatch": "Natiijo looma helin “{{search}}”",
+  "certifiedTo": "Shahaadadu waxay shaqaynaysaa ilaa {{date}}",
+  "kindRestaurant": "Maqaayad",
+  "kindButcher": "Hilible",
+  "kindShop": "Dukaan",
+  "kindBakery": "Foorno",
+  "kindProducer": "Soo-saare"
+}

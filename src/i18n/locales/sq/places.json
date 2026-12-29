@@ -1,0 +1,15 @@
+{
+  "searchForAPlace": "Kërko një vend, komunë ose qark",
+  "clearSearch": "Pastro kërkimin",
+  "myLocation": "Vendndodhja ime",
+  "allPlaces": "Të gjitha vendet",
+  "prayerTimesFor": "Kohët e namazit për {{name}}",
+  "showMosquesAcrossThe": "Shfaq xhamitë në gjithë vendin",
+  "places": "{{length}} vende",
+  "places2": "{{totalMatches}} vende",
+  "placesWithRegisteredMosques": "{{totalMatches}} vende me xhami të regjistruara",
+  "noPlacesMatch": "Asnjë vend nuk përputhet me “{{value}}”",
+  "otherPlaces": "Vende të tjera",
+  "n1Mosque": "1 xhami",
+  "mosques": "{{count}} xhami"
+}

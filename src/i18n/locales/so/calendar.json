@@ -1,0 +1,27 @@
+{
+  "month": "Bil",
+  "prayerTimes": "Waqtiyada salaadda",
+  "showGregorianCalendar": "Tus kalandarka Miilaadiga",
+  "showHijriCalendar": "Tus kalandarka Hijriga",
+  "specialDaysIn": "Maalmaha gaarka ah ee {{monthLabel}}",
+  "noSpecialDaysThis": "Bishan ma leh maalmo gaar ah",
+  "localTimes": "{{name}} · waqtiga deegaanka",
+  "invalidDate": "Taariikh aan sax ahayn",
+  "previousDay": "Maalinta hore",
+  "nextDay": "Maalinta xigta",
+  "theMosqueIsIn": "Masaajidku wuxuu ku yaal degmo kale, sidaas darteed Jumuah oo keliya ayaa ka timaadda {{name}}",
+  "weekdayLabels": [
+    "Isn",
+    "Tal",
+    "Arb",
+    "Kha",
+    "Jim",
+    "Sab",
+    "Axd"
+  ],
+  "combined": "{{primary}}, {{special_date_name}}",
+  "goToThisMonth": "Tag bishan",
+  "today": "Maanta",
+  "previousMonth": "Bisha hore",
+  "nextMonth": "Bisha xigta"
+}

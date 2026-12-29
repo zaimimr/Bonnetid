@@ -1,0 +1,27 @@
+{
+  "month": "Muaji",
+  "prayerTimes": "Kohët e namazit",
+  "showGregorianCalendar": "Shfaq kalendarin gregorian",
+  "showHijriCalendar": "Shfaq kalendarin hixhri",
+  "specialDaysIn": "Ditët e veçanta në {{monthLabel}}",
+  "noSpecialDaysThis": "Nuk ka ditë të veçanta këtë muaj",
+  "localTimes": "{{name}} · kohët lokale",
+  "invalidDate": "Datë e pavlefshme",
+  "previousDay": "Dita e mëparshme",
+  "nextDay": "Dita tjetër",
+  "theMosqueIsIn": "Xhamia është në një komunë tjetër, prandaj vetëm Jumuah vjen nga {{name}}",
+  "weekdayLabels": [
+    "Hën",
+    "Mar",
+    "Mër",
+    "Enj",
+    "Pre",
+    "Sht",
+    "Die"
+  ],
+  "combined": "{{primary}}, {{special_date_name}}",
+  "goToThisMonth": "Shko te ky muaj",
+  "today": "Sot",
+  "previousMonth": "Muaji i mëparshëm",
+  "nextMonth": "Muaji tjetër"
+}

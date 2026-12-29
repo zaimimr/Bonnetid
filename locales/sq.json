@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Bønnetid përdor vendndodhjen tënde për të gjetur xhamitë afër dhe drejtimin e Kiblës.",
+    "NSCameraUsageDescription": "Bønnetid përdor kamerën për të shfaqur drejtimin e Kiblës në pamjen AR."
+  }
+}

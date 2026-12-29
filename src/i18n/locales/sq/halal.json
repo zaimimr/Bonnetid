@@ -1,0 +1,16 @@
+{
+  "halal": "Hallall",
+  "places": "Vende",
+  "products": "Produkte",
+  "searchPlaces": "Kërko një vend",
+  "searchProducts": "Kërko një produkt",
+  "noPlaces": "Ende nuk ka vende të certifikuara",
+  "noProducts": "Ende nuk ka produkte të certifikuara",
+  "noMatch": "Asnjë rezultat për “{{search}}”",
+  "certifiedTo": "I certifikuar deri më {{date}}",
+  "kindRestaurant": "Restorant",
+  "kindButcher": "Kasap",
+  "kindShop": "Dyqan",
+  "kindBakery": "Furrë",
+  "kindProducer": "Prodhues"
+}

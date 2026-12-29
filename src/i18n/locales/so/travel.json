@@ -1,0 +1,7 @@
+{
+  "travelMode": "Habka safarka",
+  "localTimes": "Waqtiga deegaanka",
+  "timesAreShownIn": "Waqtiyada waxaa lagu tusayaa waqtiga deegaanka ee {{name}} ({{localOffset}}). Taleefankaagu wuxuu ku dejisan yahay {{deviceOffset}}",
+  "timesAreForIn": "Waqtiyadu waa kuwa {{name}} ee waqtiga Norway, waxaana lagu tusayaa waqtigaaga deegaanka ({{deviceOffset}})",
+  "yourLocation": "Goobtaada"
+}

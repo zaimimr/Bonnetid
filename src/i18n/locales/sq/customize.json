@@ -1,0 +1,40 @@
+{
+  "customize": "Përshtat",
+  "shortcuts": "Shkurtore",
+  "reset": "Rivendos të parazgjedhurat",
+  "block": {
+    "nextPrayer": "Namazi i radhës",
+    "shortcuts": "Shkurtore",
+    "afterPrayer": "Pas namazit",
+    "announcement": "Njoftim nga xhamia",
+    "season": "Ramazani dhe ditët e shenjta",
+    "night": "Netët e bekuara",
+    "prayerTimes": "Kohët e namazit sot",
+    "specialDays": "Ditët e veçanta që vijnë",
+    "extraTimes": "Më shumë kohë"
+  },
+  "feature": {
+    "calendar": "Kalendari",
+    "qibla": "Kibla",
+    "mosques": "Xhamitë",
+    "jumuah": "Jumuah",
+    "duas": "Dua",
+    "tasbih": "Tespih",
+    "tracker": "Ditari"
+  },
+  "done": "U krye",
+  "addShortcut": "Shto shkurtore",
+  "add": "Shto",
+  "remove": "Hiq",
+  "drag": "Lëviz",
+  "showsWhenRelevant": "Shfaqet kur është e nevojshme",
+  "addTab": "Shto skedë",
+  "resetConfirm": "Të rivendosen kartat, shkurtoret dhe skedat?",
+  "resetAction": "Rivendos",
+  "cancel": "Anulo",
+  "chooseCards": "Zgjidh kartat",
+  "moveUp": "Lëviz lart",
+  "moveDown": "Lëviz poshtë",
+  "moveToStart": "Lëviz drejt fillimit",
+  "moveToEnd": "Lëviz drejt fundit"
+}

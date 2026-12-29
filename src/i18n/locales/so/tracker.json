@@ -1,0 +1,16 @@
+{
+  "today": "Maanta",
+  "noPrayerTimesFor": "Maalintan waqtiyo salaadeed ma leh",
+  "markedAsPrayed": "{{label}}, waa la tukaday",
+  "notMarked": "{{label}}, lama calaamadin",
+  "previousDay": "Maalinta hore",
+  "nextDay": "Maalinta xigta",
+  "fastsToMakeUp": "Soonka la qallaynayo",
+  "madeUpOne": "Mid waan qalleeyay",
+  "oneMore": "Mid dheeraad ah",
+  "oneFewer": "Mid ka yar",
+  "sunnahFajr": "Sunnada Fajr ka hor",
+  "sunnahDuha": "Duha",
+  "sunnahWitr": "Witr",
+  "sunnahTahajjud": "Tahajjud"
+}

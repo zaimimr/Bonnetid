@@ -1,0 +1,35 @@
+{
+  "close": "Mbyll",
+  "somethingWentWrongTry": "Diçka shkoi keq. Provo përsëri.",
+  "tryAgain": "Provo përsëri",
+  "prayerTimesForHave": "Kohët e namazit për {{period}} nuk janë publikuar ende",
+  "small": "E vogël",
+  "normal": "Normale",
+  "large": "E madhe",
+  "duration": {
+    "units": [
+      "h",
+      "m",
+      "s"
+    ],
+    "hoursShort_other": "{{count}}h",
+    "minutesShort_other": "{{count}}m",
+    "hours_other": "{{count}} orë",
+    "minutes_other": "{{count}} min",
+    "days_other": "{{count}} ditë",
+    "joiner": " "
+  },
+  "theMosque": "xhamia",
+  "outageTitle": "IRN ka probleme teknike",
+  "outageBody": "Disa pjesë të aplikacionit mund të mos punojnë ose të jenë të vjetruara. Po punojmë për këtë.",
+  "watchApp": {
+    "title": "Bønnetid në Apple Watch",
+    "body": "Shiko kohët e namazit dhe numëro tespihun nga kyçi i dorës.",
+    "steps": "Hap aplikacionin Watch në iPhone, shko te Available Apps dhe shtyp Install pranë Bønnetid.",
+    "ok": "OK"
+  },
+  "clock": {
+    "am": "{{time}} p.d.",
+    "pm": "{{time}} m.d."
+  }
+}

@@ -12,7 +12,9 @@
       "en": "./locales/en.json",
       "ar": "./locales/ar.json",
       "ur": "./locales/ur.json",
-      "tr": "./locales/tr.json"
+      "tr": "./locales/tr.json",
+      "so": "./locales/so.json",
+      "sq": "./locales/sq.json"
     },
     "ios": {
       "supportsTablet": true,
@@ -134,7 +136,9 @@
             "en",
             "ar",
             "ur",
-            "tr"
+            "tr",
+            "so",
+            "sq"
           ]
         }
       ],

@@ -1,0 +1,89 @@
+{
+  "eidAlAdhaPrayer": "Namazi i Kurban Bajramit",
+  "eidAlFitrPrayer": "Namazi i Fitër Bajramit",
+  "eidAlAdha": "Kurban Bajrami",
+  "eid": "Bajrami",
+  "months": {
+    "1": {
+      "name": "Muharram",
+      "start": "1 Muharram - Muaji i parë (Viti i Ri islam)"
+    },
+    "2": {
+      "name": "Safar",
+      "start": "1 Safar - Muaji i dytë"
+    },
+    "3": {
+      "name": "Rabi al-Awwal",
+      "start": "1 Rabi al-Awwal - Muaji i tretë"
+    },
+    "4": {
+      "name": "Rabi al-Thani",
+      "start": "1 Rabi al-Thani - Muaji i katërt"
+    },
+    "5": {
+      "name": "Jumada al-Ula",
+      "start": "1 Jumada al-Ula - Muaji i pestë"
+    },
+    "6": {
+      "name": "Jumada al-Akhirah",
+      "start": "1 Jumada al-Akhirah - Muaji i gjashtë"
+    },
+    "7": {
+      "name": "Rajab",
+      "start": "1 Rajab - Muaji i shtatë"
+    },
+    "8": {
+      "name": "Shaban",
+      "start": "1 Shaban - Muaji i tetë"
+    },
+    "9": {
+      "name": "Ramazan",
+      "start": "1 Ramazan - Muaji i nëntë (Muaji i agjërimit)"
+    },
+    "10": {
+      "name": "Shawwal",
+      "start": "1 Shawwal - Muaji i dhjetë (Fitër Bajrami)"
+    },
+    "11": {
+      "name": "Dhul Qadah",
+      "start": "1 Dhul Qadah - Muaji i njëmbëdhjetë"
+    },
+    "12": {
+      "name": "Dhul Hijjah",
+      "start": "1 Dhul Hijjah - Muaji i dymbëdhjetë (Haxhi)"
+    }
+  },
+  "yearlyEvents": {
+    "1-10": "10 Muharram - Ashura",
+    "3-12": "12 Rabi al-Awwal - Mawlid an-Nabi (Ditëlindja e Pejgamberit)",
+    "7-27": "27 Rajab - Shab-e-Miraj (Nata e Israsë)",
+    "8-15": "15 Shaban - Laylat al-Baraat (Nata e Faljes)",
+    "9-21": "21 Ramazan - Dhjetëshi i fundit",
+    "9-27": "27 Ramazan - Laylat al-Qadr (Nata e Kadrit)",
+    "12-9": "9 Dhul Hijjah - Arafati",
+    "12-10": "10 Dhul Hijjah - Kurban Bajrami"
+  },
+  "gregorianMonths": [
+    "janar",
+    "shkurt",
+    "mars",
+    "prill",
+    "maj",
+    "qershor",
+    "korrik",
+    "gusht",
+    "shtator",
+    "tetor",
+    "nëntor",
+    "dhjetor"
+  ],
+  "weekdays": [
+    "e diel",
+    "e hënë",
+    "e martë",
+    "e mërkurë",
+    "e enjte",
+    "e premte",
+    "e shtunë"
+  ]
+}
