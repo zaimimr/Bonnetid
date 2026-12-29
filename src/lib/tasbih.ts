@@ -182,6 +182,10 @@ export function searchDhikr(query: string, names: Record<DhikrId, string>, categ
   );
 }
 
+export function hasDhikrInfo(id: DhikrId): boolean {
+  return Boolean(t(`tasbih.virtues.${id}`) || t(`tasbih.explanations.${id}`));
+}
+
 export const AFTER_PRAYER_STEPS: TasbihStep[] = [
   { dhikr: 'subhanallah', target: 33 },
   { dhikr: 'alhamdulillah', target: 33 },

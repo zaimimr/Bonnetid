@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/icons';
 import { ArabicText } from '@/components/duas/ArabicText';
-import { AppText, Button, Sheet, TextField } from '@/components/ui';
+import { AppText, Button, Sheet, TextField, mirrored } from '@/components/ui';
 import { t, tCount } from '@/lib/i18n';
 import {
   DHIKR,
@@ -201,7 +201,7 @@ export function DhikrPicker({
           minHeight: 36,
           opacity: pressed ? opacity.pressed : 1,
         })}>
-        <Icon name="caret-left" size={18} color={theme.colors.primary} />
+        <Icon name="caret-left" size={18} color={theme.colors.primary} style={mirrored} />
         <AppText weight="semibold" tone="primary">
           {t('tasbih.back')}
         </AppText>

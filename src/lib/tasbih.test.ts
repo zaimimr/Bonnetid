@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
 import {
   AFTER_PRAYER_STEPS,
@@ -9,6 +11,7 @@ import {
   MAX_TARGET,
   advance,
   dhikrIn,
+  hasDhikrInfo,
   phraseOf,
   ringBeads,
   ringKind,
@@ -123,4 +126,22 @@ test('long dhikr splits into matching colour-linked parts, short ones do not', (
   assert.equal(parts?.arabic.length, 2);
   assert.equal(parts?.transliteration.length, 2);
   assert.equal(linkedParts(DHIKR.subhanallah), null);
+});
+
+test('a dhikr without virtue or explanation text has no info to open', () => {
+  assert.equal(hasDhikrInfo('subhanallah'), true);
+  assert.equal(hasDhikrInfo('rabbi-inni-audhu-bika'), false);
+});
+
+test('arabic and urdu dhikr names are plain script without leftover marks', () => {
+  for (const lang of ['ar', 'ur']) {
+    const file = join(process.cwd(), 'src/i18n/locales', lang, 'tasbih.json');
+    const names: Record<string, string> = JSON.parse(readFileSync(file, 'utf8')).names;
+    for (const id of DHIKR_IDS) {
+      const name = names[id];
+      assert.ok(name, `${lang} ${id}`);
+      assert.doesNotMatch(name, /[\u064B-\u065F\u0670\u0671\u06D6-\u06ED]/, `${lang} ${id}`);
+      assert.doesNotMatch(name, /\u0622(?![\u0621-\u064A])/, `${lang} ${id}`);
+    }
+  }
 });
