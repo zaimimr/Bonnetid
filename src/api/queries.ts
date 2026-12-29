@@ -10,9 +10,9 @@ import {
   fetchMosques,
   fetchPrayerTimes,
 } from './endpoints';
-import { halalStaleTime } from '@/lib/halal';
+import { halalStaleTime, loadHalal, type HalalCache } from '@/lib/halal';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
-import type { HijriDay } from './types';
+import type { HalalPlace, HalalProduct, HijriDay } from './types';
 
 const MOSQUE_CACHE_VERSION = 'jamat-updated-v1';
 
@@ -89,8 +89,9 @@ export function useMosqueJamatPeriods(orgNr: string, options?: { enabled?: boole
 export function useHalalPlaces(options: { enabled: boolean }) {
   return useQuery({
     queryKey: ['halal-places'],
-    queryFn: () => fetchHalalPlaces().catch(() => null),
-    staleTime: (query) => halalStaleTime(query.state.data),
+    queryFn: ({ client, queryKey }) =>
+      loadHalal(fetchHalalPlaces, client.getQueryData<HalalCache<HalalPlace>>(queryKey), Date.now()),
+    staleTime: (query) => halalStaleTime(query.state.data, query.state.dataUpdatedAt),
     gcTime: 30 * DAY,
     retry: false,
     refetchOnReconnect: false,
@@ -101,8 +102,9 @@ export function useHalalPlaces(options: { enabled: boolean }) {
 export function useHalalProducts(options: { enabled: boolean }) {
   return useQuery({
     queryKey: ['halal-products'],
-    queryFn: () => fetchHalalProducts().catch(() => null),
-    staleTime: (query) => halalStaleTime(query.state.data),
+    queryFn: ({ client, queryKey }) =>
+      loadHalal(fetchHalalProducts, client.getQueryData<HalalCache<HalalProduct>>(queryKey), Date.now()),
+    staleTime: (query) => halalStaleTime(query.state.data, query.state.dataUpdatedAt),
     gcTime: 30 * DAY,
     retry: false,
     refetchOnReconnect: false,

@@ -171,9 +171,16 @@ export function halalAddressLine(place: Pick<HalalPlace, 'address' | 'post_no'>)
   return line ? line : null;
 }
 
-export function formatCertificateDate(iso: string | null): string | null {
+export function formatCertificateDate(iso: string | null, locale = 'nb-NO'): string | null {
   const match = iso?.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : null;
+  if (!match) return null;
+  return new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    calendar: 'gregory',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))));
 }
 
 export function halalMapsUrl(
@@ -191,8 +198,31 @@ export function halalMapsUrl(
   return platform === 'ios' ? `maps:?q=${search}` : `geo:0,0?q=${search}`;
 }
 
-export function halalStaleTime(data: readonly unknown[] | null | undefined): number {
+export type HalalCache<T> = { items: T[]; fetchedAt: number };
+
+export async function loadHalal<T>(
+  fetchItems: () => Promise<T[]>,
+  previous: HalalCache<T> | null | undefined,
+  now: number,
+): Promise<HalalCache<T> | null> {
+  try {
+    return { items: await fetchItems(), fetchedAt: now };
+  } catch {
+    return previous ?? null;
+  }
+}
+
+export function halalStaleTime(
+  data: HalalCache<unknown> | null | undefined,
+  dataUpdatedAt: number,
+): number {
   const hour = 60 * 60 * 1000;
-  if (data == null) return hour / 12;
-  return data.length > 0 ? 7 * 24 * hour : hour;
+  const retry = hour / 12;
+  if (data?.items == null) return retry;
+  const lifetime = data.items.length > 0 ? 7 * 24 * hour : hour;
+  return Math.max(retry, lifetime - Math.max(0, dataUpdatedAt - data.fetchedAt));
+}
+
+export function isHalalRequest(url: string): boolean {
+  return /\/rest\/v1\/halal_/.test(url);
 }

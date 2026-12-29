@@ -7,6 +7,8 @@ import {
   halalAddressLine,
   halalMapsUrl,
   halalStaleTime,
+  isHalalRequest,
+  loadHalal,
   toHalalPlace,
   toHalalPlaces,
   toHalalProduct,
@@ -214,7 +216,11 @@ test('address line and certificate date', () => {
   assert.equal(halalAddressLine({ address: null, post_no: '0155' }), '0155');
   assert.equal(halalAddressLine({ address: null, post_no: null }), null);
   assert.equal(formatCertificateDate('2027-12-31'), '31.12.2027');
+  assert.equal(formatCertificateDate('2027-12-31', 'en-GB'), '31/12/2027');
+  assert.equal(formatCertificateDate('2027-01-05', 'ur-PK-u-nu-latn'), '05/01/2027');
+  assert.match(formatCertificateDate('2027-12-31', 'ar-u-nu-latn') ?? '', /^31\D+12\D+2027$/);
   assert.equal(formatCertificateDate(null), null);
+  assert.equal(formatCertificateDate('snart'), null);
 });
 
 test('maps link uses coordinates, falls back to the address, and is missing without either', () => {
@@ -231,9 +237,45 @@ test('maps link uses coordinates, falls back to the address, and is missing with
   );
 });
 
-test('cache: a filled list is kept 7 days, an empty one an hour, a failed fetch waits 5 minutes', () => {
-  assert.equal(halalStaleTime([{}]), 7 * 24 * 60 * 60 * 1000);
-  assert.equal(halalStaleTime([]), 60 * 60 * 1000);
-  assert.equal(halalStaleTime(null), 5 * 60 * 1000);
-  assert.equal(halalStaleTime(undefined), 5 * 60 * 1000);
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+test('cache: a filled list is kept 7 days, an empty one an hour, nothing at all waits 5 minutes', () => {
+  assert.equal(halalStaleTime({ items: [{}], fetchedAt: 1000 }, 1000), 7 * DAY);
+  assert.equal(halalStaleTime({ items: [], fetchedAt: 1000 }, 1000), HOUR);
+  assert.equal(halalStaleTime(null, 1000), 5 * MINUTE);
+  assert.equal(halalStaleTime(undefined, 0), 5 * MINUTE);
+});
+
+test('cache: a failed fetch keeps the list it had and does not make it look newly fetched', async () => {
+  const previous = { items: ['Lahore Grill'], fetchedAt: 1000 };
+  const failing = () => Promise.reject(new Error('503'));
+
+  assert.equal(await loadHalal(failing, previous, 9 * DAY), previous);
+  assert.equal(await loadHalal(failing, undefined, 9 * DAY), null);
+  assert.equal(await loadHalal(failing, null, 9 * DAY), null);
+  assert.deepEqual(await loadHalal(() => Promise.resolve(['Ny']), previous, 9 * DAY), {
+    items: ['Ny'],
+    fetchedAt: 9 * DAY,
+  });
+  assert.deepEqual(await loadHalal(() => Promise.resolve([]), previous, 9 * DAY), {
+    items: [],
+    fetchedAt: 9 * DAY,
+  });
+});
+
+test('cache: a list kept after a failed fetch is tried again after 5 minutes, not after another 7 days', () => {
+  const kept = { items: [{}], fetchedAt: 1000 };
+  assert.equal(halalStaleTime(kept, 1000 + 8 * DAY), 5 * MINUTE);
+  assert.equal(halalStaleTime(kept, 1000 + 3 * DAY), 4 * DAY);
+  assert.equal(halalStaleTime({ items: [], fetchedAt: 1000 }, 1000 + 2 * HOUR), 5 * MINUTE);
+  assert.equal(halalStaleTime(kept, 500), 7 * DAY);
+});
+
+test('only halal table requests are recognised as halal requests', () => {
+  assert.equal(isHalalRequest('https://x.test/rest/v1/halal_place?select=id&active=eq.true'), true);
+  assert.equal(isHalalRequest('https://x.test/rest/v1/halal_product?select=id'), true);
+  assert.equal(isHalalRequest('https://x.test/rest/v1/mosque?select=id'), false);
+  assert.equal(isHalalRequest('https://x.test/rest/v1/prayertime?name=eq.halal_place'), false);
 });

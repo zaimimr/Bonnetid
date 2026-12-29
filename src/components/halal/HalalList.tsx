@@ -3,6 +3,7 @@ import { FlatList, Linking, Platform, View } from 'react-native';
 import { useHalalPlaces, useHalalProducts } from '@/api/queries';
 import type { HalalPlaceKind, HalalProduct } from '@/api/types';
 import { AppText, Card, EmptyState, Screen, SegmentedControl, Skeleton, TextField } from '@/components/ui';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useKnownCoords } from '@/hooks/useKnownCoords';
 import { formatDistance } from '@/lib/geo';
 import {
@@ -13,8 +14,7 @@ import {
   visibleHalalProducts,
   type HalalPlaceWithDistance,
 } from '@/lib/halal';
-import { t } from '@/lib/i18n';
-import { track } from '@/lib/telemetry';
+import { intlLocale, t } from '@/lib/i18n';
 import { osloDateKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
 
@@ -37,12 +37,13 @@ const LIST_STYLE = {
 } as const;
 
 function validTo(date: string | null): string | null {
-  const formatted = formatCertificateDate(date);
+  const formatted = formatCertificateDate(date, intlLocale());
   return formatted ? t('halal.certifiedTo', { date: formatted }) : null;
 }
 
 function PlaceCard({ item }: { item: HalalPlaceWithDistance }) {
   const { place, distance } = item;
+  const { isStacked } = useFontScale();
   const url = halalMapsUrl(place, Platform.OS);
   const subtitle = [place.kind ? KIND_LABEL[place.kind] : null, halalAddressLine(place)]
     .filter(Boolean)
@@ -55,13 +56,17 @@ function PlaceCard({ item }: { item: HalalPlaceWithDistance }) {
       onPress={
         url
           ? () => {
-              track('halal_place_opened', { kind: place.kind ?? 'unknown' });
               Linking.openURL(url).catch(() => {});
             }
           : undefined
       }>
-      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-        <View style={{ flex: 1, gap: spacing.xxs }}>
+      <View
+        style={{
+          flexDirection: isStacked ? 'column' : 'row',
+          gap: isStacked ? spacing.xxs : spacing.md,
+          alignItems: isStacked ? 'stretch' : 'center',
+        }}>
+        <View style={{ flex: isStacked ? undefined : 1, gap: spacing.xxs }}>
           <AppText weight="semibold" numberOfLines={2}>
             {place.name}
           </AppText>
@@ -118,7 +123,8 @@ function ProductCard({ product }: { product: HalalProduct }) {
 
 export function HalalList() {
   const [segment, setSegment] = useState<Segment>('places');
-  const [query, setQuery] = useState('');
+  const [queries, setQueries] = useState<Record<Segment, string>>({ places: '', products: '' });
+  const query = queries[segment];
   const [todayIso] = useState(() => osloDateKey());
   const coords = useKnownCoords();
   const places = useHalalPlaces({ enabled: true });
@@ -128,18 +134,18 @@ export function HalalList() {
 
   const visiblePlaces = useMemo(
     () =>
-      visibleHalalPlaces(places.data ?? [], {
-        query,
+      visibleHalalPlaces(places.data?.items ?? [], {
+        query: queries.places,
         todayIso,
         coords: lat != null && lon != null ? { lat, lon } : null,
         kindLabel,
       }),
-    [places.data, query, todayIso, lat, lon],
+    [places.data, queries.places, todayIso, lat, lon],
   );
 
   const visibleProducts = useMemo(
-    () => visibleHalalProducts(products.data ?? [], { query, todayIso }),
-    [products.data, query, todayIso],
+    () => visibleHalalProducts(products.data?.items ?? [], { query: queries.products, todayIso }),
+    [products.data, queries.products, todayIso],
   );
 
   const showingPlaces = segment === 'places';
@@ -160,14 +166,11 @@ export function HalalList() {
             { value: 'places', label: t('halal.places') },
             { value: 'products', label: t('halal.products') },
           ]}
-          onChange={(next) => {
-            track('halal_segment_changed', { segment: next });
-            setSegment(next);
-          }}
+          onChange={setSegment}
         />
         <TextField
           value={query}
-          onChangeText={setQuery}
+          onChangeText={(text) => setQueries((current) => ({ ...current, [segment]: text }))}
           placeholder={showingPlaces ? t('halal.searchPlaces') : t('halal.searchProducts')}
           autoCorrect={false}
           clearButtonMode="while-editing"
