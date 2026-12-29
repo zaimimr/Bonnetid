@@ -24,19 +24,29 @@ export function featureResultEnabled(result: { enabled: boolean } | undefined): 
   return result?.enabled !== false;
 }
 
-export function optInResultEnabled(result: { enabled: boolean } | undefined): boolean {
-  return result?.enabled === true;
+export const PREVIEW_FEATURES = process.env.EXPO_PUBLIC_PREVIEW_FEATURES === '1';
+
+export function optInResultEnabled(
+  result: { enabled: boolean } | undefined,
+  preview: boolean = PREVIEW_FEATURES,
+): boolean {
+  return preview || result?.enabled === true;
 }
 
 export function flagResultEnabled(
   flag: FeatureFlag | OptInFlag,
   result: { enabled: boolean } | undefined,
+  preview: boolean = PREVIEW_FEATURES,
 ): boolean {
   return (OPT_IN_FLAGS as readonly string[]).includes(flag)
-    ? optInResultEnabled(result)
+    ? optInResultEnabled(result, preview)
     : featureResultEnabled(result);
 }
 
-export function flagPending(flag: FeatureFlag | OptInFlag, result: { enabled: boolean } | undefined): boolean {
-  return (OPT_IN_FLAGS as readonly string[]).includes(flag) && result === undefined;
+export function flagPending(
+  flag: FeatureFlag | OptInFlag,
+  result: { enabled: boolean } | undefined,
+  preview: boolean = PREVIEW_FEATURES,
+): boolean {
+  return !preview && (OPT_IN_FLAGS as readonly string[]).includes(flag) && result === undefined;
 }
