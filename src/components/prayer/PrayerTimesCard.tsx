@@ -246,7 +246,11 @@ export function PrayerTimesCard({
                         <Icon name="check" size={GLYPH_SIZE} color={theme.colors.primary} />
                       )}
                       {bellOn && (
-                        <Icon name="bell-simple" size={GLYPH_SIZE} color={theme.colors.textMuted} />
+                        <Icon
+                          name={bell?.mode === 'adhan' ? 'bell-simple-ringing' : 'bell-simple'}
+                          size={GLYPH_SIZE}
+                          color={theme.colors.textMuted}
+                        />
                       )}
                     </View>
                   )}
