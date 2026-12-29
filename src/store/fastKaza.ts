@@ -3,30 +3,43 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   EMPTY_FAST_KAZA,
-  adjustOwed,
-  madeUpOne,
-  markMissedDay,
+  applyExemptDays,
   parseFastKaza,
-  unmarkMissedDay,
+  recordMadeUp,
+  setOwed,
+  toggleFastDay,
+  undoMadeUp,
   type FastKaza,
 } from '@/lib/fastKaza';
 
 type FastKazaState = {
   kaza: FastKaza;
-  adjust: (delta: number) => void;
-  madeUp: () => void;
-  markMissed: (isoDate: string) => void;
-  unmarkMissed: (isoDate: string) => void;
+  setOwed: (owed: number) => void;
+  madeUp: (isoDate: string) => void;
+  undoMadeUp: (isoDate: string) => void;
+  toggleDay: (isoDate: string, hijriYear: number | null) => void;
+  applyExempt: (
+    ramadanDays: string[],
+    hijriYear: number | null,
+    exemptSince: string | null,
+    todayIso: string,
+  ) => void;
 };
 
 export const useFastKaza = create<FastKazaState>()(
   persist(
     (set) => ({
       kaza: EMPTY_FAST_KAZA,
-      adjust: (delta) => set((state) => ({ kaza: adjustOwed(state.kaza, delta) })),
-      madeUp: () => set((state) => ({ kaza: madeUpOne(state.kaza) })),
-      markMissed: (isoDate) => set((state) => ({ kaza: markMissedDay(state.kaza, isoDate) })),
-      unmarkMissed: (isoDate) => set((state) => ({ kaza: unmarkMissedDay(state.kaza, isoDate) })),
+      setOwed: (owed) => set((state) => ({ kaza: setOwed(state.kaza, owed) })),
+      madeUp: (isoDate) => set((state) => ({ kaza: recordMadeUp(state.kaza, isoDate) })),
+      undoMadeUp: (isoDate) => set((state) => ({ kaza: undoMadeUp(state.kaza, isoDate) })),
+      toggleDay: (isoDate, hijriYear) =>
+        set((state) => ({ kaza: toggleFastDay(state.kaza, isoDate, hijriYear) })),
+      applyExempt: (ramadanDays, hijriYear, exemptSince, todayIso) =>
+        set((state) => {
+          const kaza = applyExemptDays(state.kaza, ramadanDays, hijriYear, exemptSince, todayIso);
+          return kaza === state.kaza ? state : { kaza };
+        }),
     }),
     {
       name: 'bonnetid-fast-kaza',

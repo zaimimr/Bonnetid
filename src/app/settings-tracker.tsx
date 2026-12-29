@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Platform } from 'react-native';
 import { Icon } from '@/components/icons';
-import { Card, Divider, ListRow, Toggle } from '@/components/ui';
+import { AppText, Card, Divider, ListRow, Toggle } from '@/components/ui';
+import { OwedFastsSheet } from '@/components/season/OwedFastsSheet';
 import { LockScreenPreview } from '@/components/settings/LockScreenPreview';
 import {
   ROW,
@@ -14,7 +16,9 @@ import { useTheme } from '@/theme';
 import { useFeature } from '@/hooks/useFeature';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useNow } from '@/hooks/useNow';
+import { useRamadanFasts } from '@/hooks/useRamadanFasts';
 import { useActiveLocation, useActiveMosque, useSettings } from '@/store/settings';
+import { useFastKaza } from '@/store/fastKaza';
 import { useSunnahLog } from '@/store/sunnahLog';
 import { t } from '@/lib/i18n';
 
@@ -27,7 +31,11 @@ export default function TrackerSettingsScreen() {
   const setTrackerEnabled = useSettings((state) => state.setPrayerTrackerEnabled);
   const exemptSince = useSettings((state) => state.exemptSince);
   const setExemptSince = useSettings((state) => state.setExemptSince);
-  const { isoDate: todayIso } = useActiveDayKeys(useNow());
+  const now = useNow();
+  const { isoDate: todayIso } = useActiveDayKeys(now);
+  useRamadanFasts(now);
+  const owedFasts = useFastKaza((state) => state.kaza.owed);
+  const [editingFasts, setEditingFasts] = useState(false);
   const liveActivityEnabled = useSettings((state) => state.liveActivityEnabled);
   const widgetShowJamat = useSettings((state) => state.widgetShowJamat);
   const setWidgetShowJamat = useSettings((state) => state.setWidgetShowJamat);
@@ -102,6 +110,19 @@ export default function TrackerSettingsScreen() {
               />
               <Divider />
               <ListRow
+                title={t('tracker.fastsToMakeUp')}
+                leading={<Icon name="moon" size={20} color={theme.colors.primary} />}
+                trailing={
+                  <AppText tone="textMuted" tabular>
+                    {owedFasts}
+                  </AppText>
+                }
+                onPress={() => setEditingFasts(true)}
+                chevron
+                style={ROW}
+              />
+              <Divider />
+              <ListRow
                 title={t('settings.trackOtherPrayers')}
                 subtitle={t('settings.otherPrayersList')}
                 leading={<Icon name="moon-stars" size={20} color={theme.colors.primary} />}
@@ -124,6 +145,7 @@ export default function TrackerSettingsScreen() {
           )}
         </Card>
       )}
+      <OwedFastsSheet visible={editingFasts} onClose={() => setEditingFasts(false)} />
     </SettingsPage>
   );
 }

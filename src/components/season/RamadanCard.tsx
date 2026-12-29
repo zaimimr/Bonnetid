@@ -2,11 +2,12 @@ import { View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
 import { DuaLink } from '@/components/duas/DuaLink';
-import { MissedFastToggle } from '@/components/season/MissedFastToggle';
+import { RamadanFastGrid } from '@/components/season/RamadanFastGrid';
 import { SeasonCountdownCard } from '@/components/season/SeasonCountdownCard';
 import { useClock } from '@/hooks/useClock';
 import { useFontScale } from '@/hooks/useFontScale';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
+import { useRamadanFasts } from '@/hooks/useRamadanFasts';
 import type { SeasonStatus } from '@/lib/hijriSeason';
 import type { PrayerEntry } from '@/lib/prayerSchedule';
 import { DUA_LINKS } from '@/lib/duas';
@@ -69,6 +70,7 @@ function FastingDayCard({
 }: FastingDayCardProps) {
   const theme = useTheme();
   const { isStacked } = useFontScale();
+  const fasts = useRamadanFasts(now);
 
   const countdown = ramadanCountdown(
     now,
@@ -158,7 +160,9 @@ function FastingDayCard({
         </AppText>
       )}
 
-      <MissedFastToggle now={now} />
+      <View style={{ marginTop: spacing.md }}>
+        <RamadanFastGrid fasts={fasts} />
+      </View>
 
       <DuaLink duaId={DUA_LINKS.iftar} label={t('season.duaAtIftar')} />
     </Card>

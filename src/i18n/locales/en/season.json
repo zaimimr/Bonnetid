@@ -59,6 +59,5 @@
   "ramadanBeginsTomorrow": "Ramadan begins tomorrow",
   "ramadanBeginsIn": "Ramadan begins in {{value}}",
   "today": "today",
-  "byDate": "by {{date}}",
-  "didNotFastToday": "Did not fast today"
+  "byDate": "by {{date}}"
 }

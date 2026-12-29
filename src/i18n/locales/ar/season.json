@@ -59,6 +59,5 @@
   "ramadanBeginsTomorrow": "يبدأ رمضان غدًا",
   "ramadanBeginsIn": "يبدأ رمضان بعد {{value}}",
   "today": "اليوم",
-  "byDate": "قبل {{date}}",
-  "didNotFastToday": "لم أصم اليوم"
+  "byDate": "قبل {{date}}"
 }

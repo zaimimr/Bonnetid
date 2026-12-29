@@ -205,7 +205,7 @@ function TrackerScreen() {
           )}
         </View>
 
-        <FastKazaCard />
+        <FastKazaCard now={now} />
       </View>
     </Screen>
   );

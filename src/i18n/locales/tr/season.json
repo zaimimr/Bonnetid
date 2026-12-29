@@ -59,6 +59,5 @@
   "ramadanBeginsTomorrow": "Ramazan yarın başlıyor",
   "ramadanBeginsIn": "Ramazan {{value}} sonra başlıyor",
   "today": "bugün",
-  "byDate": "en geç {{date}}",
-  "didNotFastToday": "Bugün oruç tutmadım"
+  "byDate": "en geç {{date}}"
 }

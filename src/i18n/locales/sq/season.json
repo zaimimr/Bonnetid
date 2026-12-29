@@ -59,6 +59,5 @@
   "ramadanBeginsTomorrow": "Ramazani fillon nesër",
   "ramadanBeginsIn": "Ramazani fillon pas {{value}}",
   "today": "sot",
-  "byDate": "deri më {{date}}",
-  "didNotFastToday": "Nuk agjërova sot"
+  "byDate": "deri më {{date}}"
 }

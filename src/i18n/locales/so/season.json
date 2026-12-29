@@ -59,6 +59,5 @@
   "ramadanBeginsTomorrow": "Ramadaan wuxuu bilaabmayaa berri",
   "ramadanBeginsIn": "Ramadaan wuxuu bilaabmayaa {{value}} ka dib",
   "today": "maanta",
-  "byDate": "ugu dambayn {{date}}",
-  "didNotFastToday": "Maanta ma soomin"
+  "byDate": "ugu dambayn {{date}}"
 }
