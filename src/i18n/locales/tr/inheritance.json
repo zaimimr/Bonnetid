@@ -77,5 +77,6 @@
   "ruleBlockedBySon": "Miras almaz, çünkü vefat edenin oğlu var",
   "ruleBlockedByFather": "Miras almaz, çünkü baba hayatta",
   "school": "IRN'ye bağlı camilerin çoğunun izlediği Hanefî mezhebine göre hesaplanmıştır.",
-  "law": "Norveç'te, çocuklar için saklı pay (pliktdel) içeren Norveç miras hukuku geçerlidir ve İslami bir paylaşım için vasiyetname gerekir."
+  "law": "Norveç'te, çocuklar için saklı pay (pliktdel) içeren Norveç miras hukuku geçerlidir ve İslami bir paylaşım için vasiyetname gerekir.",
+  "schoolOther": "Hanefi mezhebine göre hesaplandı. {{school}} mezhebinin hükümleri farklı bir sonuç verebilir."
 }

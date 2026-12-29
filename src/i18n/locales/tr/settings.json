@@ -110,5 +110,13 @@
   "clock24": "24 saat",
   "clock12": "12 saat",
   "trackOtherPrayers": "Sünnet namazlar",
-  "otherPrayersList": "Sabah'ın sünneti, Kuşluk, Vitir, Teheccüd"
+  "otherPrayersList": "Sabah'ın sünneti, Kuşluk, Vitir, Teheccüd",
+  "madhhab": "Mezhep",
+  "madhhabNotChosen": "Seçilmedi",
+  "madhhabs": {
+    "hanafi": "Hanefi",
+    "shafii": "Şafii",
+    "maliki": "Maliki",
+    "hanbali": "Hanbeli"
+  }
 }

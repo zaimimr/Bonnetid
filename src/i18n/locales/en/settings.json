@@ -110,5 +110,13 @@
   "clock24": "24 h",
   "clock12": "12 h",
   "trackOtherPrayers": "Sunnah prayers",
-  "otherPrayersList": "Sunnah before Fajr, Duha, Witr, Tahajjud"
+  "otherPrayersList": "Sunnah before Fajr, Duha, Witr, Tahajjud",
+  "madhhab": "School of law",
+  "madhhabNotChosen": "Not chosen",
+  "madhhabs": {
+    "hanafi": "Hanafi",
+    "shafii": "Shafi'i",
+    "maliki": "Maliki",
+    "hanbali": "Hanbali"
+  }
 }

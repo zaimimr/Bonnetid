@@ -27,6 +27,7 @@ import {
 } from '@/lib/inheritance';
 import { track } from '@/lib/telemetry';
 import { formatAmount, parseAmount } from '@/lib/zakat';
+import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, spacing } from '@/theme/tokens';
 
@@ -302,6 +303,7 @@ function ResultCard({ assessment, estate }: { assessment: Assessment; estate: Es
 }
 
 export function InheritanceCalculator() {
+  const madhhab = useSettings((state) => state.madhhab);
   const [deceased, setDeceased] = useState<Deceased | null>(null);
   const [amounts, setAmounts] = useState<Partial<Record<AmountField, string>>>({});
   const [counts, setCounts] = useState<Partial<Record<CountField, number>>>({});
@@ -419,7 +421,9 @@ export function InheritanceCalculator() {
 
         <View style={{ gap: spacing.xs, paddingHorizontal: spacing.md }}>
           <AppText size="sm" tone="textSecondary">
-            {t('inheritance.school')}
+            {madhhab && madhhab !== 'hanafi'
+              ? t('inheritance.schoolOther', { school: t(`settings.madhhabs.${madhhab}`) })
+              : t('inheritance.school')}
           </AppText>
           <AppText size="sm" tone="textSecondary">
             {t('inheritance.law')}

@@ -83,6 +83,7 @@ export default function SettingsScreen() {
   const mosque = useActiveMosque();
   const asrMethod = useSettings((state) => state.asrMethod);
   const asrOverride = useMosqueAsrOverride();
+  const madhhab = useSettings((state) => state.madhhab);
   const themePreference = useSettings((state) => state.themePreference);
   const analyticsEnabled = useSettings((state) => state.analyticsEnabled);
   const setAnalyticsEnabled = useSettings((state) => state.setAnalyticsEnabled);
@@ -152,6 +153,15 @@ export default function SettingsScreen() {
           leading={<Tile icon="cloud-sun" />}
           chevron
           onPress={() => router.push('/asr-method')}
+          style={ROW}
+        />
+        <Divider />
+        <ListRow
+          title={t('settings.madhhab')}
+          subtitle={madhhab ? t(`settings.madhhabs.${madhhab}`) : t('settings.madhhabNotChosen')}
+          leading={<Tile icon="book-open" />}
+          chevron
+          onPress={() => router.push('/madhhab')}
           style={ROW}
         />
         {calculated && (

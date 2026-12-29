@@ -110,5 +110,13 @@
   "clock24": "24 ساعة",
   "clock12": "12 ساعة",
   "trackOtherPrayers": "صلوات السنن",
-  "otherPrayersList": "سنة الفجر، الضحى، الوتر، التهجد"
+  "otherPrayersList": "سنة الفجر، الضحى، الوتر، التهجد",
+  "madhhab": "المذهب",
+  "madhhabNotChosen": "لم يُحدَّد",
+  "madhhabs": {
+    "hanafi": "الحنفي",
+    "shafii": "الشافعي",
+    "maliki": "المالكي",
+    "hanbali": "الحنبلي"
+  }
 }

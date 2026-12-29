@@ -110,5 +110,13 @@
   "otherSpecialDays": "Ditë të tjera të veçanta",
   "exemptFromPrayer": "E liruar nga namazi",
   "trackOtherPrayers": "Namazet sunet",
-  "otherPrayersList": "Suneti para Fajr, Duha, Witr, Tahajjud"
+  "otherPrayersList": "Suneti para Fajr, Duha, Witr, Tahajjud",
+  "madhhab": "Medhhebi",
+  "madhhabNotChosen": "Nuk është zgjedhur",
+  "madhhabs": {
+    "hanafi": "Hanefi",
+    "shafii": "Shafi",
+    "maliki": "Maliki",
+    "hanbali": "Hanbeli"
+  }
 }

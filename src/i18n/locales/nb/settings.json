@@ -110,5 +110,13 @@
   "clock24": "24 t",
   "clock12": "12 t",
   "trackOtherPrayers": "Sunnah-bønner",
-  "otherPrayersList": "Sunnah før Fajr, Duha, Witr, Tahajjud"
+  "otherPrayersList": "Sunnah før Fajr, Duha, Witr, Tahajjud",
+  "madhhab": "Lovskole",
+  "madhhabNotChosen": "Ikke valgt",
+  "madhhabs": {
+    "hanafi": "Hanafi",
+    "shafii": "Shafii",
+    "maliki": "Maliki",
+    "hanbali": "Hanbali"
+  }
 }

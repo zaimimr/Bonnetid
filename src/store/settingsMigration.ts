@@ -1,3 +1,5 @@
+import { madhhabFromAsrMethod, parseMadhhab } from '../lib/madhhab.ts';
+
 export function migrateSettings(
   state: Record<string, unknown>,
   previousVersion: string,
@@ -12,5 +14,9 @@ export function migrateSettings(
     seenSurveys: state.seenSurveys ?? [],
     supportTicketId: state.supportTicketId ?? null,
     supportSessionId: state.supportSessionId ?? null,
+    madhhab:
+      state.madhhab === undefined
+        ? madhhabFromAsrMethod(state.asrMethod)
+        : parseMadhhab(state.madhhab),
   };
 }

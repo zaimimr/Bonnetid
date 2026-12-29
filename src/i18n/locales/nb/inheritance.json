@@ -77,5 +77,6 @@
   "ruleBlockedBySon": "Arver ikke, fordi avdøde har en sønn",
   "ruleBlockedByFather": "Arver ikke, fordi far lever",
   "school": "Beregnet etter hanafi-skolen, som de fleste av IRNs moskeer følger.",
-  "law": "I Norge gjelder norsk arvelov med pliktdel til barna, og en islamsk fordeling krever testament."
+  "law": "I Norge gjelder norsk arvelov med pliktdel til barna, og en islamsk fordeling krever testament.",
+  "schoolOther": "Beregnet etter hanafi-skolen. Reglene i {{school}}-skolen kan gi et annet resultat."
 }

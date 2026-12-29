@@ -9,6 +9,7 @@ import type { BellMode, PrayerSoundChoice } from '@/lib/prayerBell';
 import type { PrayerName } from '@/lib/prayerSchedule';
 import type { ArabicFontKey, ArabicSizeKey } from '@/theme/tokens';
 import { addActiveDay, localDayKey } from '@/lib/reviewTrigger';
+import { asrMethodForMadhhab, type Madhhab } from '@/lib/madhhab';
 import { migrateSettings } from './settingsMigration';
 import {
   DEFAULT_HOME_LAYOUT,
@@ -89,6 +90,7 @@ type SettingsState = {
   calculationMethod: CalculationMethodKey | null;
   mosque: SavedMosque | null;
   asrMethod: AsrMethodPreference | null;
+  madhhab: Madhhab | null;
   themePreference: ThemePreference;
   clockFormat: ClockPreference;
   notificationsEnabled: boolean;
@@ -154,6 +156,7 @@ type SettingsState = {
   setCalculationMethod: (method: CalculationMethodKey | null) => void;
   setMosque: (mosque: SavedMosque | null) => void;
   setAsrMethod: (method: AsrMethodPreference) => void;
+  setMadhhab: (madhhab: Madhhab) => void;
   setThemePreference: (preference: ThemePreference) => void;
   setClockFormat: (format: ClockPreference) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
@@ -211,6 +214,7 @@ export const useSettings = create<SettingsState>()(
       calculationMethod: null,
       mosque: null,
       asrMethod: null,
+      madhhab: null,
       themePreference: 'system',
       clockFormat: 'auto',
       notificationsEnabled: false,
@@ -301,6 +305,7 @@ export const useSettings = create<SettingsState>()(
       setCalculationMethod: (calculationMethod) => set({ calculationMethod }),
       setMosque: (mosque) => set({ mosque }),
       setAsrMethod: (asrMethod) => set({ asrMethod }),
+      setMadhhab: (madhhab) => set({ madhhab, asrMethod: asrMethodForMadhhab(madhhab) }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setClockFormat: (clockFormat) => set({ clockFormat }),
       setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
@@ -344,7 +349,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'bonnetid-settings',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 9,
+      version: 10,
       migrate: (persisted, version) => {
         const state = persisted as Partial<SettingsState> | undefined;
         if (!state) return persisted as SettingsState;

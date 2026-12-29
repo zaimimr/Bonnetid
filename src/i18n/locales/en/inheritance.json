@@ -77,5 +77,6 @@
   "ruleBlockedBySon": "Does not inherit, because the deceased has a son",
   "ruleBlockedByFather": "Does not inherit, because the father is alive",
   "school": "Calculated by the Hanafi school, which most of IRN's mosques follow.",
-  "law": "In Norway, Norwegian inheritance law applies with a reserved share (pliktdel) for the children, and an Islamic distribution requires a will."
+  "law": "In Norway, Norwegian inheritance law applies with a reserved share (pliktdel) for the children, and an Islamic distribution requires a will.",
+  "schoolOther": "Calculated by the Hanafi school. The rules of the {{school}} school can give a different result."
 }

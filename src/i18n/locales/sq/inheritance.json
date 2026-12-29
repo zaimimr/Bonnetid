@@ -44,5 +44,6 @@
   "fixRemoveDead": "Përfshi vetëm trashëgimtarët që ishin gjallë kur vdiq i ndjeri.",
   "notCalculated": "Ky rast nuk llogaritet këtu.",
   "counted": "{{label}} × {{count}}",
-  "each": "{{fraction}} · {{amount}} kr secili"
+  "each": "{{fraction}} · {{amount}} kr secili",
+  "schoolOther": "Calculated by the Hanafi school. The rules of the {{school}} school can give a different result."
 }

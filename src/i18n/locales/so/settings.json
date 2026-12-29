@@ -110,5 +110,13 @@
   "otherSpecialDays": "Maalmaha kale ee gaarka ah",
   "exemptFromPrayer": "Salaadda waa laga dhaafay",
   "trackOtherPrayers": "Salaadaha sunnada",
-  "otherPrayersList": "Sunnada Fajr ka hor, Duha, Witr, Tahajjud"
+  "otherPrayersList": "Sunnada Fajr ka hor, Duha, Witr, Tahajjud",
+  "madhhab": "Madhab",
+  "madhhabNotChosen": "Lama dooran",
+  "madhhabs": {
+    "hanafi": "Xanafi",
+    "shafii": "Shaafici",
+    "maliki": "Maaliki",
+    "hanbali": "Xanbali"
+  }
 }

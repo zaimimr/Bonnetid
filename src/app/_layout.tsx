@@ -328,6 +328,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="madhhab"
+          options={{
+            headerShown: true,
+            title: t('settings.madhhab'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="asr-method"
           options={{
             headerShown: true,

@@ -44,5 +44,6 @@
   "fixRemoveDead": "Geli oo keliya dhaxlayaasha noolaa markii qofku dhintay.",
   "notCalculated": "Kiiskan halkan laguma xisaabiyo.",
   "counted": "{{label}} × {{count}}",
-  "each": "{{fraction}} · midkiiba {{amount}} kr"
+  "each": "{{fraction}} · midkiiba {{amount}} kr",
+  "schoolOther": "Calculated by the Hanafi school. The rules of the {{school}} school can give a different result."
 }
