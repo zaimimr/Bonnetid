@@ -34,7 +34,12 @@ type QiblaView = 'compass' | 'map' | '3d';
 export default function QiblaScreen() {
   const [isFocused, setIsFocused] = useState(true);
   const coords = usePreciseCoords(isFocused);
-  const { heading, accuracy: headingAccuracy, permissionDenied } = useCompassHeading();
+  const {
+    heading,
+    accuracy: headingAccuracy,
+    permissionDenied,
+    screenAligned,
+  } = useCompassHeading();
   const lowAndroidAccuracy =
     Platform.OS === 'android' && headingAccuracy != null && headingAccuracy <= 1;
   const calibrationNote =
@@ -48,7 +53,7 @@ export default function QiblaScreen() {
   const screenHeading =
     heading == null
       ? null
-      : !isLandscape
+      : screenAligned || !isLandscape
         ? heading
         : Platform.OS === 'ios' && rotation != null && rotation !== 0
           ? normalizeHeading(heading + rotation)
