@@ -24,6 +24,7 @@ import { useUserCoords } from '@/hooks/useUserCoords';
 import { isJummahStale } from '@/lib/dataStaleness';
 import { distanceKm } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
+import { separateJumuahMosque } from '@/lib/jumuahMosque';
 import { placeSearchText } from '@/lib/places';
 import { track } from '@/lib/telemetry';
 import { useTheme } from '@/theme';
@@ -33,6 +34,7 @@ import { useIsCalculatedMode, useSettings } from '@/store/settings';
 import { PostHogMaskView } from 'posthog-react-native';
 
 export type MosqueListMode = 'browse' | 'pick';
+export type MosqueListTarget = 'daily' | 'jumuah';
 
 type SortMode = 'distance' | 'name';
 type SelectMethod = 'list' | 'gps' | 'map';
@@ -47,11 +49,14 @@ const CALCULATED_MESSAGE: Record<MosqueListMode, string> = t('mosque.calculatedM
 export function MosqueList({
   mode,
   initialJumuahOnly = false,
+  target = 'daily',
 }: {
   mode: MosqueListMode;
   initialJumuahOnly?: boolean;
+  target?: MosqueListTarget;
 }) {
   const picking = mode === 'pick';
+  const forJumuah = picking && target === 'jumuah';
   const router = useRouter();
   const theme = useTheme();
   const coords = useUserCoords();
@@ -62,14 +67,23 @@ export function MosqueList({
   const [view, setView] = useState<MosqueViewMode>('list');
   const [sort, setSort] = useState<SortMode>('distance');
   const [query, setQuery] = useState('');
-  const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly);
+  const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly || forJumuah);
   const [openedAt] = useState(() => new Date());
   const { refreshing, onRefresh } = useRefresh({ mosqueList: true });
   const { status: gpsStatus, getPosition } = useDevicePosition();
   const eidPeriod = useEidPeriod();
-  const selected = useSettings((state) => state.mosque);
+  const daily = useSettings((state) => state.mosque);
+  const jumuahMosque = separateJumuahMosque(daily, useSettings((state) => state.jumuahMosque));
   const setMosque = useSettings((state) => state.setMosque);
-  const selectedOrgNr = selected?.orgNr;
+  const setJumuahMosque = useSettings((state) => state.setJumuahMosque);
+  const dailyOrgNr = daily?.orgNr;
+  const jumuahOrgNr = jumuahMosque?.orgNr;
+  const selected = forJumuah ? (jumuahMosque ?? daily) : daily;
+  const selectedOrgNr = picking
+    ? selected?.orgNr
+    : jumuahOnly
+      ? (jumuahOrgNr ?? dailyOrgNr)
+      : dailyOrgNr;
   const calculated = useIsCalculatedMode();
   const placeIso = place?.iso ?? null;
 
@@ -117,8 +131,13 @@ export function MosqueList({
     router.push({ pathname: '/mosque/[orgNr]', params: { orgNr } });
 
   const choose = (mosque: Mosque, method: SelectMethod) => {
-    setMosque({ orgNr: mosque.org_nr, name: mosque.name });
-    track('mosque_selected', { orgNr: mosque.org_nr, method });
+    if (forJumuah) {
+      setJumuahMosque({ orgNr: mosque.org_nr, name: mosque.name });
+      track('jumuah_mosque_selected', { orgNr: mosque.org_nr, method });
+    } else {
+      setMosque({ orgNr: mosque.org_nr, name: mosque.name });
+      track('mosque_selected', { orgNr: mosque.org_nr, method });
+    }
     router.back();
   };
 
@@ -139,6 +158,7 @@ export function MosqueList({
     let bestDistance = Infinity;
     for (const mosque of mosques) {
       if (mosque.lat == null || mosque.lon == null) continue;
+      if (forJumuah && mosque.jummah.length === 0) continue;
       const distance = distanceKm(position.lat, position.lon, mosque.lat, mosque.lon);
       if (distance < bestDistance) {
         bestDistance = distance;
@@ -149,8 +169,13 @@ export function MosqueList({
   };
 
   const clearMosque = () => {
-    setMosque(null);
-    track('mosque_cleared');
+    if (forJumuah) {
+      setJumuahMosque(null);
+      track('jumuah_mosque_cleared');
+    } else {
+      setMosque(null);
+      track('mosque_cleared');
+    }
     router.back();
   };
 
@@ -319,7 +344,7 @@ export function MosqueList({
                 gpsStatus={gpsStatus}
                 onUsePosition={useMyPosition}
                 disabled={!mosques}
-                selectedName={selected?.name ?? null}
+                selectedName={(forJumuah ? jumuahMosque : daily)?.name ?? null}
                 onClear={clearMosque}
               />
             ) : null
@@ -332,7 +357,8 @@ export function MosqueList({
               showMissingJummah={place != null}
               jummahStale={isJummahStale(item.mosque.jummah, item.mosque.jamat, openedAt)}
               place={place ? undefined : (item.mosque.post?.city ?? undefined)}
-              selected={item.mosque.org_nr === selectedOrgNr}
+              selected={item.mosque.org_nr === dailyOrgNr}
+              jumuahSelected={item.mosque.org_nr === jumuahOrgNr}
               accessory={picking ? (item.mosque.org_nr === selectedOrgNr ? 'check' : 'none') : 'chevron'}
               onPress={() =>
                 picking ? choose(item.mosque, 'list') : openMosque(item.mosque.org_nr)

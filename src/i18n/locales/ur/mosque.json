@@ -56,5 +56,8 @@
   "youAreAtThe": "آپ مسجد میں ہیں",
   "chooseAsMyMosque": "{{mosqueName}} کو اپنی مسجد منتخب کریں",
   "chooseAsMyMosque2": "اپنی مسجد منتخب کریں",
-  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں"
+  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں",
+  "myJumuahMosque": "میری جمعہ کی مسجد",
+  "chooseForJumuah": "{{mosqueName}} کو جمعہ کے لیے منتخب کریں",
+  "chooseForJumuah2": "جمعہ کے لیے منتخب کریں"
 }

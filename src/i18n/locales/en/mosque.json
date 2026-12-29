@@ -56,5 +56,8 @@
   "youAreAtThe": "You are at the mosque",
   "chooseAsMyMosque": "Choose {{mosqueName}} as my mosque",
   "chooseAsMyMosque2": "Choose as my mosque",
-  "noJumuahMosques": "No mosques with Jumuah times here"
+  "noJumuahMosques": "No mosques with Jumuah times here",
+  "myJumuahMosque": "My Jumuah mosque",
+  "chooseForJumuah": "Choose {{mosqueName}} for Jumuah",
+  "chooseForJumuah2": "Choose for Jumuah"
 }

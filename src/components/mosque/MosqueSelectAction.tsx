@@ -6,22 +6,38 @@ import { AppText, Badge } from '@/components/ui';
 import { useTheme } from '@/theme';
 import { opacity, radius, spacing } from '@/theme/tokens';
 
+const COPY = {
+  daily: {
+    selected: 'mosque.myMosque',
+    choose: 'mosque.chooseAsMyMosque2',
+    accessibility: 'mosque.chooseAsMyMosque',
+  },
+  jumuah: {
+    selected: 'mosque.myJumuahMosque',
+    choose: 'mosque.chooseForJumuah2',
+    accessibility: 'mosque.chooseForJumuah',
+  },
+} as const;
+
 export function MosqueSelectAction({
   mosqueName,
   selected,
   onSelect,
+  kind = 'daily',
 }: {
   mosqueName: string;
+  kind?: 'daily' | 'jumuah';
   selected: boolean;
   onSelect: () => void;
 }) {
   const theme = useTheme();
+  const copy = COPY[kind];
 
   if (selected) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         <Icon name="check-circle" size={15} color={theme.colors.primary} />
-        <Badge label={t('mosque.myMosque')} variant="primary" />
+        <Badge label={t(copy.selected)} variant="primary" />
       </View>
     );
   }
@@ -36,7 +52,7 @@ export function MosqueSelectAction({
       onPress={select}
       hitSlop={spacing.sm}
       accessibilityRole="button"
-      accessibilityLabel={t('mosque.chooseAsMyMosque', { mosqueName })}
+      accessibilityLabel={t(copy.accessibility, { mosqueName })}
       style={({ pressed }) => [
         {
           flexDirection: 'row',
@@ -53,7 +69,7 @@ export function MosqueSelectAction({
       ]}>
       <Icon name="plus-circle" size={15} color={theme.colors.onPrimarySoft} />
       <AppText size="sm" weight="semibold" tone="onPrimarySoft" style={{ flexShrink: 1 }}>
-        {t('mosque.chooseAsMyMosque2')}
+        {t(copy.choose)}
       </AppText>
     </Pressable>
   );

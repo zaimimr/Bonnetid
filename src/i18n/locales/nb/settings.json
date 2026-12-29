@@ -106,5 +106,7 @@
   "clock": "Klokke",
   "clockAuto": "Automatisk",
   "clock24": "24 t",
-  "clock12": "12 t"
+  "clock12": "12 t",
+  "jumuahMosque": "Moské for Jumuah",
+  "sameAsMyMosque": "Samme som min moské"
 }

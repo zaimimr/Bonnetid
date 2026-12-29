@@ -37,6 +37,7 @@ import {
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEidMode } from '@/hooks/useEidMode';
 import { useEidPrayers } from '@/hooks/useEidPrayers';
+import { useJumuahMosque } from '@/hooks/useJumuahMosque';
 import { useMosquePresence } from '@/hooks/useMosquePresence';
 import { useNow } from '@/hooks/useNow';
 import { useTimezoneNote } from '@/hooks/useTimezoneNote';
@@ -46,8 +47,13 @@ import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
-import { shownMosqueTimesStale } from '@/lib/dataStaleness';
-import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@/lib/prayerSchedule';
+import { isJummahStale, shownMosqueTimesStale } from '@/lib/dataStaleness';
+import {
+  adhanTimesFromSchedule,
+  jamatTimesForDate,
+  jumuahForDate,
+  mosqueJamatForDate,
+} from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
@@ -84,6 +90,7 @@ export default function HomeScreen() {
   const hijriMonth = useHijriMonth(today.getFullYear(), today.getMonth() + 1);
   const mosqueDetails = useMosque(mosque?.orgNr ?? '', { enabled: mosque != null });
   const jamatPeriods = useMosqueJamatPeriods(mosque?.orgNr ?? '', { enabled: mosque != null });
+  const jumuahMosque = useJumuahMosque(mosque);
   const presence = useMosquePresence();
   const specialsThisYear = useSpecialDates(today.getFullYear());
   const specialsNextYear = useSpecialDates(today.getFullYear() + 1);
@@ -95,11 +102,10 @@ export default function HomeScreen() {
 
   const mosqueIso = mosqueDetails.data?.location_iso;
   const mosqueInLocation = mosqueIso == null || mosqueIso === location.iso;
-  const { jamat: todayJamat, jummah: jummahTimes } = mosqueJamatForDate(
-    mosqueDetails.data,
-    jamatPeriods.data,
-    todayIso,
-  );
+  const dailyJamat = mosqueJamatForDate(mosqueDetails.data, jamatPeriods.data, todayIso);
+  const todayJamat = dailyJamat.jamat;
+  const jumuah = jumuahForDate(dailyJamat, jumuahMosque.source, todayIso);
+  const jummahTimes = jumuah.jummah;
   const unreadAnnouncement = useUnreadAnnouncement(
     mosque?.orgNr,
     mosqueDetails.data?.announcement,
@@ -133,6 +139,9 @@ export default function HomeScreen() {
     },
     now,
   );
+  const jummahStale = jumuahMosque.mosque
+    ? isJummahStale(shownJummah, jumuah.jamat, now)
+    : stale.jummah;
 
   const upcomingEvents = useMemo(() => {
     const all = [...(specialsThisYear.data ?? []), ...(specialsNextYear.data ?? [])];
@@ -214,12 +223,15 @@ export default function HomeScreen() {
           mosqueNote={
             mosqueInLocation
               ? undefined
-              : t('home.theMosqueIsIn', { name: mosque?.name ?? t('common.theMosque') })
+              : t('home.theMosqueIsIn', {
+                  name: jumuahMosque.mosque?.name ?? mosque?.name ?? t('common.theMosque'),
+                })
           }
           jamatTimes={jamatTimes}
           jummah={shownJummah}
+          jummahMosqueName={jumuahMosque.mosque?.name}
           jamatStale={stale.jamat}
-          jummahStale={stale.jummah}
+          jummahStale={jummahStale}
           onPressMosque={() => {
             if (!mosque) return;
             if (mosqueInLocation) {
