@@ -44,5 +44,10 @@
   "kaaba": "Kacbada",
   "makkahSaudiArabia": "Maka, Sacuudi Carabiya",
   "kaabaMakkah": "Kacbada, Maka",
-  "theSystemClosedThe2": "Nidaamku wuu xiray khariidadda. Muuqaalka jiheeyuhu weli wuu shaqaynayaa."
+  "theSystemClosedThe2": "Nidaamku wuu xiray khariidadda. Muuqaalka jiheeyuhu weli wuu shaqaynayaa.",
+  "zoomIn": "Soo dhowee",
+  "zoomOut": "Ka fogee",
+  "recenterMap": "Khariidadda dhexda keen, waqooyiga kor",
+  "turnLeft": "U leexo bidix",
+  "turnRight": "U leexo midig"
 }

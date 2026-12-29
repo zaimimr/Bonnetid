@@ -44,5 +44,10 @@
   "kaaba": "Kâbe",
   "makkahSaudiArabia": "Mekke, Suudi Arabistan",
   "kaabaMakkah": "Kâbe, Mekke",
-  "theSystemClosedThe2": "Sistem haritayı kapattı. Pusula görünümü çalışmaya devam ediyor."
+  "theSystemClosedThe2": "Sistem haritayı kapattı. Pusula görünümü çalışmaya devam ediyor.",
+  "zoomIn": "Yakınlaştır",
+  "zoomOut": "Uzaklaştır",
+  "recenterMap": "Haritayı kuzey yukarıda olacak şekilde ortala",
+  "turnLeft": "Sola dönün",
+  "turnRight": "Sağa dönün"
 }

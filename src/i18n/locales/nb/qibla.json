@@ -44,5 +44,10 @@
   "kaaba": "Kaba",
   "makkahSaudiArabia": "Mekka, Saudi-Arabia",
   "kaabaMakkah": "Kaba, Mekka",
-  "theSystemClosedThe2": "Kartet ble avsluttet av systemet. Kompassvisningen virker fortsatt."
+  "theSystemClosedThe2": "Kartet ble avsluttet av systemet. Kompassvisningen virker fortsatt.",
+  "zoomIn": "Zoom inn",
+  "zoomOut": "Zoom ut",
+  "recenterMap": "Sentrer kartet med nord opp",
+  "turnLeft": "Snu til venstre",
+  "turnRight": "Snu til høyre"
 }

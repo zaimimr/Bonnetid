@@ -44,5 +44,10 @@
   "kaaba": "Qabeja",
   "makkahSaudiArabia": "Mekë, Arabia Saudite",
   "kaabaMakkah": "Qabeja, Mekë",
-  "theSystemClosedThe2": "Sistemi e mbylli hartën. Pamja me busull punon ende."
+  "theSystemClosedThe2": "Sistemi e mbylli hartën. Pamja me busull punon ende.",
+  "zoomIn": "Zmadho",
+  "zoomOut": "Zvogëlo",
+  "recenterMap": "Qendërzo hartën me veriun lart",
+  "turnLeft": "Kthehu majtas",
+  "turnRight": "Kthehu djathtas"
 }

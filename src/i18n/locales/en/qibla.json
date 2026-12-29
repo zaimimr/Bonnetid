@@ -44,5 +44,10 @@
   "kaaba": "Kaaba",
   "makkahSaudiArabia": "Makkah, Saudi Arabia",
   "kaabaMakkah": "Kaaba, Makkah",
-  "theSystemClosedThe2": "The system closed the map. The compass view still works."
+  "theSystemClosedThe2": "The system closed the map. The compass view still works.",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "recenterMap": "Recenter the map with north up",
+  "turnLeft": "Turn left",
+  "turnRight": "Turn right"
 }
