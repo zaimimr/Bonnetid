@@ -60,5 +60,20 @@
   "myJumuahMosque": "میری جمعہ کی مسجد",
   "chooseForJumuah": "{{mosqueName}} کو جمعہ کے لیے منتخب کریں",
   "chooseForJumuah2": "جمعہ کے لیے منتخب کریں",
-  "addToCalendar": "کیلنڈر میں شامل کریں"
+  "addToCalendar": "کیلنڈر میں شامل کریں",
+  "guide": {
+    "title": "پہلی بار آمد",
+    "empty": "مسجد نے ابھی تصاویر شامل نہیں کیں",
+    "kind": {
+      "entrance": "داخلی دروازہ",
+      "entrance_women": "خواتین کا داخلی دروازہ",
+      "wudu": "وضو خانہ",
+      "wudu_women": "خواتین کا وضو خانہ",
+      "prayer_hall": "نماز ہال",
+      "prayer_hall_women": "خواتین کا نماز ہال",
+      "parking": "پارکنگ",
+      "accessibility": "معذور افراد کے لیے رسائی",
+      "other": "دیگر"
+    }
+  }
 }

@@ -5,6 +5,7 @@ import {
   featureResultEnabled,
   flagEnabled,
   OPT_IN_FLAGS,
+  flagResultEnabled,
   optInResultEnabled,
 } from './featureFlags.ts';
 
@@ -36,4 +37,15 @@ test('opt-in flag stays off until PostHog says it is on', () => {
   assert.equal(optInResultEnabled(undefined), false);
   assert.equal(optInResultEnabled({ enabled: false }), false);
   assert.equal(optInResultEnabled({ enabled: true }), true);
+test('opt-in flag: off unless PostHog returns true', () => {
+  assert.equal(optInResultEnabled(undefined), false);
+  assert.equal(optInResultEnabled({ enabled: false }), false);
+  assert.equal(optInResultEnabled({ enabled: true }), true);
+});
+
+test('the visitor guide is opt-in, the older flags stay on by default', () => {
+  assert.equal(flagResultEnabled('mosque-guide', undefined), false);
+  assert.equal(flagResultEnabled('mosque-guide', { enabled: true }), true);
+  assert.equal(flagResultEnabled('duas', undefined), true);
+  assert.equal(flagResultEnabled('duas', { enabled: false }), false);
 });

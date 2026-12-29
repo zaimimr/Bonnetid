@@ -60,5 +60,20 @@
   "myJumuahMosque": "My Jumuah mosque",
   "chooseForJumuah": "Choose {{mosqueName}} for Jumuah",
   "chooseForJumuah2": "Choose for Jumuah",
-  "addToCalendar": "Add to calendar"
+  "addToCalendar": "Add to calendar",
+  "guide": {
+    "title": "First visit",
+    "empty": "The mosque has not added photos yet",
+    "kind": {
+      "entrance": "Entrance",
+      "entrance_women": "Women's entrance",
+      "wudu": "Wudu",
+      "wudu_women": "Women's wudu",
+      "prayer_hall": "Prayer hall",
+      "prayer_hall_women": "Women's prayer hall",
+      "parking": "Parking",
+      "accessibility": "Accessibility",
+      "other": "Other"
+    }
+  }
 }

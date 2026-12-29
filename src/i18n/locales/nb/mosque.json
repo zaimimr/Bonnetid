@@ -60,5 +60,20 @@
   "myJumuahMosque": "Min Jumuah-moské",
   "chooseForJumuah": "Velg {{mosqueName}} for Jumuah",
   "chooseForJumuah2": "Velg for Jumuah",
-  "addToCalendar": "Legg til i kalender"
+  "addToCalendar": "Legg til i kalender",
+  "guide": {
+    "title": "Første besøk",
+    "empty": "Moskeen har ikke lagt inn bilder ennå",
+    "kind": {
+      "entrance": "Inngang",
+      "entrance_women": "Inngang for kvinner",
+      "wudu": "Wudu",
+      "wudu_women": "Wudu for kvinner",
+      "prayer_hall": "Bønnesal",
+      "prayer_hall_women": "Bønnesal for kvinner",
+      "parking": "Parkering",
+      "accessibility": "Tilgjengelighet",
+      "other": "Annet"
+    }
+  }
 }

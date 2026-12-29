@@ -60,5 +60,20 @@
   "myJumuahMosque": "مسجدي للجمعة",
   "chooseForJumuah": "اختيار {{mosqueName}} لصلاة الجمعة",
   "chooseForJumuah2": "اختيار للجمعة",
-  "addToCalendar": "أضف إلى التقويم"
+  "addToCalendar": "أضف إلى التقويم",
+  "guide": {
+    "title": "الزيارة الأولى",
+    "empty": "لم يضف المسجد صورًا بعد",
+    "kind": {
+      "entrance": "المدخل",
+      "entrance_women": "مدخل النساء",
+      "wudu": "الوضوء",
+      "wudu_women": "وضوء النساء",
+      "prayer_hall": "المصلى",
+      "prayer_hall_women": "مصلى النساء",
+      "parking": "موقف السيارات",
+      "accessibility": "تسهيلات الوصول",
+      "other": "أخرى"
+    }
+  }
 }

@@ -4,6 +4,7 @@ import {
   fetchHijriYear,
   fetchLocations,
   fetchMosque,
+  fetchMosqueGuide,
   fetchMosqueJamatPeriods,
   fetchMosques,
   fetchPrayerTimes,
@@ -94,6 +95,18 @@ export function useMosqueJamatPeriods(orgNr: string, options?: { enabled?: boole
     queryFn: () => fetchMosqueJamatPeriods(orgNr),
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
+    enabled: options?.enabled ?? true,
+  });
+}
+
+export function useMosqueGuide(orgNr: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['mosque-guide', orgNr],
+    queryFn: () => fetchMosqueGuide(orgNr),
+    staleTime: 30 * DAY,
+    gcTime: 60 * DAY,
+    retry: false,
+    meta: { silent: true },
     enabled: options?.enabled ?? true,
   });
 }

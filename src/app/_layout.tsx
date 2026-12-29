@@ -47,8 +47,10 @@ const BACK = t('navigation.back');
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error, query) =>
-      trackError(error, 'react-query', { queryKey: JSON.stringify(query.queryKey) }),
+    onError: (error, query) => {
+      if (query.meta?.silent) return;
+      trackError(error, 'react-query', { queryKey: JSON.stringify(query.queryKey) });
+    },
   }),
   defaultOptions: {
     queries: {
@@ -336,6 +338,14 @@ function RootNavigator() {
           options={{
             headerShown: true,
             title: '',
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
+          name="mosque-guide/[orgNr]"
+          options={{
+            headerShown: true,
+            title: t('mosque.guide.title'),
             headerBackTitle: BACK,
           }}
         />
