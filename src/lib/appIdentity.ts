@@ -25,6 +25,10 @@ export const SHARE_STORE_URL =
     ? IRN_APP_STORE_URL
     : `https://play.google.com/store/apps/details?id=${STORE_IDS.android}`;
 
+export const MOSQUE_ADMIN_URL = 'https://main-admin.bonnetider.eu';
+
+export const HIJRI_CALENDAR_URL = 'https://hijrikalender.no/';
+
 export const IRN_APP_LOOKUP_URL = 'https://itunes.apple.com/lookup?id=1615293231&country=no';
 
 export async function isOldAppUpgrade(): Promise<boolean> {

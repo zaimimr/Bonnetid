@@ -15,5 +15,7 @@
   },
   "zakat": "Zakat",
   "inheritance": "Arv",
-  "calculators": "Kalkulatorer"
+  "calculators": "Kalkulatorer",
+  "hijriCalendar": "Hijrikalender",
+  "mosqueAdmin": "Moskéadmin"
 }

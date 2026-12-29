@@ -38,6 +38,7 @@ import {
 } from '@/lib/prayerSchedule';
 import { eidPrayerTitle, formatGregorianShort } from '@/lib/hijri';
 import { MOON_SIGHTING_NOTE } from '@/lib/hijriSeason';
+import { MOSQUE_ADMIN_URL } from '@/lib/appIdentity';
 import { JUMMAH_MISSING_FOR_MOSQUE } from '@/lib/jummahCopy';
 import { osloDateKey, osloDayKey, osloDayStart, osloTimeToLocalClock } from '@/lib/time';
 import { useNow } from '@/hooks/useNow';
@@ -52,7 +53,6 @@ const ASR_METHOD_LABELS: Record<Mosque['asr_method'], string | null> = {
   NONE: null,
 };
 
-const ADMIN_URL = 'https://main-admin.bonnetider.eu';
 const ADHAN = t('mosque.adhan');
 const JAMAAT = t('mosque.jamaat');
 const JUMUAH = t('mosque.jumuah');
@@ -552,7 +552,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
           trailing={<Icon name="arrow-square-out" size={18} color={theme.colors.textMuted} />}
           onPress={() => {
             track('mosque_admin_opened');
-            Linking.openURL(ADMIN_URL).catch(() => {});
+            Linking.openURL(MOSQUE_ADMIN_URL).catch(() => {});
           }}
           style={{ paddingHorizontal: spacing.md }}
         />

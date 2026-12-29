@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useIsFocused, useRouter } from 'expo-router';
 import { Icon, type IconName } from '@/components/icons';
@@ -10,11 +10,16 @@ import { FEATURES, useAvailableFeatures } from '@/components/customization/featu
 import { useFeature, useOptInFeature } from '@/hooks/useFeature';
 import { useSupportThread } from '@/hooks/useSupportThread';
 import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
+import { HIJRI_CALENDAR_URL, MOSQUE_ADMIN_URL } from '@/lib/appIdentity';
 import { t } from '@/lib/i18n';
 import { track } from '@/lib/telemetry';
 
 const ROW = { paddingHorizontal: spacing.md } as const;
 const COLUMNS = 3;
+const LINKS = [
+  { id: 'hijri-calendar', icon: 'calendar-blank', title: t('more.hijriCalendar'), url: HIJRI_CALENDAR_URL },
+  { id: 'mosque-admin', icon: 'gear-six', title: t('more.mosqueAdmin'), url: MOSQUE_ADMIN_URL },
+] as const;
 
 export default function MoreScreen() {
   const router = useRouter();
@@ -145,6 +150,21 @@ export default function MoreScreen() {
           onPress={() => router.push('/whats-new')}
           style={ROW}
         />
+        {LINKS.map((link) => (
+          <View key={link.id}>
+            <Divider />
+            <ListRow
+              title={link.title}
+              leading={<Icon name={link.icon} size={20} color={theme.colors.primary} />}
+              trailing={<Icon name="arrow-square-out" size={18} color={theme.colors.textMuted} />}
+              onPress={() => {
+                track('more_link_opened', { link: link.id });
+                Linking.openURL(link.url).catch(() => {});
+              }}
+              style={ROW}
+            />
+          </View>
+        ))}
       </Card>
       <FeedbackSheet
         visible={feedbackOpen}

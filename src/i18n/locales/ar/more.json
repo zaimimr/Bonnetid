@@ -15,5 +15,7 @@
   },
   "zakat": "الزكاة",
   "inheritance": "الميراث",
-  "calculators": "الحاسبات"
+  "calculators": "الحاسبات",
+  "hijriCalendar": "التقويم الهجري",
+  "mosqueAdmin": "إدارة المسجد"
 }
