@@ -59,7 +59,7 @@
   "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں",
   "addToCalendar": "کیلنڈر میں شامل کریں",
   "guide": {
-    "title": "پہلی بار آمد",
+    "title": "زائرین کے لیے رہنمائی",
     "empty": "مسجد نے ابھی تصاویر شامل نہیں کیں",
     "kind": {
       "entrance": "داخلی دروازہ",
@@ -73,7 +73,7 @@
       "other": "دیگر"
     }
   },
-  "khutbah": "خطبہ",
+  "khutbah": "جمعہ کے خطبے",
   "khutbahEmpty": "ابھی تک کوئی خطبہ شائع نہیں ہوا",
   "khutbahEarlier": "پچھلے",
   "khutbahMainPoints": "اہم نکات",

@@ -59,7 +59,7 @@
   "noJumuahMosques": "No mosques with Jumuah times here",
   "addToCalendar": "Add to calendar",
   "guide": {
-    "title": "First visit",
+    "title": "Visitor guide",
     "empty": "The mosque has not added photos yet",
     "kind": {
       "entrance": "Entrance",
@@ -73,7 +73,7 @@
       "other": "Other"
     }
   },
-  "khutbah": "Khutbah",
+  "khutbah": "Friday sermons",
   "khutbahEmpty": "No khutbah published yet",
   "khutbahEarlier": "Earlier",
   "khutbahMainPoints": "Main points",

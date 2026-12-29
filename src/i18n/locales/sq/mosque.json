@@ -59,7 +59,7 @@
   "noJumuahMosques": "Këtu nuk ka xhami me kohë të Jumuah",
   "addToCalendar": "Shto në kalendar",
   "guide": {
-    "title": "Vizita e parë",
+    "title": "Udhëzues për vizitorët",
     "empty": "Xhamia ende nuk ka shtuar foto",
     "kind": {
       "entrance": "Hyrja",
@@ -73,7 +73,7 @@
       "other": "Tjetër"
     }
   },
-  "khutbah": "Hutbe",
+  "khutbah": "Hutbet e xhumasë",
   "khutbahEmpty": "Ende nuk është publikuar asnjë hutbe",
   "khutbahEarlier": "Më të hershme",
   "khutbahMainPoints": "Pikat kryesore",

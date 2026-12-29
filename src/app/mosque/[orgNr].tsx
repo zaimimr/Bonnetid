@@ -2,7 +2,13 @@ import { useEffect, useMemo } from 'react';
 import { ActionSheetIOS, Linking, Platform, Pressable, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
-import { useMosque, useMosqueGuide, useMosqueJamatPeriods, usePrayerTimes } from '@/api/queries';
+import {
+  useMosque,
+  useMosqueGuide,
+  useMosqueJamatPeriods,
+  useMosqueKhutbahs,
+  usePrayerTimes,
+} from '@/api/queries';
 import { toPreference, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
@@ -18,7 +24,6 @@ import { MosqueSelectAction } from '@/components/mosque/MosqueSelectAction';
 import { AppText, Badge, Card, Divider, ErrorState, ListRow, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { openVipps } from '@/lib/mosqueDonations';
 import { mosqueAddressLine } from '@/lib/mosqueAddress';
-import { guideKnownEmpty } from '@/lib/mosqueGuide';
 import { useFeature } from '@/hooks/useFeature';
 import { track } from '@/lib/telemetry';
 import { useIsCalculatedMode, useSettings } from '@/store/settings';
@@ -103,11 +108,12 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
 
   const now = useNow(60_000);
   const guideEnabled = useFeature('mosque-guide');
-  const cachedGuide = useMosqueGuide(mosque.org_nr, { enabled: false });
-  const showGuide =
-    guideEnabled &&
-    !mosque.map_only &&
-    !guideKnownEmpty(cachedGuide.data, cachedGuide.dataUpdatedAt, now.getTime());
+  const guide = useMosqueGuide(mosque.org_nr, { enabled: guideEnabled && !mosque.map_only });
+  const showGuide = guideEnabled && !mosque.map_only && (guide.data?.length ?? 0) > 0;
+  const khutbahs = useMosqueKhutbahs(mosque.org_nr, {
+    enabled: khutbahEnabled && !mosque.map_only,
+  });
+  const showKhutbah = khutbahEnabled && !mosque.map_only && (khutbahs.data?.length ?? 0) > 0;
   const today = useMemo(() => osloDayStart(now), [now]);
   const jamatPeriods = useMosqueJamatPeriods(mosque.org_nr);
   const { jamat, jummah } = mosqueJamatForDate(mosque, jamatPeriods.data, osloDateKey(today));
@@ -249,7 +255,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
           />
         </Card>
       )}
-      {!mosque.map_only && khutbahEnabled && (
+      {showKhutbah && (
         <Card padding="sm" rounded="xl">
           <ListRow
             title={t('mosque.khutbah')}

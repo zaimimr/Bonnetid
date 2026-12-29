@@ -59,7 +59,7 @@
   "noJumuahMosques": "Halkan ma jiraan masaajiddo leh waqtiyada Jumuah",
   "addToCalendar": "Ku dar kalandarka",
   "guide": {
-    "title": "Booqashada koowaad",
+    "title": "Hagaha booqdaha",
     "empty": "Masaajidku weli sawirro ma gelin",
     "kind": {
       "entrance": "Albaabka laga galo",
@@ -73,7 +73,7 @@
       "other": "Kale"
     }
   },
-  "khutbah": "Khudbad",
+  "khutbah": "Khudbadaha Jimcaha",
   "khutbahEmpty": "Weli khudbad lama daabicin",
   "khutbahEarlier": "Kuwii hore",
   "khutbahMainPoints": "Qodobbada ugu muhiimsan",

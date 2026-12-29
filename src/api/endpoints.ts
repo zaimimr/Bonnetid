@@ -404,6 +404,12 @@ export async function fetchJamatChangedSince(orgNr: string, since: string | null
   return data.length > 0;
 }
 
+const MISSING_TABLE_CODES = new Set(['PGRST205', '42P01']);
+
+function isMissingTable(error: { code?: string }): boolean {
+  return error.code != null && MISSING_TABLE_CODES.has(error.code);
+}
+
 const MOSQUE_GUIDE_COLUMNS = 'id, kind, image_url, image_width, image_height, caption, sort_order';
 
 export async function fetchMosqueGuide(orgNr: string): Promise<MosqueGuidePhoto[]> {
@@ -412,7 +418,10 @@ export async function fetchMosqueGuide(orgNr: string): Promise<MosqueGuidePhoto[
     .select(MOSQUE_GUIDE_COLUMNS)
     .eq('mosque_id', orgNr)
     .order('sort_order');
-  if (error) throw error;
+  if (error) {
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
   return toMosqueGuide(data as MosqueGuideRow[]);
 }
 
@@ -424,7 +433,10 @@ export async function fetchMosqueKhutbahs(orgNr: string): Promise<Khutbah[]> {
     .eq('published', true)
     .order('khutbah_date', { ascending: false })
     .limit(KHUTBAH_FETCH_LIMIT);
-  if (error) throw error;
+  if (error) {
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
   return khutbahList(data as unknown as KhutbahRow[], language());
 }
 

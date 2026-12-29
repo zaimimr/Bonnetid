@@ -12,8 +12,6 @@ export const GUIDE_KINDS: readonly MosqueGuideKind[] = [
   'other',
 ];
 
-export const GUIDE_FRESH_MS = 30 * 24 * 60 * 60 * 1000;
-
 const DEFAULT_ASPECT = 4 / 3;
 const MIN_ASPECT = 0.5;
 const MAX_ASPECT = 2;
@@ -66,13 +64,4 @@ export function toMosqueGuide(rows: MosqueGuideRow[] | null | undefined): Mosque
       aspect: toAspect(row.image_width, row.image_height),
       caption: row.caption?.trim() || null,
     }));
-}
-
-export function guideKnownEmpty(
-  photos: MosqueGuidePhoto[] | undefined,
-  checkedAt: number,
-  now: number,
-): boolean {
-  if (!photos || photos.length > 0) return false;
-  return checkedAt > 0 && now - checkedAt < GUIDE_FRESH_MS;
 }

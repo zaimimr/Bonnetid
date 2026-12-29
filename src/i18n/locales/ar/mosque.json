@@ -59,7 +59,7 @@
   "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
   "addToCalendar": "أضف إلى التقويم",
   "guide": {
-    "title": "الزيارة الأولى",
+    "title": "دليل الزائر",
     "empty": "لم يضف المسجد صورًا بعد",
     "kind": {
       "entrance": "المدخل",
@@ -73,7 +73,7 @@
       "other": "أخرى"
     }
   },
-  "khutbah": "الخطبة",
+  "khutbah": "خطب الجمعة",
   "khutbahEmpty": "لم تُنشر أي خطبة بعد",
   "khutbahEarlier": "السابقة",
   "khutbahMainPoints": "النقاط الرئيسية",

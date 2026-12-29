@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GUIDE_FRESH_MS, guideKnownEmpty, toMosqueGuide, type MosqueGuideRow } from './mosqueGuide.ts';
+import { toMosqueGuide, type MosqueGuideRow } from './mosqueGuide.ts';
 
 function row(overrides: Partial<MosqueGuideRow>): MosqueGuideRow {
   return {
@@ -93,14 +93,4 @@ test('no rows, null or undefined give an empty guide', () => {
   assert.deepEqual(toMosqueGuide([]), []);
   assert.deepEqual(toMosqueGuide(null), []);
   assert.deepEqual(toMosqueGuide(undefined), []);
-});
-
-test('the entry is hidden only while a recent check said the guide is empty', () => {
-  const now = 1_800_000_000_000;
-  const [photo] = toMosqueGuide([row({})]);
-  assert.equal(guideKnownEmpty(undefined, 0, now), false);
-  assert.equal(guideKnownEmpty([], 0, now), false);
-  assert.equal(guideKnownEmpty([], now - 1000, now), true);
-  assert.equal(guideKnownEmpty([], now - GUIDE_FRESH_MS, now), false);
-  assert.equal(guideKnownEmpty([photo], now - 1000, now), false);
 });

@@ -118,6 +118,7 @@ export function useMosqueGuide(orgNr: string, options?: { enabled?: boolean }) {
     staleTime: 30 * DAY,
     gcTime: 60 * DAY,
     retry: false,
+    retryOnMount: false,
     meta: { silent: true },
     enabled: options?.enabled ?? true,
   });
@@ -127,9 +128,10 @@ export function useMosqueKhutbahs(orgNr: string, options: { enabled: boolean }) 
   return useQuery({
     queryKey: ['mosque-khutbah', orgNr],
     queryFn: () => fetchMosqueKhutbahs(orgNr),
-    staleTime: (query) => (query.state.data?.length ? 3 * DAY : HOUR),
+    staleTime: 3 * DAY,
     gcTime: 30 * DAY,
     retry: false,
+    retryOnMount: false,
     enabled: options.enabled,
   });
 }

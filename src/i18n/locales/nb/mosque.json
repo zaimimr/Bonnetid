@@ -59,7 +59,7 @@
   "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
   "addToCalendar": "Legg til i kalender",
   "guide": {
-    "title": "Første besøk",
+    "title": "Besøksguide",
     "empty": "Moskeen har ikke lagt inn bilder ennå",
     "kind": {
       "entrance": "Inngang",
@@ -73,7 +73,7 @@
       "other": "Annet"
     }
   },
-  "khutbah": "Khutbah",
+  "khutbah": "Fredagsprekener",
   "khutbahEmpty": "Ingen khutbah lagt ut ennå",
   "khutbahEarlier": "Tidligere",
   "khutbahMainPoints": "Hovedpunkter",
