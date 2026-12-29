@@ -4,10 +4,11 @@ import type { ParseKeys } from 'i18next';
 import { resources } from '../i18n/resources.ts';
 import { nativeSurfaceLanguage, resolveLanguage, setLanguage, t, tCount } from './i18n.ts';
 
-type Tree = { readonly [key: string]: Tree } | readonly string[] | string;
+type Tree = { readonly [key: string]: Tree } | readonly unknown[] | string;
 
 const ENGLISH_FALLBACK_LANGUAGES = ['so', 'sq'] as const;
 const ENGLISH_FALLBACK_TASBIH = ['names', 'meanings', 'virtues', 'explanations'];
+const ENGLISH_FALLBACK_JANAZAH = ['verse', 'deathSteps', 'prayerFacts', 'prayerSteps', 'prayerNote'];
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 const nb = resources.nb.translation;
 const en = resources.en.translation;
@@ -16,6 +17,7 @@ function fallsBackToEnglish(path: string[]): boolean {
   const [namespace, key] = path;
   if (namespace === 'tasbih') return ENGLISH_FALLBACK_TASBIH.includes(key);
   if (namespace === 'halal') return key === 'rule';
+  if (namespace === 'janazah') return ENGLISH_FALLBACK_JANAZAH.includes(key);
   if (namespace !== 'duas') return false;
   const entry = (nb.duas as Record<string, Tree>)[key];
   return typeof entry === 'object' && 'meaning' in entry;
@@ -23,7 +25,7 @@ function fallsBackToEnglish(path: string[]): boolean {
 
 function leaves(tree: Tree, path: string[] = []): [string[], string | readonly string[]][] {
   if (typeof tree === 'string' || Array.isArray(tree)) return [[path, tree as string | readonly string[]]];
-  return Object.entries(tree).flatMap(([key, child]) => leaves(child, [...path, key]));
+  return Object.entries(tree as { readonly [key: string]: Tree }).flatMap(([key, child]) => leaves(child, [...path, key]));
 }
 
 function keySet(tree: Tree, keep: (path: string[]) => boolean): string[] {

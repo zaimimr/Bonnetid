@@ -1,0 +1,79 @@
+{
+  "verse": "Biz Allah'a aidiz ve O'na döneceğiz. (Kur'an 2:156)",
+  "tabs": {
+    "notices": "İlanlar",
+    "agencies": "Firmalar",
+    "prayer": "Namaz"
+  },
+  "upcoming": "Yaklaşan",
+  "recent": "Son günler",
+  "empty": "Şu anda ilan yok",
+  "allCities": "Tüm şehirler",
+  "allSources": "Tüm kaynaklar",
+  "today": "Bugün",
+  "tomorrow": "Yarın",
+  "timeNotSet": "Saat belli değil",
+  "age": "{{age}} yaşında",
+  "burial": "Defin",
+  "contact": "İletişim",
+  "source": "Kaynak: {{source}}",
+  "share": "Paylaş",
+  "correction": "Yakınları bir ilanın düzeltilmesini veya kaldırılmasını isteyebilir.",
+  "correctionLink": "İletişime geçin",
+  "correctionDraft": "Cenaze ilanı hakkında: ",
+  "whenSomeoneDies": "Biri vefat ettiğinde",
+  "deathSteps": [
+    {
+      "title": "Doktoru arayın",
+      "body": "Evde: aile hekimini veya 116 117 numaralı nöbetçi sağlık hizmetini arayın. Acil bir durumda veya ölüm beklenmedikse 113'ü arayın. Hastanede ve bakımevinde bunu personel halleder."
+    },
+    {
+      "title": "Doktor ölümü onaylar",
+      "body": "Bu, cenaze alınmadan önce yapılmış olmalıdır."
+    },
+    {
+      "title": "Bir cenaze firmasını arayın",
+      "body": "Firma cenazeyi alır, evrak işlerini halleder ve belediyeyle mezar yerini ayarlar."
+    },
+    {
+      "title": "Camiyi arayın",
+      "body": "Yıkama (gusül), kefenleme ve cenaze namazının yeri ile saati için anlaşın."
+    },
+    {
+      "title": "Aileye ve dostlara haber verin",
+      "body": "Yer ve saat belli olunca paylaşın."
+    }
+  ],
+  "agencies": "Cenaze firmaları",
+  "noAgencies": "Henüz firma eklenmedi",
+  "prayerTitle": "Cenaze namazı nasıl kılınır",
+  "prayerFacts": [
+    "Dört tekbir",
+    "Namazın tamamı ayakta",
+    "Rükû ve secde yok",
+    "Ezan ve kamet yok"
+  ],
+  "prayerSteps": [
+    {
+      "title": "Niyet",
+      "body": "İmamın arkasında safa girin, kıbleye dönün ve vefat eden kişi için cenaze namazı kılmaya niyet edin."
+    },
+    {
+      "title": "Birinci tekbir",
+      "body": "İmam Allahu ekber der. Ellerinizi kaldırın ve ardından sessizce söyleyin. Sonra caminizde yapıldığı şekilde Sübhâneke'yi veya Fâtiha'yı okuyun."
+    },
+    {
+      "title": "İkinci tekbir",
+      "body": "Peygamber'e salavat okuyun, günlük namazların sonunda okunanın aynısı."
+    },
+    {
+      "title": "Üçüncü tekbir",
+      "body": "Vefat eden kişi ve bütün Müslümanlar için dua edin."
+    },
+    {
+      "title": "Dördüncü tekbir",
+      "body": "İmam selam vererek bitirir. Siz de onun gibi yapın."
+    }
+  ],
+  "prayerNote": "Duaları bilmiyorsanız imama uyun ve tekbiri onunla birlikte getirin."
+}

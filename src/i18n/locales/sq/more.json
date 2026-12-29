@@ -9,5 +9,8 @@
   "exploreWidgetsAndroid": "Mbaj shtypur ekranin kryesor, zgjidh Widgets dhe gjej Bønnetid.",
   "exploreWatchAndroid": "Hap Play Store në orën tënde dhe instalo Bønnetid.",
   "exploreJumuahBody": "Shiko ku dhe kur falet Jumuah.",
-  "exploreTravelBody": "Jashtë vendit, aplikacioni shfaq automatikisht kohët lokale të namazit aty ku je."
+  "exploreTravelBody": "Jashtë vendit, aplikacioni shfaq automatikisht kohët lokale të namazit aty ku je.",
+  "deathNotices": {
+    "title": "Xhenaze"
+  }
 }

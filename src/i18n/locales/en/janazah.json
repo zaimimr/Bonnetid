@@ -1,0 +1,79 @@
+{
+  "verse": "We belong to Allah, and to Him we shall return. (Quran 2:156)",
+  "tabs": {
+    "notices": "Notices",
+    "agencies": "Agencies",
+    "prayer": "The prayer"
+  },
+  "upcoming": "Upcoming",
+  "recent": "Last days",
+  "empty": "No notices right now",
+  "allCities": "All cities",
+  "allSources": "All sources",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "timeNotSet": "Time not set",
+  "age": "Age {{age}}",
+  "burial": "Burial",
+  "contact": "Contact",
+  "source": "Source: {{source}}",
+  "share": "Share",
+  "correction": "Relatives can have a notice corrected or removed.",
+  "correctionLink": "Get in touch",
+  "correctionDraft": "About a janazah notice: ",
+  "whenSomeoneDies": "When someone dies",
+  "deathSteps": [
+    {
+      "title": "Call a doctor",
+      "body": "At home: call the family doctor or the out-of-hours service on 116 117. Call 113 if it is urgent or the death is unexpected. In a hospital or nursing home the staff take care of this."
+    },
+    {
+      "title": "The doctor confirms the death",
+      "body": "This must be done before the deceased can be collected."
+    },
+    {
+      "title": "Call a funeral agency",
+      "body": "The agency collects the deceased, handles the paperwork and arranges a grave with the municipality."
+    },
+    {
+      "title": "Call the mosque",
+      "body": "Agree on the washing (ghusl), the shrouding (kafan) and the time and place of the janazah."
+    },
+    {
+      "title": "Tell family and friends",
+      "body": "Share the time and place once they are set."
+    }
+  ],
+  "agencies": "Funeral agencies",
+  "noAgencies": "No agencies added yet",
+  "prayerTitle": "How to pray janazah",
+  "prayerFacts": [
+    "Four takbirs",
+    "Standing throughout",
+    "No ruku or sujud",
+    "No adhan or iqamah"
+  ],
+  "prayerSteps": [
+    {
+      "title": "Intention",
+      "body": "Stand in a row behind the imam, facing the qibla, intending to pray janazah for the deceased."
+    },
+    {
+      "title": "First takbir",
+      "body": "The imam says Allahu akbar. Raise your hands and say it quietly after him. Then recite the opening praise (thana) or al-Fatiha, the way your mosque does it."
+    },
+    {
+      "title": "Second takbir",
+      "body": "Recite the salawat on the Prophet, the same as at the end of the daily prayers."
+    },
+    {
+      "title": "Third takbir",
+      "body": "Make dua for the deceased and for all Muslims."
+    },
+    {
+      "title": "Fourth takbir",
+      "body": "The imam ends with salam. Do as he does."
+    }
+  ],
+  "prayerNote": "If you do not know the duas, follow the imam and say the takbir with him."
+}

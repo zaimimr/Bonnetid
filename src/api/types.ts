@@ -152,3 +152,30 @@ export type HalalProduct = {
   certified_from: string | null;
   certified_to: string | null;
 };
+
+export type DeathNotice = {
+  id: number;
+  mosque_id: string | null;
+  location_iso: string | null;
+  city: string | null;
+  name: string;
+  birth_year: number | null;
+  death_year: number | null;
+  age: number | null;
+  janazah_at: string | null;
+  janazah_place: string | null;
+  burial_place: string | null;
+  contact_name: string | null;
+  contact_phone: string | null;
+  message: string | null;
+  source: string | null;
+  expires_at: string;
+};
+
+export type FuneralAgency = {
+  id: number;
+  name: string;
+  city: string | null;
+  phone: string | null;
+  website: string | null;
+};

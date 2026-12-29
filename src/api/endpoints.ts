@@ -6,6 +6,18 @@ import {
   type HalalPlaceRow,
   type HalalProductRow,
 } from '@/lib/halal';
+import {
+  DEATH_NOTICE_COLUMNS,
+  DEATH_NOTICE_TABLE,
+  toDeathNotices,
+  type DeathNoticeRow,
+} from '@/lib/deathNotices';
+import {
+  FUNERAL_AGENCY_COLUMNS,
+  FUNERAL_AGENCY_TABLE,
+  toFuneralAgencies,
+  type FuneralAgencyRow,
+} from '@/lib/funeralAgencies';
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
 import { KHUTBAH_COLUMNS, KHUTBAH_FETCH_LIMIT, khutbahList, type KhutbahRow } from '@/lib/khutbah';
 import { language } from '@/lib/i18n';
@@ -15,6 +27,8 @@ import { mosqueDisplayName } from '@/lib/mosqueName';
 import { supabase } from './supabase';
 import type {
   ApiLocation,
+  DeathNotice,
+  FuneralAgency,
   HalalPlace,
   HalalProduct,
   HijriDay,
@@ -444,4 +458,27 @@ export async function fetchHalalProducts(): Promise<HalalProduct[]> {
     .order('name');
   if (error) throw error;
   return toHalalProducts(data as unknown as HalalProductRow[]);
+}
+
+export async function fetchDeathNotices(): Promise<DeathNotice[]> {
+  const { data, error } = await supabase
+    .from(DEATH_NOTICE_TABLE)
+    .select(DEATH_NOTICE_COLUMNS)
+    .eq('published', true)
+    .eq('consent_confirmed', true)
+    .gt('expires_at', new Date().toISOString())
+    .order('id', { ascending: false });
+  if (error) throw error;
+
+  return toDeathNotices(data as unknown as DeathNoticeRow[]);
+}
+
+export async function fetchFuneralAgencies(): Promise<FuneralAgency[]> {
+  const { data, error } = await supabase
+    .from(FUNERAL_AGENCY_TABLE)
+    .select(FUNERAL_AGENCY_COLUMNS)
+    .eq('published', true);
+  if (error) throw error;
+
+  return toFuneralAgencies(data as unknown as FuneralAgencyRow[]);
 }

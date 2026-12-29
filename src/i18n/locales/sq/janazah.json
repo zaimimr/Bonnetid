@@ -1,0 +1,27 @@
+{
+  "tabs": {
+    "notices": "Njoftime",
+    "agencies": "Agjenci",
+    "prayer": "Namazi"
+  },
+  "upcoming": "Të ardhshme",
+  "recent": "Ditët e fundit",
+  "empty": "Nuk ka njoftime tani",
+  "allCities": "Të gjitha qytetet",
+  "allSources": "Të gjitha burimet",
+  "today": "Sot",
+  "tomorrow": "Nesër",
+  "timeNotSet": "Koha nuk është caktuar",
+  "age": "{{age}} vjeç",
+  "burial": "Varrimi",
+  "contact": "Kontakt",
+  "source": "Burimi: {{source}}",
+  "share": "Ndaj",
+  "correction": "Të afërmit mund të kërkojnë që një njoftim të korrigjohet ose të hiqet.",
+  "correctionLink": "Na kontakto",
+  "correctionDraft": "Lidhur me një njoftim xhenazeje: ",
+  "whenSomeoneDies": "Kur dikush vdes",
+  "agencies": "Agjenci funerali",
+  "noAgencies": "Ende nuk është shtuar asnjë agjenci",
+  "prayerTitle": "Si falet namazi i xhenazes"
+}

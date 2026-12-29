@@ -1,0 +1,27 @@
+{
+  "tabs": {
+    "notices": "Ogeysiisyo",
+    "agencies": "Shirkado",
+    "prayer": "Salaadda"
+  },
+  "upcoming": "Kuwa soo socda",
+  "recent": "Maalmihii u dambeeyay",
+  "empty": "Hadda ogeysiis ma jiro",
+  "allCities": "Dhammaan magaalooyinka",
+  "allSources": "Dhammaan ilaha",
+  "today": "Maanta",
+  "tomorrow": "Berri",
+  "timeNotSet": "Waqtiga weli lama go'aamin",
+  "age": "{{age}} jir",
+  "burial": "Aaska",
+  "contact": "Xiriir",
+  "source": "Isha: {{source}}",
+  "share": "La wadaag",
+  "correction": "Qaraabadu waxay codsan karaan in ogeysiis la saxo ama la saaro.",
+  "correctionLink": "Nala soo xiriir",
+  "correctionDraft": "Ku saabsan ogeysiis janaaso: ",
+  "whenSomeoneDies": "Marka qof dhinto",
+  "agencies": "Shirkadaha aaska",
+  "noAgencies": "Weli shirkado lama gelin",
+  "prayerTitle": "Sida loo tukado salaadda janaasada"
+}

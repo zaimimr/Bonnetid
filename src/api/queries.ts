@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
+  fetchDeathNotices,
+  fetchFuneralAgencies,
   fetchHalalPlaces,
   fetchHalalProducts,
   fetchHijriYear,
@@ -222,5 +224,31 @@ export function useScannedProduct(barcode: string) {
     gcTime: 30 * DAY,
     retry: (failureCount, error) =>
       failureCount < 1 && !(error instanceof ProductNotFoundError || error instanceof RateLimitedError),
+  });
+}
+
+const DEATH_NOTICES_KEY = ['death-notices'] as const;
+
+export function useDeathNotices(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: DEATH_NOTICES_KEY,
+    queryFn: fetchDeathNotices,
+    meta: { quietErrors: true },
+    staleTime: HOUR,
+    gcTime: DAY,
+    retry: false,
+    enabled: options.enabled,
+  });
+}
+
+export function useFuneralAgencies(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ['funeral-agencies'],
+    queryFn: fetchFuneralAgencies,
+    meta: { quietErrors: true },
+    staleTime: DAY,
+    gcTime: 30 * DAY,
+    retry: false,
+    enabled: options.enabled,
   });
 }

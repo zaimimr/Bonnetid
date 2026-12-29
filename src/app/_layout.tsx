@@ -50,6 +50,7 @@ const queryClient = new QueryClient({
     onError: (error, query) => {
       if (query.meta?.silent) return;
       if (query.queryKey[0] === 'mosque-khutbah') return;
+      if (query.meta?.quietErrors === true) return;
       trackError(error, 'react-query', { queryKey: JSON.stringify(query.queryKey) });
     },
   }),
@@ -403,6 +404,14 @@ function RootNavigator() {
           options={{
             headerShown: true,
             title: t('halal.halal'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
+          name="death-notices"
+          options={{
+            headerShown: true,
+            title: t('more.deathNotices.title'),
             headerBackTitle: BACK,
           }}
         />

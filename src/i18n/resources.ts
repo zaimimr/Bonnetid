@@ -7,6 +7,7 @@ import nbHalal from './locales/nb/halal.json' with { type: 'json' };
 import nbHijri from './locales/nb/hijri.json' with { type: 'json' };
 import nbHome from './locales/nb/home.json' with { type: 'json' };
 import nbIrn from './locales/nb/irn.json' with { type: 'json' };
+import nbJanazah from './locales/nb/janazah.json' with { type: 'json' };
 import nbMore from './locales/nb/more.json' with { type: 'json' };
 import nbMosque from './locales/nb/mosque.json' with { type: 'json' };
 import nbNavigation from './locales/nb/navigation.json' with { type: 'json' };
@@ -30,6 +31,7 @@ import enHalal from './locales/en/halal.json' with { type: 'json' };
 import enHijri from './locales/en/hijri.json' with { type: 'json' };
 import enHome from './locales/en/home.json' with { type: 'json' };
 import enIrn from './locales/en/irn.json' with { type: 'json' };
+import enJanazah from './locales/en/janazah.json' with { type: 'json' };
 import enMore from './locales/en/more.json' with { type: 'json' };
 import enMosque from './locales/en/mosque.json' with { type: 'json' };
 import enNavigation from './locales/en/navigation.json' with { type: 'json' };
@@ -53,6 +55,7 @@ import arHalal from './locales/ar/halal.json' with { type: 'json' };
 import arHijri from './locales/ar/hijri.json' with { type: 'json' };
 import arHome from './locales/ar/home.json' with { type: 'json' };
 import arIrn from './locales/ar/irn.json' with { type: 'json' };
+import arJanazah from './locales/ar/janazah.json' with { type: 'json' };
 import arMore from './locales/ar/more.json' with { type: 'json' };
 import arMosque from './locales/ar/mosque.json' with { type: 'json' };
 import arNavigation from './locales/ar/navigation.json' with { type: 'json' };
@@ -76,6 +79,7 @@ import urHalal from './locales/ur/halal.json' with { type: 'json' };
 import urHijri from './locales/ur/hijri.json' with { type: 'json' };
 import urHome from './locales/ur/home.json' with { type: 'json' };
 import urIrn from './locales/ur/irn.json' with { type: 'json' };
+import urJanazah from './locales/ur/janazah.json' with { type: 'json' };
 import urMore from './locales/ur/more.json' with { type: 'json' };
 import urMosque from './locales/ur/mosque.json' with { type: 'json' };
 import urNavigation from './locales/ur/navigation.json' with { type: 'json' };
@@ -92,6 +96,7 @@ import urTravel from './locales/ur/travel.json' with { type: 'json' };
 import urWhatsNew from './locales/ur/whatsNew.json' with { type: 'json' };
 import trCalendar from './locales/tr/calendar.json' with { type: 'json' };
 import trCommon from './locales/tr/common.json' with { type: 'json' };
+import trJanazah from './locales/tr/janazah.json' with { type: 'json' };
 import trCustomize from './locales/tr/customize.json' with { type: 'json' };
 import trDuas from './locales/tr/duas.json' with { type: 'json' };
 import trFeedback from './locales/tr/feedback.json' with { type: 'json' };
@@ -115,6 +120,7 @@ import trTravel from './locales/tr/travel.json' with { type: 'json' };
 import trWhatsNew from './locales/tr/whatsNew.json' with { type: 'json' };
 import soCalendar from './locales/so/calendar.json' with { type: 'json' };
 import soCommon from './locales/so/common.json' with { type: 'json' };
+import soJanazah from './locales/so/janazah.json' with { type: 'json' };
 import soCustomize from './locales/so/customize.json' with { type: 'json' };
 import soDuas from './locales/so/duas.json' with { type: 'json' };
 import soFeedback from './locales/so/feedback.json' with { type: 'json' };
@@ -138,6 +144,7 @@ import soTravel from './locales/so/travel.json' with { type: 'json' };
 import soWhatsNew from './locales/so/whatsNew.json' with { type: 'json' };
 import sqCalendar from './locales/sq/calendar.json' with { type: 'json' };
 import sqCommon from './locales/sq/common.json' with { type: 'json' };
+import sqJanazah from './locales/sq/janazah.json' with { type: 'json' };
 import sqCustomize from './locales/sq/customize.json' with { type: 'json' };
 import sqDuas from './locales/sq/duas.json' with { type: 'json' };
 import sqFeedback from './locales/sq/feedback.json' with { type: 'json' };
@@ -171,6 +178,7 @@ export const resources = {
       hijri: nbHijri,
       home: nbHome,
       irn: nbIrn,
+      janazah: nbJanazah,
       more: nbMore,
       mosque: nbMosque,
       navigation: nbNavigation,
@@ -198,6 +206,7 @@ export const resources = {
       hijri: enHijri,
       home: enHome,
       irn: enIrn,
+      janazah: enJanazah,
       more: enMore,
       mosque: enMosque,
       navigation: enNavigation,
@@ -225,6 +234,7 @@ export const resources = {
       hijri: arHijri,
       home: arHome,
       irn: arIrn,
+      janazah: arJanazah,
       more: arMore,
       mosque: arMosque,
       navigation: arNavigation,
@@ -252,6 +262,7 @@ export const resources = {
       hijri: urHijri,
       home: urHome,
       irn: urIrn,
+      janazah: urJanazah,
       more: urMore,
       mosque: urMosque,
       navigation: urNavigation,
@@ -293,6 +304,7 @@ export const resources = {
       tracker: trTracker,
       travel: trTravel,
       whatsNew: trWhatsNew,
+      janazah: trJanazah,
       customize: trCustomize,
     },
   },
@@ -320,6 +332,7 @@ export const resources = {
       tracker: soTracker,
       travel: soTravel,
       whatsNew: soWhatsNew,
+      janazah: soJanazah,
       customize: soCustomize,
     },
   },
@@ -347,6 +360,7 @@ export const resources = {
       tracker: sqTracker,
       travel: sqTravel,
       whatsNew: sqWhatsNew,
+      janazah: sqJanazah,
       customize: sqCustomize,
     },
   },
