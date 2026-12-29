@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
 import { DuaLink } from '@/components/duas/DuaLink';
-import { RamadanFastGrid } from '@/components/season/RamadanFastGrid';
+import { FastedTodayRow } from '@/components/season/FastedTodayRow';
 import { SeasonCountdownCard } from '@/components/season/SeasonCountdownCard';
 import { useClock } from '@/hooks/useClock';
 import { useFontScale } from '@/hooks/useFontScale';
@@ -161,7 +161,7 @@ function FastingDayCard({
       )}
 
       <View style={{ marginTop: spacing.md }}>
-        <RamadanFastGrid fasts={fasts} />
+        <FastedTodayRow todayIso={fasts.todayIso} />
       </View>
 
       <DuaLink duaId={DUA_LINKS.iftar} label={t('season.duaAtIftar')} />

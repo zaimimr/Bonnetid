@@ -1,5 +1,6 @@
 export const DISCOVER_IDS = [
   'tracker',
+  'fasting',
   'widgets',
   'lockScreen',
   'jamat',
@@ -28,6 +29,7 @@ export type DiscoverContext = {
 export function discoverFeatures(context: DiscoverContext): DiscoverId[] {
   const available: Record<DiscoverId, boolean> = {
     tracker: context.tracker,
+    fasting: true,
     widgets: context.nativeSurfaces,
     lockScreen: context.lockScreen,
     jamat: !context.calculated,

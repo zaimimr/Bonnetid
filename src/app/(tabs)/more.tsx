@@ -43,6 +43,15 @@ export default function MoreScreen() {
         router.push(FEATURES[id].href);
       },
     })),
+    {
+      key: 'fasting',
+      icon: 'moon',
+      label: t('tracker.fasting'),
+      onPress: () => {
+        track('more_feature_opened', { feature: 'fasting' });
+        router.push('/fasting');
+      },
+    },
     ...(halal || halalScanner
       ? [
           {

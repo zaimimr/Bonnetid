@@ -2,9 +2,10 @@ import { useEffect, useMemo } from 'react';
 import { useHijriMonthDays } from '@/api/queries';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useHijriLookahead } from '@/hooks/useHijriSeason';
-import { ramadanFastDays, type RamadanFastDay } from '@/lib/fastKaza';
+import { ramadanFastDays, recentRamadanYear, type RamadanFastDay } from '@/lib/fastKaza';
 import { parseHijriDate } from '@/lib/hijri';
-import { RAMADAN_MONTH, ramadanStatusFrom } from '@/lib/ramadan';
+import { hijriOn } from '@/lib/hijriSeason';
+import { RAMADAN_MONTH } from '@/lib/ramadan';
 import { osloDateKey } from '@/lib/time';
 import { useFastKaza } from '@/store/fastKaza';
 import { useExemptSince } from '@/store/settings';
@@ -19,9 +20,9 @@ export type RamadanFasts = {
 export function useRamadanFasts(now: Date): RamadanFasts {
   const rows = useHijriLookahead(now);
   const osloToday = osloDateKey(now);
-  const status = useMemo(() => ramadanStatusFrom(rows, osloToday), [rows, osloToday]);
+  const hijriToday = useMemo(() => hijriOn(rows, osloToday), [rows, osloToday]);
   const { isoDate: todayIso } = useActiveDayKeys(now);
-  const hijriYear = status.isRamadan ? status.hijriYear : null;
+  const hijriYear = hijriToday ? recentRamadanYear(hijriToday) : null;
   const month = useHijriMonthDays(
     { year: hijriYear ?? 0, month: RAMADAN_MONTH },
     { enabled: hijriYear != null },
@@ -45,16 +46,15 @@ export function useRamadanFasts(now: Date): RamadanFasts {
     if (ramadanDays.length === 0) return;
     applyExempt(
       ramadanDays.map((day) => day.isoDate),
-      hijriYear,
       exemptSince,
       todayIso,
     );
-  }, [ramadanDays, hijriYear, exemptSince, todayIso, applyExempt]);
+  }, [ramadanDays, exemptSince, todayIso, applyExempt]);
 
   const days = useMemo(
     () => ramadanFastDays(kaza, ramadanDays, todayIso),
     [kaza, ramadanDays, todayIso],
   );
 
-  return { isRamadan: status.isRamadan, hijriYear, todayIso, days };
+  return { isRamadan: hijriToday?.month === RAMADAN_MONTH, hijriYear, todayIso, days };
 }

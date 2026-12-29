@@ -1,137 +1,194 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DAYS_KEPT,
   EMPTY_FAST_KAZA,
-  MAX_OWED_FASTS,
-  MISSED_DAYS_KEPT,
+  MAX_EARLIER_FASTS,
   applyExemptDays,
-  hasMadeUpOn,
-  isMissedDay,
-  markMissedDay,
-  owedBreakdown,
+  dayAndMonth,
+  fastAnswer,
+  madeUpDays,
+  owedFasts,
   parseFastKaza,
   ramadanFastDays,
+  recentDays,
+  recentRamadanYear,
   recordMadeUp,
-  setOwed,
+  removeMadeUp,
+  setEarlier,
+  setFastDay,
+  shiftIsoDay,
   toggleFastDay,
-  undoMadeUp,
-  unmarkMissedDay,
+  type FastKaza,
+  type RamadanDay,
 } from './fastKaza.ts';
 
-const RAMADAN = ['2027-02-08', '2027-02-09', '2027-02-10', '2027-02-11', '2027-02-12'];
+function ramadan(firstIso: string, length: number): RamadanDay[] {
+  return Array.from({ length }, (_, index) => ({
+    isoDate: shiftIsoDay(firstIso, index),
+    day: index + 1,
+  }));
+}
 
-test('a missed day adds one fast, and only once per day', () => {
-  const once = markMissedDay(EMPTY_FAST_KAZA, '2027-02-10', 1448);
-  const twice = markMissedDay(once, '2027-02-10', 1448);
-  assert.equal(once.owed, 1);
-  assert.equal(twice, once);
-  assert.equal(isMissedDay(twice, '2027-02-10'), true);
-  assert.equal(markMissedDay(twice, '2027-02-11', 1448).owed, 2);
+function notFasted(kaza: FastKaza, ...days: string[]): FastKaza {
+  return days.reduce((next, day) => setFastDay(next, day, false), kaza);
+}
+
+const RAMADAN_1448 = ramadan('2027-02-08', 30);
+const RAMADAN_1447 = ramadan('2026-02-18', 29);
+
+test('a day not fasted is owed once, and a tap takes it back', () => {
+  const once = toggleFastDay(EMPTY_FAST_KAZA, '2027-02-10');
+  assert.equal(owedFasts(once), 1);
+  assert.equal(setFastDay(once, '2027-02-10', false), once);
+  assert.equal(fastAnswer(once, '2027-02-10'), 'notFasted');
+  const back = toggleFastDay(once, '2027-02-10');
+  assert.equal(owedFasts(back), 0);
+  assert.equal(fastAnswer(back, '2027-02-10'), 'fasted');
+  assert.equal(fastAnswer(back, '2027-02-11'), null);
 });
 
-test('marking a missed day as fasted takes the fast back', () => {
-  const marked = markMissedDay(markMissedDay(EMPTY_FAST_KAZA, '2027-02-10', 1448), '2027-02-11', 1448);
-  const undone = unmarkMissedDay(marked, '2027-02-11');
-  assert.equal(undone.owed, 1);
-  assert.deepEqual(undone.missedDays, ['2027-02-10']);
-  assert.deepEqual(undone.fastedDays, ['2027-02-11']);
-  assert.deepEqual(undone.years, { '2027-02-10': 1448 });
-  assert.equal(unmarkMissedDay(undone, '2027-02-11'), undone);
+test('owed is the days not fasted plus earlier years minus the days made up', () => {
+  let kaza = notFasted(EMPTY_FAST_KAZA, '2027-02-10', '2027-02-11', '2027-03-02');
+  kaza = setEarlier(kaza, 4);
+  assert.equal(owedFasts(kaza), 7);
+  kaza = recordMadeUp(recordMadeUp(kaza, '2027-04-05'), '2027-04-08');
+  assert.equal(owedFasts(kaza), 5);
+  assert.equal(removeMadeUp(kaza, '2027-04-05').madeUp.length, 1);
+  assert.equal(owedFasts(removeMadeUp(kaza, '2027-04-05')), 6);
 });
 
-test('a tap switches a day between fasted and missed', () => {
-  const missed = toggleFastDay(EMPTY_FAST_KAZA, '2027-02-10', 1448);
-  assert.equal(isMissedDay(missed, '2027-02-10'), true);
-  const fasted = toggleFastDay(missed, '2027-02-10', 1448);
-  assert.equal(isMissedDay(fasted, '2027-02-10'), false);
-  assert.equal(fasted.owed, 0);
-  assert.deepEqual(toggleFastDay(fasted, '2027-02-10', 1448).fastedDays, []);
-});
-
-test('the count never goes below zero or above the maximum', () => {
-  const marked = markMissedDay(EMPTY_FAST_KAZA, '2027-02-10', 1448);
-  assert.equal(unmarkMissedDay(setOwed(marked, 0), '2027-02-10').owed, 0);
-  assert.equal(setOwed(EMPTY_FAST_KAZA, -4), EMPTY_FAST_KAZA);
-  assert.equal(setOwed(EMPTY_FAST_KAZA, 5000).owed, MAX_OWED_FASTS);
-  const full = setOwed(EMPTY_FAST_KAZA, MAX_OWED_FASTS);
-  assert.equal(markMissedDay(full, '2027-02-10', 1448).owed, MAX_OWED_FASTS);
-});
-
-test('the days of Ramadan are fasted, missed or still to come', () => {
-  const kaza = markMissedDay(EMPTY_FAST_KAZA, '2027-02-09', 1448);
-  const days = RAMADAN.map((isoDate, index) => ({ isoDate, day: index + 1 }));
-  assert.deepEqual(
-    ramadanFastDays(kaza, days, '2027-02-10').map((day) => day.state),
-    ['fasted', 'missed', 'fasted', 'upcoming', 'upcoming'],
-  );
-});
-
-test('days in exempt mode count as missed up to today', () => {
-  const kaza = applyExemptDays(EMPTY_FAST_KAZA, RAMADAN, 1448, '2027-02-09', '2027-02-11');
-  assert.deepEqual(kaza.missedDays, ['2027-02-09', '2027-02-10', '2027-02-11']);
-  assert.equal(kaza.owed, 3);
-  assert.equal(applyExemptDays(kaza, RAMADAN, 1448, '2027-02-09', '2027-02-11'), kaza);
-  assert.equal(applyExemptDays(kaza, RAMADAN, 1448, null, '2027-02-12'), kaza);
-});
-
-test('a day marked as fasted stays fasted in exempt mode', () => {
-  const exempt = applyExemptDays(EMPTY_FAST_KAZA, RAMADAN, 1448, '2027-02-09', '2027-02-10');
-  const corrected = unmarkMissedDay(exempt, '2027-02-10');
-  const next = applyExemptDays(corrected, RAMADAN, 1448, '2027-02-09', '2027-02-11');
-  assert.deepEqual(next.missedDays, ['2027-02-09', '2027-02-11']);
-});
-
-test('a fast made up today is recorded once and counts down', () => {
-  const owing = setOwed(EMPTY_FAST_KAZA, 2);
-  const once = recordMadeUp(owing, '2027-04-05');
-  assert.equal(once.owed, 1);
-  assert.equal(hasMadeUpOn(once, '2027-04-05'), true);
-  assert.equal(recordMadeUp(once, '2027-04-05'), once);
-  assert.deepEqual(recordMadeUp(once, '2027-04-08').madeUp, ['2027-04-05', '2027-04-08']);
+test('a made up day is recorded once and only while something is owed', () => {
   assert.equal(recordMadeUp(EMPTY_FAST_KAZA, '2027-04-05'), EMPTY_FAST_KAZA);
-  assert.deepEqual(undoMadeUp(once, '2027-04-05'), owing);
+  const owed = setEarlier(EMPTY_FAST_KAZA, 1);
+  const once = recordMadeUp(owed, '2027-04-05');
+  assert.deepEqual(once.madeUp, ['2027-04-05']);
+  assert.equal(recordMadeUp(once, '2027-04-05'), once);
+  assert.equal(recordMadeUp(once, '2027-04-06'), once);
+  assert.equal(removeMadeUp(once, '2027-04-09'), once);
 });
 
-test('owed fasts are listed per Ramadan, the rest belongs to earlier years', () => {
-  let kaza = setOwed(EMPTY_FAST_KAZA, 4);
-  kaza = markMissedDay(kaza, '2026-02-20', 1447);
-  kaza = markMissedDay(kaza, '2027-02-09', 1448);
-  kaza = markMissedDay(kaza, '2027-02-10', 1448);
-  assert.deepEqual(owedBreakdown(kaza), {
-    years: [
-      { year: 1448, count: 2 },
-      { year: 1447, count: 1 },
-    ],
-    earlier: 4,
-  });
-  const madeUp = setOwed(kaza, 2);
-  assert.deepEqual(owedBreakdown(madeUp), { years: [{ year: 1448, count: 2 }], earlier: 0 });
+test('days made up pair off earlier years first, then the oldest day not fasted', () => {
+  let kaza = notFasted(EMPTY_FAST_KAZA, '2027-02-20', '2027-02-10', '2027-03-01');
+  kaza = setEarlier(kaza, 2);
+  kaza = recordMadeUp(kaza, '2027-04-01');
+  assert.deepEqual(madeUpDays(kaza), []);
+  kaza = recordMadeUp(recordMadeUp(kaza, '2027-04-02'), '2027-04-03');
+  assert.deepEqual(madeUpDays(kaza), ['2027-02-10']);
+  kaza = recordMadeUp(kaza, '2027-04-04');
+  assert.deepEqual(madeUpDays(kaza), ['2027-02-10', '2027-02-20']);
+  assert.equal(owedFasts(kaza), 1);
 });
 
-test('only the newest missed days are kept', () => {
+test('a 30 day Ramadan across two Gregorian months shows every state', () => {
+  let kaza = notFasted(EMPTY_FAST_KAZA, '2027-02-27', '2027-03-02');
+  kaza = recordMadeUp(kaza, '2027-03-20');
+  const days = ramadanFastDays(kaza, RAMADAN_1448, '2027-03-05');
+  assert.equal(days.length, 30);
+  assert.equal(days[0].isoDate, '2027-02-08');
+  assert.equal(days[29].isoDate, '2027-03-09');
+  assert.deepEqual(days[19], { isoDate: '2027-02-27', day: 20, state: 'madeUp' });
+  assert.deepEqual(days[22], { isoDate: '2027-03-02', day: 23, state: 'notFasted' });
+  assert.equal(days[25].state, 'fasted');
+  assert.equal(days[26].state, 'upcoming');
+  assert.equal(days.filter((day) => day.state === 'fasted').length, 24);
+  assert.equal(dayAndMonth(days[20].isoDate), '28.2.');
+  assert.equal(dayAndMonth(days[21].isoDate), '1.3.');
+});
+
+test('a 29 day Ramadan ends a day earlier and the count follows the grid', () => {
+  const kaza = notFasted(EMPTY_FAST_KAZA, '2026-02-18', '2026-03-18');
+  const days = ramadanFastDays(kaza, RAMADAN_1447, '2026-12-29');
+  assert.equal(days.length, 29);
+  assert.equal(days[28].isoDate, '2026-03-18');
+  assert.equal(days.filter((day) => day.state === 'notFasted').length, owedFasts(kaza));
+  assert.equal(days.some((day) => day.state === 'upcoming'), false);
+});
+
+test('toggling a made up day back to fasted moves the made up fast to the next owed day', () => {
+  let kaza = notFasted(EMPTY_FAST_KAZA, '2027-02-10', '2027-02-11');
+  kaza = recordMadeUp(kaza, '2027-04-05');
+  assert.deepEqual(madeUpDays(kaza), ['2027-02-10']);
+  assert.equal(owedFasts(kaza), 1);
+  kaza = toggleFastDay(kaza, '2027-02-10');
+  assert.deepEqual(kaza.madeUp, ['2027-04-05']);
+  assert.deepEqual(madeUpDays(kaza), ['2027-02-11']);
+  assert.equal(owedFasts(kaza), 0);
+  kaza = toggleFastDay(kaza, '2027-02-11');
+  assert.deepEqual(madeUpDays(kaza), []);
+  assert.equal(owedFasts(kaza), 0);
+  assert.equal(ramadanFastDays(kaza, RAMADAN_1448, '2027-03-09')[3].state, 'fasted');
+});
+
+test('days in exempt mode are marked not fasted up to today', () => {
+  const days = RAMADAN_1448.map((day) => day.isoDate);
+  const kaza = applyExemptDays(EMPTY_FAST_KAZA, days, '2027-02-26', '2027-03-01');
+  assert.deepEqual(kaza.notFasted, ['2027-02-26', '2027-02-27', '2027-02-28', '2027-03-01']);
+  assert.equal(owedFasts(kaza), 4);
+  assert.equal(applyExemptDays(kaza, days, '2027-02-26', '2027-03-01'), kaza);
+  assert.equal(applyExemptDays(kaza, days, null, '2027-03-01'), kaza);
+  assert.equal(applyExemptDays(EMPTY_FAST_KAZA, days, '2027-01-01', '2027-02-07'), EMPTY_FAST_KAZA);
+});
+
+test('a day answered as fasted stays fasted in exempt mode', () => {
+  const days = RAMADAN_1448.map((day) => day.isoDate);
+  const fasted = setFastDay(EMPTY_FAST_KAZA, '2027-02-27', true);
+  const kaza = applyExemptDays(fasted, days, '2027-02-26', '2027-02-28');
+  assert.deepEqual(kaza.notFasted, ['2027-02-26', '2027-02-28']);
+  assert.equal(fastAnswer(kaza, '2027-02-27'), 'fasted');
+});
+
+test('the earlier years count stays between zero and the maximum', () => {
+  assert.equal(setEarlier(EMPTY_FAST_KAZA, -1), EMPTY_FAST_KAZA);
+  assert.equal(setEarlier(EMPTY_FAST_KAZA, 2.9).earlier, 2);
+  assert.equal(setEarlier(EMPTY_FAST_KAZA, 5000).earlier, MAX_EARLIER_FASTS);
+  assert.equal(setEarlier(EMPTY_FAST_KAZA, Number.NaN), EMPTY_FAST_KAZA);
+});
+
+test('the most recent Ramadan is this hijri year from Ramadan on, otherwise last year', () => {
+  assert.equal(recentRamadanYear({ year: 1448, month: 7 }), 1447);
+  assert.equal(recentRamadanYear({ year: 1448, month: 9 }), 1448);
+  assert.equal(recentRamadanYear({ year: 1448, month: 12 }), 1448);
+  assert.equal(recentRamadanYear({ year: 1449, month: 1 }), 1448);
+});
+
+test('the days offered for a made up fast run back from today and skip recorded days', () => {
+  const kaza = recordMadeUp(setEarlier(EMPTY_FAST_KAZA, 3), '2027-02-28');
+  const days = recentDays(kaza, '2027-03-02');
+  assert.equal(days.length, 29);
+  assert.deepEqual(days.slice(0, 4), ['2027-03-02', '2027-03-01', '2027-02-27', '2027-02-26']);
+  assert.equal(shiftIsoDay('2027-03-28', 1), '2027-03-29');
+  assert.equal(shiftIsoDay('2027-01-01', -1), '2026-12-31');
+  assert.equal(shiftIsoDay('2028-02-28', 1), '2028-02-29');
+});
+
+test('only the newest days are kept', () => {
   let kaza = EMPTY_FAST_KAZA;
-  for (let day = 1; day <= MISSED_DAYS_KEPT + 5; day += 1) {
-    const month = String(Math.ceil(day / 28)).padStart(2, '0');
-    kaza = markMissedDay(kaza, `2027-${month}-${String(((day - 1) % 28) + 1).padStart(2, '0')}`, 1448);
+  for (let index = 0; index < DAYS_KEPT + 5; index += 1) {
+    kaza = setFastDay(kaza, shiftIsoDay('2020-01-01', index), false);
   }
-  assert.equal(kaza.owed, MISSED_DAYS_KEPT + 5);
-  assert.equal(kaza.missedDays.length, MISSED_DAYS_KEPT);
-  assert.equal(Object.keys(kaza.years).length, MISSED_DAYS_KEPT);
-  assert.equal(isMissedDay(kaza, '2027-01-01'), false);
+  assert.equal(kaza.notFasted.length, DAYS_KEPT);
+  assert.equal(kaza.notFasted[0], '2020-01-06');
 });
 
-test('data stored by the old counter is still read', () => {
-  assert.deepEqual(parseFastKaza({ owed: 3, missedDays: ['2027-02-10'] }), {
-    owed: 3,
-    missedDays: ['2027-02-10'],
-    fastedDays: [],
-    years: {},
-    madeUp: [],
+test('data stored by the old counter keeps its count', () => {
+  const counter = parseFastKaza({ owed: 3 });
+  assert.deepEqual(counter, { notFasted: [], fasted: [], madeUp: [], earlier: 3 });
+  const withDays = parseFastKaza({
+    owed: 4,
+    missedDays: ['2027-02-11', '2027-02-10'],
+    fastedDays: ['2027-02-12'],
+    years: { '2027-02-10': 1448 },
+    madeUp: ['2027-04-05'],
   });
-  assert.deepEqual(owedBreakdown(parseFastKaza({ owed: 3, missedDays: ['2027-02-10'] })), {
-    years: [],
+  assert.deepEqual(withDays, {
+    notFasted: ['2027-02-10', '2027-02-11'],
+    fasted: ['2027-02-12'],
+    madeUp: ['2027-04-05'],
     earlier: 3,
   });
+  assert.equal(owedFasts(withDays), 4);
+  assert.equal(owedFasts(parseFastKaza({ owed: 3, missedDays: ['2027-02-10'] })), 3);
 });
 
 test('stored data is read defensively', () => {
@@ -139,19 +196,18 @@ test('stored data is read defensively', () => {
   assert.deepEqual(parseFastKaza({ owed: -3, missedDays: 'x', years: 4, madeUp: [7] }), EMPTY_FAST_KAZA);
   assert.deepEqual(
     parseFastKaza({
-      owed: 4.7,
-      missedDays: ['2027-02-11', 5, 'bad', '2027-02-10', '2027-02-11'],
-      fastedDays: ['2027-02-10', '2027-02-12'],
-      years: { '2027-02-10': 1448, '2027-02-11': 'x', '2026-01-01': 1447 },
+      notFasted: ['2027-02-11', 5, 'bad', '2027-02-10', '2027-02-11'],
+      fasted: ['2027-02-10', '2027-02-12'],
       madeUp: ['2027-04-05', '2027-04-05'],
+      earlier: 4.7,
     }),
     {
-      owed: 4,
-      missedDays: ['2027-02-10', '2027-02-11'],
-      fastedDays: ['2027-02-12'],
-      years: { '2027-02-10': 1448 },
+      notFasted: ['2027-02-10', '2027-02-11'],
+      fasted: ['2027-02-12'],
       madeUp: ['2027-04-05'],
+      earlier: 4,
     },
   );
-  assert.equal(parseFastKaza({ owed: 5000 }).owed, MAX_OWED_FASTS);
+  assert.equal(parseFastKaza({ earlier: 5000 }).earlier, MAX_EARLIER_FASTS);
+  assert.equal(parseFastKaza({ owed: 5000 }).earlier, MAX_EARLIER_FASTS);
 });

@@ -1,92 +1,96 @@
-export const MAX_OWED_FASTS = 999;
-export const MISSED_DAYS_KEPT = 60;
-export const MADE_UP_KEPT = 60;
+export const MAX_EARLIER_FASTS = 999;
+export const DAYS_KEPT = 400;
+export const RECENT_DAYS = 30;
+
+const RAMADAN = 9;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export type FastKaza = {
-  owed: number;
-  missedDays: string[];
-  fastedDays: string[];
-  years: Record<string, number>;
+  notFasted: string[];
+  fasted: string[];
   madeUp: string[];
+  earlier: number;
 };
 
-export type FastDayState = 'fasted' | 'missed' | 'upcoming';
+export type FastDayState = 'fasted' | 'notFasted' | 'madeUp' | 'upcoming';
+
+export type FastAnswer = 'fasted' | 'notFasted' | null;
 
 export type RamadanDay = { isoDate: string; day: number };
 
 export type RamadanFastDay = RamadanDay & { state: FastDayState };
 
-export type OwedBreakdown = {
-  years: { year: number; count: number }[];
-  earlier: number;
-};
-
 export const EMPTY_FAST_KAZA: FastKaza = {
-  owed: 0,
-  missedDays: [],
-  fastedDays: [],
-  years: {},
+  notFasted: [],
+  fasted: [],
   madeUp: [],
+  earlier: 0,
 };
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function clampOwed(value: number): number {
+function clampEarlier(value: number): number {
   if (!Number.isFinite(value)) return 0;
-  return Math.min(MAX_OWED_FASTS, Math.max(0, Math.trunc(value)));
+  return Math.min(MAX_EARLIER_FASTS, Math.max(0, Math.trunc(value)));
 }
 
-function yearsFor(days: string[], years: Record<string, number>): Record<string, number> {
-  const kept: Record<string, number> = {};
-  for (const day of days) {
-    if (years[day] != null) kept[day] = years[day];
-  }
-  return kept;
+function withDay(days: string[], isoDate: string): string[] {
+  return days.includes(isoDate) ? days : [...days, isoDate].sort().slice(-DAYS_KEPT);
 }
 
-export function isMissedDay(kaza: FastKaza, isoDate: string): boolean {
-  return kaza.missedDays.includes(isoDate);
+function withoutDay(days: string[], isoDate: string): string[] {
+  return days.includes(isoDate) ? days.filter((day) => day !== isoDate) : days;
 }
 
-export function setOwed(kaza: FastKaza, owed: number): FastKaza {
-  const next = clampOwed(owed);
-  return next === kaza.owed ? kaza : { ...kaza, owed: next };
+export function owedFasts(kaza: FastKaza): number {
+  return Math.max(0, kaza.notFasted.length + kaza.earlier - kaza.madeUp.length);
 }
 
-export function markMissedDay(kaza: FastKaza, isoDate: string, hijriYear?: number | null): FastKaza {
-  if (isMissedDay(kaza, isoDate)) return kaza;
-  const missedDays = [...kaza.missedDays, isoDate].sort().slice(-MISSED_DAYS_KEPT);
+export function madeUpDays(kaza: FastKaza): string[] {
+  const credits = Math.max(0, kaza.madeUp.length - kaza.earlier);
+  return kaza.notFasted.slice(0, credits);
+}
+
+export function fastAnswer(kaza: FastKaza, isoDate: string): FastAnswer {
+  if (kaza.notFasted.includes(isoDate)) return 'notFasted';
+  if (kaza.fasted.includes(isoDate)) return 'fasted';
+  return null;
+}
+
+export function setFastDay(kaza: FastKaza, isoDate: string, fasted: boolean): FastKaza {
+  if (fastAnswer(kaza, isoDate) === (fasted ? 'fasted' : 'notFasted')) return kaza;
   return {
     ...kaza,
-    owed: clampOwed(kaza.owed + 1),
-    missedDays,
-    fastedDays: kaza.fastedDays.filter((day) => day !== isoDate),
-    years: yearsFor(missedDays, hijriYear == null ? kaza.years : { ...kaza.years, [isoDate]: hijriYear }),
+    notFasted: fasted ? withoutDay(kaza.notFasted, isoDate) : withDay(kaza.notFasted, isoDate),
+    fasted: fasted ? withDay(kaza.fasted, isoDate) : withoutDay(kaza.fasted, isoDate),
   };
 }
 
-export function unmarkMissedDay(kaza: FastKaza, isoDate: string): FastKaza {
-  if (!isMissedDay(kaza, isoDate)) return kaza;
-  const missedDays = kaza.missedDays.filter((day) => day !== isoDate);
-  return {
-    ...kaza,
-    owed: clampOwed(kaza.owed - 1),
-    missedDays,
-    fastedDays: [...kaza.fastedDays, isoDate].sort().slice(-MISSED_DAYS_KEPT),
-    years: yearsFor(missedDays, kaza.years),
-  };
+export function toggleFastDay(kaza: FastKaza, isoDate: string): FastKaza {
+  return setFastDay(kaza, isoDate, kaza.notFasted.includes(isoDate));
 }
 
-export function toggleFastDay(kaza: FastKaza, isoDate: string, hijriYear: number | null): FastKaza {
-  return isMissedDay(kaza, isoDate)
-    ? unmarkMissedDay(kaza, isoDate)
-    : markMissedDay(kaza, isoDate, hijriYear);
+export function setEarlier(kaza: FastKaza, earlier: number): FastKaza {
+  const next = clampEarlier(earlier);
+  return next === kaza.earlier ? kaza : { ...kaza, earlier: next };
+}
+
+export function hasMadeUpOn(kaza: FastKaza, isoDate: string): boolean {
+  return kaza.madeUp.includes(isoDate);
+}
+
+export function recordMadeUp(kaza: FastKaza, isoDate: string): FastKaza {
+  if (owedFasts(kaza) <= 0 || hasMadeUpOn(kaza, isoDate)) return kaza;
+  return { ...kaza, madeUp: withDay(kaza.madeUp, isoDate) };
+}
+
+export function removeMadeUp(kaza: FastKaza, isoDate: string): FastKaza {
+  if (!hasMadeUpOn(kaza, isoDate)) return kaza;
+  return { ...kaza, madeUp: withoutDay(kaza.madeUp, isoDate) };
 }
 
 export function applyExemptDays(
   kaza: FastKaza,
   ramadanDays: string[],
-  hijriYear: number | null,
   exemptSince: string | null,
   todayIso: string,
 ): FastKaza {
@@ -94,8 +98,8 @@ export function applyExemptDays(
   let next = kaza;
   for (const isoDate of ramadanDays) {
     if (isoDate < exemptSince || isoDate > todayIso) continue;
-    if (next.fastedDays.includes(isoDate)) continue;
-    next = markMissedDay(next, isoDate, hijriYear);
+    if (fastAnswer(next, isoDate) != null) continue;
+    next = setFastDay(next, isoDate, false);
   }
   return next;
 }
@@ -105,73 +109,66 @@ export function ramadanFastDays(
   days: RamadanDay[],
   todayIso: string,
 ): RamadanFastDay[] {
+  const madeUp = madeUpDays(kaza);
   return days.map((day) => ({
     ...day,
     state:
-      day.isoDate > todayIso ? 'upcoming' : isMissedDay(kaza, day.isoDate) ? 'missed' : 'fasted',
+      day.isoDate > todayIso
+        ? 'upcoming'
+        : madeUp.includes(day.isoDate)
+          ? 'madeUp'
+          : kaza.notFasted.includes(day.isoDate)
+            ? 'notFasted'
+            : 'fasted',
   }));
 }
 
-export function hasMadeUpOn(kaza: FastKaza, isoDate: string): boolean {
-  return kaza.madeUp.includes(isoDate);
+export function recentRamadanYear(hijri: { year: number; month: number }): number {
+  return hijri.month >= RAMADAN ? hijri.year : hijri.year - 1;
 }
 
-export function recordMadeUp(kaza: FastKaza, isoDate: string): FastKaza {
-  if (kaza.owed <= 0 || hasMadeUpOn(kaza, isoDate)) return kaza;
-  return {
-    ...kaza,
-    owed: kaza.owed - 1,
-    madeUp: [...kaza.madeUp, isoDate].sort().slice(-MADE_UP_KEPT),
-  };
+export function shiftIsoDay(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-export function undoMadeUp(kaza: FastKaza, isoDate: string): FastKaza {
-  if (!hasMadeUpOn(kaza, isoDate)) return kaza;
-  return {
-    ...kaza,
-    owed: clampOwed(kaza.owed + 1),
-    madeUp: kaza.madeUp.filter((day) => day !== isoDate),
-  };
+export function recentDays(kaza: FastKaza, todayIso: string, count: number = RECENT_DAYS): string[] {
+  return Array.from({ length: count }, (_, index) => shiftIsoDay(todayIso, -index)).filter(
+    (isoDate) => !hasMadeUpOn(kaza, isoDate),
+  );
 }
 
-export function owedBreakdown(kaza: FastKaza): OwedBreakdown {
-  const counts = new Map<number, number>();
-  for (const day of kaza.missedDays) {
-    const year = kaza.years[day];
-    if (year != null) counts.set(year, (counts.get(year) ?? 0) + 1);
-  }
-  let left = kaza.owed;
-  const years: OwedBreakdown['years'] = [];
-  for (const [year, missed] of [...counts].sort((a, b) => b[0] - a[0])) {
-    const count = Math.min(missed, left);
-    left -= count;
-    if (count > 0) years.push({ year, count });
-  }
-  return { years, earlier: left };
+export function dayAndMonth(isoDate: string): string {
+  const [, month, day] = isoDate.split('-').map(Number);
+  return `${day}.${month}.`;
 }
 
-function isoDays(value: unknown, kept: number): string[] {
+function isoDays(value: unknown): string[] {
   const days = Array.isArray(value)
     ? value.filter((day): day is string => typeof day === 'string' && ISO_DAY.test(day))
     : [];
-  return [...new Set(days)].sort().slice(-kept);
+  return [...new Set(days)].sort().slice(-DAYS_KEPT);
 }
 
 export function parseFastKaza(value: unknown): FastKaza {
   if (typeof value !== 'object' || value === null) return EMPTY_FAST_KAZA;
-  const { owed, missedDays, fastedDays, years, madeUp } = value as Record<string, unknown>;
-  const missed = isoDays(missedDays, MISSED_DAYS_KEPT);
-  const knownYears: Record<string, number> = {};
-  if (typeof years === 'object' && years !== null) {
-    for (const [day, year] of Object.entries(years)) {
-      if (typeof year === 'number' && Number.isInteger(year)) knownYears[day] = year;
-    }
+  const stored = value as Record<string, unknown>;
+  const madeUp = isoDays(stored.madeUp);
+  if ('notFasted' in stored || 'earlier' in stored) {
+    const notFasted = isoDays(stored.notFasted);
+    return {
+      notFasted,
+      fasted: isoDays(stored.fasted).filter((day) => !notFasted.includes(day)),
+      madeUp,
+      earlier: typeof stored.earlier === 'number' ? clampEarlier(stored.earlier) : 0,
+    };
   }
+  const notFasted = isoDays(stored.missedDays);
+  const owed = typeof stored.owed === 'number' ? clampEarlier(stored.owed) : 0;
   return {
-    owed: typeof owed === 'number' ? clampOwed(owed) : 0,
-    missedDays: missed,
-    fastedDays: isoDays(fastedDays, MISSED_DAYS_KEPT).filter((day) => !missed.includes(day)),
-    years: yearsFor(missed, knownYears),
-    madeUp: isoDays(madeUp, MADE_UP_KEPT),
+    notFasted,
+    fasted: isoDays(stored.fastedDays).filter((day) => !notFasted.includes(day)),
+    madeUp,
+    earlier: clampEarlier(owed - notFasted.length + madeUp.length),
   };
 }

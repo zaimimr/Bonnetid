@@ -44,7 +44,7 @@ test('Android lists the car row and no Siri', () => {
 
 test('Expo Go has no widget, lock screen, watch, Siri or car rows', () => {
   const ids = discoverFeatures({ ...ios, nativeSurfaces: false, lockScreen: false });
-  assert.deepEqual(ids, ['tracker', 'jamat', 'jumuah', 'duas', 'tasbih', 'customize', 'travel']);
+  assert.deepEqual(ids, ['tracker', 'fasting', 'jamat', 'jumuah', 'duas', 'tasbih', 'customize', 'travel']);
 });
 
 test('abroad there are no mosque rows', () => {

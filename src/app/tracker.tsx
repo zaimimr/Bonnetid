@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
-import { AppText, Card, EmptyState, ErrorState, Screen, Skeleton } from '@/components/ui';
+import { AppText, Card, EmptyState, ErrorState, ListRow, Screen, Skeleton } from '@/components/ui';
 import { PrayerActionButton, PrayerStatusMark } from '@/components/prayer/PrayerStatusControl';
 import { SunnahRow } from '@/components/prayer/SunnahRow';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
-import { FastKazaCard } from '@/components/season/FastKazaCard';
 import { useClock } from '@/hooks/useClock';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
@@ -21,11 +21,12 @@ import { buildDaySchedule } from '@/lib/prayerSchedule';
 import { isoDateKey, todayKey } from '@/lib/time';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, radius, spacing } from '@/theme/tokens';
+import { useOwedFasts } from '@/store/fastKaza';
 import { usePrayerLog } from '@/store/prayerLog';
 import { useSunnahLog } from '@/store/sunnahLog';
 import { useActiveLocation } from '@/store/settings';
 import { FeatureGate } from '@/components/FeatureGate';
-import { isRTL, t } from '@/lib/i18n';
+import { isRTL, t, tCount } from '@/lib/i18n';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -43,6 +44,8 @@ function shiftIso(isoDate: string, days: number): string {
 function TrackerScreen() {
   const now = useNow();
   const theme = useTheme();
+  const router = useRouter();
+  const owedFasts = useOwedFasts();
   const location = useActiveLocation();
   const asrMethod = useEffectiveAsrMethod();
   const zone = zoneFor(location);
@@ -85,6 +88,22 @@ function TrackerScreen() {
   return (
     <Screen scroll edges={[]} refreshing={refreshing} onRefresh={onRefresh}>
       <View style={{ marginTop: spacing.lg, gap: spacing.lg }}>
+        <Card padding="sm" rounded="xl">
+          <ListRow
+            title={t('tracker.fasting')}
+            leading={<Icon name="moon" size={20} color={theme.colors.primary} />}
+            trailing={
+              owedFasts > 0 ? (
+                <AppText size="sm" tone="textMuted" tabular>
+                  {tCount('tracker.daysOwed', owedFasts)}
+                </AppText>
+              ) : undefined
+            }
+            onPress={() => router.push('/fasting')}
+            chevron
+            style={{ paddingHorizontal: spacing.md }}
+          />
+        </Card>
         <WeekOverview
           columns={columns}
           selectedIso={selected}
@@ -204,8 +223,6 @@ function TrackerScreen() {
             </Card>
           )}
         </View>
-
-        <FastKazaCard now={now} />
       </View>
     </Screen>
   );

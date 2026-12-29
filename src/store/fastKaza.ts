@@ -4,40 +4,39 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   EMPTY_FAST_KAZA,
   applyExemptDays,
+  owedFasts,
   parseFastKaza,
   recordMadeUp,
-  setOwed,
+  removeMadeUp,
+  setEarlier,
+  setFastDay,
   toggleFastDay,
-  undoMadeUp,
   type FastKaza,
 } from '@/lib/fastKaza';
 
 type FastKazaState = {
   kaza: FastKaza;
-  setOwed: (owed: number) => void;
+  setEarlier: (earlier: number) => void;
   madeUp: (isoDate: string) => void;
-  undoMadeUp: (isoDate: string) => void;
-  toggleDay: (isoDate: string, hijriYear: number | null) => void;
-  applyExempt: (
-    ramadanDays: string[],
-    hijriYear: number | null,
-    exemptSince: string | null,
-    todayIso: string,
-  ) => void;
+  removeMadeUp: (isoDate: string) => void;
+  toggleDay: (isoDate: string) => void;
+  setDay: (isoDate: string, fasted: boolean) => void;
+  applyExempt: (ramadanDays: string[], exemptSince: string | null, todayIso: string) => void;
 };
 
 export const useFastKaza = create<FastKazaState>()(
   persist(
     (set) => ({
       kaza: EMPTY_FAST_KAZA,
-      setOwed: (owed) => set((state) => ({ kaza: setOwed(state.kaza, owed) })),
+      setEarlier: (earlier) => set((state) => ({ kaza: setEarlier(state.kaza, earlier) })),
       madeUp: (isoDate) => set((state) => ({ kaza: recordMadeUp(state.kaza, isoDate) })),
-      undoMadeUp: (isoDate) => set((state) => ({ kaza: undoMadeUp(state.kaza, isoDate) })),
-      toggleDay: (isoDate, hijriYear) =>
-        set((state) => ({ kaza: toggleFastDay(state.kaza, isoDate, hijriYear) })),
-      applyExempt: (ramadanDays, hijriYear, exemptSince, todayIso) =>
+      removeMadeUp: (isoDate) => set((state) => ({ kaza: removeMadeUp(state.kaza, isoDate) })),
+      toggleDay: (isoDate) => set((state) => ({ kaza: toggleFastDay(state.kaza, isoDate) })),
+      setDay: (isoDate, fasted) =>
+        set((state) => ({ kaza: setFastDay(state.kaza, isoDate, fasted) })),
+      applyExempt: (ramadanDays, exemptSince, todayIso) =>
         set((state) => {
-          const kaza = applyExemptDays(state.kaza, ramadanDays, hijriYear, exemptSince, todayIso);
+          const kaza = applyExemptDays(state.kaza, ramadanDays, exemptSince, todayIso);
           return kaza === state.kaza ? state : { kaza };
         }),
     }),
@@ -53,3 +52,7 @@ export const useFastKaza = create<FastKazaState>()(
     },
   ),
 );
+
+export function useOwedFasts(): number {
+  return useFastKaza((state) => owedFasts(state.kaza));
+}

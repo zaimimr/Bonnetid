@@ -176,6 +176,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="fasting"
+          options={{
+            headerShown: true,
+            title: t('tracker.fasting'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="settings"
           options={{
             headerShown: true,

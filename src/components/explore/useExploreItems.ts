@@ -37,6 +37,11 @@ export function useExploreItems(): ExploreItem[] {
       body: t('settings.tickOffThePrayers'),
       open: () => router.push(trackerEnabled ? '/tracker' : '/settings-tracker'),
     },
+    fasting: {
+      icon: 'moon',
+      title: t('tracker.fasting'),
+      open: () => router.push('/fasting'),
+    },
     widgets: {
       icon: 'squares-four',
       title: t('more.exploreWidgets'),
