@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, radius, spacing } from '@/theme/tokens';
 
-export const STATUS_MARK_SIZE = 14;
+export const STATUS_MARK_SIZE = 20;
 
 export type PrayerStatusMarkProps = {
   label: string;
@@ -16,9 +16,10 @@ export function PrayerStatusMark({ label }: PrayerStatusMarkProps) {
 
   return (
     <Icon
-      name="check"
+      name="check-circle"
+      weight="fill"
       size={STATUS_MARK_SIZE}
-      color={theme.colors.textMuted}
+      color={theme.colors.primary}
       accessibilityLabel={t('prayer.isMarkedAsPrayed', { label })}
     />
   );

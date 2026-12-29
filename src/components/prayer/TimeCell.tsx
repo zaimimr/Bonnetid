@@ -46,16 +46,27 @@ export function TimeCell({
     );
   }
 
-  return (
+  const text = (
     <AppText
       size={size}
       weight={weight}
       tone={tone}
       align={isRTL() ? 'left' : 'right'}
-      tabular
-      style={width ? { width } : undefined}>
+      numberOfLines={1}
+      tabular>
       {clock(value)}
     </AppText>
+  );
+  return width ? <View style={{ width, alignItems: 'flex-end' }}>{text}</View> : text;
+}
+
+export function TimeColumnLabel({ label, width }: { label: string; width: number }) {
+  return (
+    <View style={{ width, alignItems: 'flex-end' }}>
+      <AppText size="xs" weight="medium" tone="textMuted" numberOfLines={1}>
+        {label}
+      </AppText>
+    </View>
   );
 }
 

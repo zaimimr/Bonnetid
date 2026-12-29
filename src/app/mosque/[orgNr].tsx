@@ -42,8 +42,13 @@ import { MOSQUE_ADMIN_URL } from '@/lib/appIdentity';
 import { JUMMAH_MISSING_FOR_MOSQUE } from '@/lib/jummahCopy';
 import { osloDateKey, osloDayKey, osloDayStart, osloTimeToLocalClock } from '@/lib/time';
 import { useNow } from '@/hooks/useNow';
-import { TimeCell, TimeCellRow, useTimeColumnWidth } from '@/components/prayer/TimeCell';
-import { isRTL, t } from '@/lib/i18n';
+import {
+  TimeCell,
+  TimeCellRow,
+  TimeColumnLabel,
+  useTimeColumnWidth,
+} from '@/components/prayer/TimeCell';
+import { t } from '@/lib/i18n';
 
 const ASR_METHOD_LABELS: Record<Mosque['asr_method'], string | null> = {
   IRN: t('mosque.asrIsCalculatedWith'),
@@ -308,22 +313,8 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                   gap: spacing.md,
                 }}>
                 <View style={{ flex: 1 }} />
-                <AppText
-                  size="xs"
-                  weight="medium"
-                  tone="textMuted"
-                  align={isRTL() ? 'left' : 'right'}
-                  style={{ width: columnWidth }}>
-                  {ADHAN}
-                </AppText>
-                <AppText
-                  size="xs"
-                  weight="medium"
-                  tone="textMuted"
-                  align={isRTL() ? 'left' : 'right'}
-                  style={{ width: columnWidth }}>
-                  {JAMAAT}
-                </AppText>
+                <TimeColumnLabel label={ADHAN} width={columnWidth} />
+                <TimeColumnLabel label={JAMAAT} width={columnWidth} />
               </View>
             )}
             {jamatRows.map((row, index) => {
