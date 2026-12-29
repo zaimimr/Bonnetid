@@ -27,6 +27,7 @@
   "minutesBeforeFajr": "قبل الفجر بـ {{SUHOOR_REMINDER_MINUTES}} دقيقة",
   "arafah": "عرفة",
   "theEveningBefore9th": "عشية التاسع من ذي الحجة",
+  "otherSpecialDays": "مناسبات أخرى",
   "theReminderArrivesAt": "يصل التذكير الساعة {{EVENING_REMINDER_CLOCK}} مساء اليوم السابق. قد تتغير التواريخ بحسب رؤية الهلال.",
   "fix": "إصلاح",
   "allowed": "مسموح",

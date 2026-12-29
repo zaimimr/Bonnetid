@@ -35,6 +35,8 @@ export default function FastingRemindersScreen() {
   const setDhulHijjahEnabled = useSettings((state) => state.setDhulHijjahRemindersEnabled);
   const voluntaryFasts = useSettings((state) => state.voluntaryFasts);
   const toggleVoluntaryFast = useSettings((state) => state.toggleVoluntaryFast);
+  const specialDaysEnabled = useSettings((state) => state.specialDayRemindersEnabled);
+  const setSpecialDaysEnabled = useSettings((state) => state.setSpecialDayRemindersEnabled);
 
   return (
     <Screen scroll edges={[]}>
@@ -93,6 +95,21 @@ export default function FastingRemindersScreen() {
             />
           </View>
         ))}
+        <Divider />
+        <ListRow
+          title={t('settings.otherSpecialDays')}
+          trailing={
+            <Toggle
+              value={specialDaysEnabled}
+              onValueChange={(enabled) => {
+                setSpecialDaysEnabled(enabled);
+                track('fasting_reminder_toggled', { kind: 'specialDays', enabled });
+              }}
+              disabled={!notificationsSupported}
+            />
+          }
+          style={{ paddingHorizontal: spacing.md }}
+        />
       </Card>
 
       <View style={{ marginTop: spacing.md, paddingHorizontal: spacing.md, gap: spacing.sm }}>

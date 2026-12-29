@@ -7,16 +7,24 @@ import {
   mergeFastingReminders,
   occasionFastingReminders,
   ramadanFastingReminders,
+  eveningReminderAt,
   type FastingReminder,
   type FastToggles,
   type RamadanFastingDay,
 } from '@/lib/fasting';
 import { displayClock } from '@/lib/clock';
+import { NOTABLE_NIGHTS } from '@/lib/hijriNights';
 import { RAMADAN_SEASON, seasonDayNumbers } from '@/lib/hijriSeason';
 import {
   cancelFastingNotifications,
   scheduleFastingReminders,
 } from '@/lib/fastingNotifications';
+import {
+  preferSpecialDays,
+  specialDayKey,
+  specialDayTitle,
+  specialDaysFrom,
+} from '@/lib/specialDayReminders';
 import {
   formatZonedClock,
   isoDateKey,
@@ -32,6 +40,7 @@ export function useFastingReminders(now: Date) {
   const ramadanEnabled = useSettings((state) => state.ramadanRemindersEnabled);
   const arafahEnabled = useSettings((state) => state.dhulHijjahRemindersEnabled);
   const voluntaryFasts = useSettings((state) => state.voluntaryFasts);
+  const specialDaysEnabled = useSettings((state) => state.specialDayRemindersEnabled);
   const location = useActiveLocation();
   const zone = zoneFor(location);
   const clockStyle = useClockStyle();
@@ -88,13 +97,26 @@ export function useFastingReminders(now: Date) {
 
     const occasions = fastOccasionsFrom(hijriRows, toggles, todayIso);
 
+    const specialDays =
+      notificationsEnabled && specialDaysEnabled
+        ? specialDaysFrom(hijriRows, NOTABLE_NIGHTS, todayIso)
+        : [];
+    const specialReminders = specialDays.map<FastingReminder>((day) => ({
+      isoDate: day.isoDate,
+      key: specialDayKey(day.isoDate),
+      title: specialDayTitle(day),
+      body: '',
+      fireAt: eveningReminderAt(day.isoDate),
+    }));
+
     return mergeFastingReminders(
       ramadanFastingReminders(fastingDays, location.name),
-      occasionFastingReminders(occasions),
+      preferSpecialDays(occasionFastingReminders(occasions), specialReminders),
     );
   }, [
     notificationsEnabled,
     ramadanEnabled,
+    specialDaysEnabled,
     hijriRows,
     toggles,
     todayIso,
@@ -113,7 +135,7 @@ export function useFastingReminders(now: Date) {
       location.iso,
       location.name,
       reminders.length,
-      reminders.map((reminder) => reminder.isoDate).join(','),
+      reminders.map((reminder) => reminder.key ?? reminder.isoDate).join(','),
     ].join('|');
     if (syncKey === lastSyncKey.current) return;
     lastSyncKey.current = syncKey;

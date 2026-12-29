@@ -10,6 +10,7 @@ export type NightDefinition = {
   title: string;
   note: string;
   duaId?: string;
+  night?: boolean;
 };
 
 export const NOTABLE_NIGHTS: NightDefinition[] = [
@@ -30,18 +31,21 @@ export const NOTABLE_NIGHTS: NightDefinition[] = [
     day: 27,
     title: t('season.shabEMiraj'),
     note: t('season.theNightBefore27'),
+    night: true,
   },
   {
     month: 8,
     day: 15,
     title: t('season.laylatAlBaraat'),
     note: t('season.theNightBefore15'),
+    night: true,
   },
   {
     month: 9,
     day: 27,
     title: t('season.laylatAlQadr'),
     note: t('season.theNightBefore272'),
+    night: true,
     duaId: DUA_LINKS.laylatAlQadr,
   },
 ];

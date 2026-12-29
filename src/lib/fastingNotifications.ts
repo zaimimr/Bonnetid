@@ -23,8 +23,8 @@ function isOwned(identifier: string): boolean {
   return OWNED_PREFIXES.some((prefix) => identifier.startsWith(prefix));
 }
 
-export function fastingNotificationId(isoDate: string): string {
-  return `${FASTING_IDENTIFIER_PREFIX}${isoDate}`;
+export function fastingNotificationId(reminder: Pick<FastingReminder, 'isoDate' | 'key'>): string {
+  return `${FASTING_IDENTIFIER_PREFIX}${reminder.key ?? reminder.isoDate}`;
 }
 
 export function pendingFastingReminders(
@@ -36,7 +36,7 @@ export function pendingFastingReminders(
   for (const reminder of reminders) {
     const fireAt = reminder.fireAt.getTime();
     if (Number.isNaN(fireAt) || fireAt <= now.getTime()) continue;
-    const identifier = fastingNotificationId(reminder.isoDate);
+    const identifier = fastingNotificationId(reminder);
     if (byIdentifier.has(identifier)) continue;
     byIdentifier.set(identifier, reminder);
   }
@@ -90,7 +90,7 @@ export async function scheduleFastingReminders(
 
   for (const reminder of upcoming) {
     await Notifications.scheduleNotificationAsync({
-      identifier: fastingNotificationId(reminder.isoDate),
+      identifier: fastingNotificationId(reminder),
       content: { title: reminder.title, body: reminder.body },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
