@@ -2,12 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   add,
+  assessInheritance,
   calculateInheritance,
+  controlQuestions,
   distribute,
   formatFraction,
   fraction,
+  heirInput,
   netEstate,
   type Adjustment,
+  type ControlAnswers,
+  type ShareRule,
   type Heir,
   type HeirInput,
   type HeirShare,
@@ -249,6 +254,43 @@ const CASES: Case[] = [
     shares: { wife: '1/4', sister: '3/4' },
     adjustment: 'radd',
   },
+  {
+    name: 'awl 12 to 13: husband, two daughters and mother',
+    heirs: { husband: true, daughters: 2, mother: true },
+    shares: { husband: '3/13', daughter: '8/13', mother: '2/13' },
+    each: { daughter: '4/13' },
+    adjustment: 'awl',
+  },
+  {
+    name: 'wife, daughter and father',
+    heirs: { wives: 1, daughters: 1, father: true },
+    shares: { wife: '1/8', daughter: '1/2', father: '3/8' },
+  },
+  { name: 'husband and father', heirs: { husband: true, father: true }, shares: { husband: '1/2', father: '1/2' } },
+  { name: 'wife and father', heirs: { wives: 1, father: true }, shares: { wife: '1/4', father: '3/4' } },
+  {
+    name: 'husband, son and daughter',
+    heirs: { husband: true, sons: 1, daughters: 1 },
+    shares: { husband: '1/4', son: '1/2', daughter: '1/4' },
+  },
+  {
+    name: 'father, mother, son and daughter',
+    heirs: { father: true, mother: true, sons: 1, daughters: 1 },
+    shares: { father: '1/6', mother: '1/6', son: '4/9', daughter: '2/9' },
+  },
+  {
+    name: 'radd: mother and two sisters',
+    heirs: { mother: true, sisters: 2 },
+    shares: { mother: '1/5', sister: '4/5' },
+    each: { sister: '2/5' },
+    adjustment: 'radd',
+  },
+  {
+    name: 'husband, mother and two brothers',
+    heirs: { husband: true, mother: true, brothers: 2 },
+    shares: { husband: '1/2', mother: '1/6', brother: '1/3' },
+    each: { brother: '1/6' },
+  },
 ];
 
 for (const item of CASES) {
@@ -409,4 +451,176 @@ test('blocked heirs get nothing', () => {
     ['son', 90_000, 90_000],
     ['brother', 0, 0],
   ]);
+});
+
+const RULES: { name: string; heirs: Partial<HeirInput>; rules: Partial<Record<Heir, ShareRule>> }[] = [
+  { name: 'husband without children', heirs: { husband: true, mother: true }, rules: { husband: 'husbandHalf', mother: 'motherThird' } },
+  { name: 'husband with a son', heirs: { husband: true, sons: 1 }, rules: { husband: 'husbandQuarter', son: 'sonRemainder' } },
+  { name: 'wife without children', heirs: { wives: 1, sisters: 2 }, rules: { wife: 'wifeQuarter', sister: 'sistersTwoThirds' } },
+  {
+    name: 'wife, son and daughter',
+    heirs: { wives: 1, sons: 1, daughters: 1 },
+    rules: { wife: 'wifeEighth', son: 'sonWithDaughter', daughter: 'daughterWithSon' },
+  },
+  {
+    name: 'parents with a son',
+    heirs: { father: true, mother: true, sons: 1 },
+    rules: { father: 'fatherSixth', mother: 'motherSixthChildren', son: 'sonRemainder' },
+  },
+  {
+    name: 'one daughter and the father',
+    heirs: { daughters: 1, father: true },
+    rules: { daughter: 'daughterHalf', father: 'fatherSixthPlusRemainder' },
+  },
+  {
+    name: 'two daughters and both parents leave no remainder for the father',
+    heirs: { daughters: 2, father: true, mother: true },
+    rules: { daughter: 'daughtersTwoThirds', father: 'fatherSixth', mother: 'motherSixthChildren' },
+  },
+  {
+    name: 'awl leaves the father on a sixth',
+    heirs: { husband: true, daughters: 2, father: true, mother: true },
+    rules: {
+      husband: 'husbandQuarter',
+      daughter: 'daughtersTwoThirds',
+      father: 'fatherSixth',
+      mother: 'motherSixthChildren',
+    },
+  },
+  { name: 'parents alone', heirs: { father: true, mother: true }, rules: { father: 'fatherRemainder', mother: 'motherThird' } },
+  {
+    name: 'umariyya',
+    heirs: { wives: 1, father: true, mother: true },
+    rules: { wife: 'wifeQuarter', father: 'fatherRemainder', mother: 'motherThirdOfRemainder' },
+  },
+  {
+    name: 'two brothers lower the mother and are blocked by the father',
+    heirs: { father: true, mother: true, brothers: 2 },
+    rules: { father: 'fatherRemainder', mother: 'motherSixthSiblings', brother: 'blockedByFather' },
+  },
+  {
+    name: 'a son blocks brothers and sisters, also when the father lives',
+    heirs: { sons: 1, father: true, brothers: 1, sisters: 1 },
+    rules: { son: 'sonRemainder', father: 'fatherSixth', brother: 'blockedBySon', sister: 'blockedBySon' },
+  },
+  { name: 'one sister', heirs: { husband: true, sisters: 1 }, rules: { husband: 'husbandHalf', sister: 'sisterHalf' } },
+  { name: 'brothers alone', heirs: { mother: true, brothers: 1 }, rules: { mother: 'motherThird', brother: 'brotherRemainder' } },
+  {
+    name: 'brother and sister',
+    heirs: { mother: true, brothers: 1, sisters: 1 },
+    rules: { mother: 'motherSixthSiblings', brother: 'brotherWithSister', sister: 'sisterWithBrother' },
+  },
+];
+
+for (const item of RULES) {
+  test(`rule behind each share: ${item.name}`, () => {
+    const result = calculateInheritance({ ...NONE, ...item.heirs });
+    assert.equal(result.status, 'ok');
+    if (result.status !== 'ok') return;
+    assert.deepEqual(Object.fromEntries(result.shares.map((share) => [share.heir, share.rule])), item.rules);
+  });
+}
+
+test('every share case names a rule for every heir', () => {
+  for (const item of CASES) {
+    const result = calculateInheritance({ ...NONE, ...item.heirs });
+    if (result.status !== 'ok') continue;
+    for (const share of result.shares) {
+      assert.equal(typeof share.rule, 'string', `${item.name}: ${share.heir}`);
+      assert.equal(share.rule.startsWith('blocked'), share.blocked, `${item.name}: ${share.heir}`);
+    }
+  }
+});
+
+test('the sex of the deceased decides husband or wives', () => {
+  const typed: HeirInput = { ...NONE, husband: true, wives: 2, sons: 1 };
+  assert.deepEqual(heirInput('man', typed), { ...typed, husband: false });
+  assert.deepEqual(heirInput('woman', typed), { ...typed, wives: 0 });
+  assert.equal(calculateInheritance(heirInput('man', typed)).status, 'ok');
+  assert.equal(calculateInheritance(heirInput('woman', typed)).status, 'ok');
+});
+
+test('control questions follow what was entered', () => {
+  assert.deepEqual(controlQuestions(NONE), []);
+  assert.deepEqual(controlQuestions({ ...NONE, sons: 1 }), [
+    'fatherAlive',
+    'motherAlive',
+    'allAlive',
+    'childDiedBefore',
+    'allMuslim',
+    'otherRelatives',
+  ]);
+  assert.deepEqual(controlQuestions({ ...NONE, father: true, mother: true, sisters: 1 }), [
+    'allAlive',
+    'childDiedBefore',
+    'fullSiblings',
+    'allMuslim',
+    'otherRelatives',
+  ]);
+  assert.deepEqual(controlQuestions({ ...NONE, sons: -2, wives: 0 }), []);
+});
+
+const SON_ANSWERS: ControlAnswers = {
+  fatherAlive: false,
+  motherAlive: false,
+  allAlive: true,
+  childDiedBefore: false,
+  allMuslim: true,
+  otherRelatives: false,
+};
+
+test('no result until every control question is answered', () => {
+  const heirs = { ...NONE, sons: 1 };
+  assert.deepEqual(assessInheritance(NONE, {}), { status: 'noHeirs' });
+  assert.deepEqual(assessInheritance(heirs, {}), { status: 'questions', remaining: 6 });
+  assert.deepEqual(assessInheritance(heirs, { ...SON_ANSWERS, allMuslim: undefined }), {
+    status: 'questions',
+    remaining: 1,
+  });
+  assert.deepEqual(assessInheritance(heirs, SON_ANSWERS), calculateInheritance(heirs));
+});
+
+test('a living parent who was left out must be added before any result', () => {
+  const heirs = { ...NONE, sons: 1 };
+  assert.deepEqual(assessInheritance(heirs, { ...SON_ANSWERS, fatherAlive: true }), {
+    status: 'fix',
+    fixes: ['addFather'],
+  });
+  assert.deepEqual(assessInheritance(heirs, { fatherAlive: true, motherAlive: true, allAlive: false }), {
+    status: 'fix',
+    fixes: ['addFather', 'addMother', 'removeDead'],
+  });
+  const withFather = { ...heirs, father: true };
+  assert.equal(assessInheritance(withFather, { ...SON_ANSWERS, fatherAlive: true }).status, 'ok');
+});
+
+const SCHOLAR_ANSWER_CASES: { name: string; heirs: Partial<HeirInput>; answers: ControlAnswers; reason: ScholarReason }[] = [
+  { name: 'a non-Muslim heir', heirs: { sons: 1 }, answers: { allMuslim: false }, reason: 'nonMuslimHeir' },
+  { name: 'a child who died first and left children', heirs: { sons: 1 }, answers: { childDiedBefore: true }, reason: 'grandchildren' },
+  { name: 'half siblings entered as full', heirs: { mother: true, brothers: 1 }, answers: { fullSiblings: false }, reason: 'halfSiblings' },
+  { name: 'other living relatives', heirs: { daughters: 1 }, answers: { otherRelatives: true }, reason: 'otherHeirs' },
+  { name: 'a calculation outside the set, before any answer', heirs: { husband: true }, answers: {}, reason: 'spouseOnly' },
+  { name: 'daughter with a brother, all answers fine', heirs: { daughters: 1, brothers: 1 }, answers: { ...SON_ANSWERS, fullSiblings: true }, reason: 'daughtersWithSiblings' },
+];
+
+for (const item of SCHOLAR_ANSWER_CASES) {
+  test(`control answer sends to a scholar: ${item.name}`, () => {
+    assert.deepEqual(assessInheritance({ ...NONE, ...item.heirs }, item.answers), {
+      status: 'scholar',
+      reason: item.reason,
+    });
+  });
+}
+
+test('an answer to a question that is no longer asked is ignored', () => {
+  const heirs = { ...NONE, sons: 1, father: true, mother: true };
+  const answers: ControlAnswers = { ...SON_ANSWERS, fatherAlive: true, motherAlive: true, fullSiblings: false };
+  assert.equal(assessInheritance(heirs, answers).status, 'ok');
+});
+
+test('a scholar answer wins over a fix and over unanswered questions', () => {
+  assert.deepEqual(assessInheritance({ ...NONE, sons: 1 }, { fatherAlive: true, allMuslim: false }), {
+    status: 'scholar',
+    reason: 'nonMuslimHeir',
+  });
 });

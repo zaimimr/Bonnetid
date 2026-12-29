@@ -35,23 +35,13 @@ export default function MoreScreen() {
         router.push(FEATURES[id].href);
       },
     })),
-    ...(zakat
+    ...(zakat || inheritance
       ? [
           {
-            key: 'zakat',
+            key: 'calculators',
             icon: 'calculator' as const,
-            label: t('more.zakat'),
-            onPress: () => router.push('/zakat'),
-          },
-        ]
-      : []),
-    ...(inheritance
-      ? [
-          {
-            key: 'inheritance',
-            icon: 'users-three' as const,
-            label: t('more.inheritance'),
-            onPress: () => router.push('/inheritance'),
+            label: t('more.calculators'),
+            onPress: () => router.push('/calculators'),
           },
         ]
       : []),

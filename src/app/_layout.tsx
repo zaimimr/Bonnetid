@@ -354,6 +354,14 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="calculators"
+          options={{
+            headerShown: true,
+            title: t('more.calculators'),
+            headerBackTitle: BACK,
+          }}
+        />
+        <Stack.Screen
           name="zakat"
           options={{
             headerShown: true,

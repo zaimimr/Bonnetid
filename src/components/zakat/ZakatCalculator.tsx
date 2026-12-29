@@ -1,122 +1,204 @@
-import { Fragment, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useNavigation } from 'expo-router';
+import { GroupCard, ValueRow } from '@/components/calculators/GroupCard';
 import { AmountRow } from '@/components/zakat/AmountRow';
-import { AppText, Card, Divider, Screen, SegmentedControl } from '@/components/ui';
+import { SavedSheet } from '@/components/zakat/SavedSheet';
+import { AppText, Badge, Card, Divider, Screen, SegmentedControl } from '@/components/ui';
 import { language, t } from '@/lib/i18n';
 import { track } from '@/lib/telemetry';
 import {
-  calculateZakat,
+  DECIMAL_FIELDS,
+  EMPTY_ZAKAT_FORM,
   formatAmount,
-  nisabAmount,
-  parseAmount,
-  ZAKAT_ASSETS,
+  GOLD_KARATS,
+  zakatFromForm,
+  type GoldKarat,
   type NisabBasis,
-  type ZakatAsset,
+  type ZakatAmountField,
+  type ZakatForm,
+  type ZakatSummary,
 } from '@/lib/zakat';
-import { spacing } from '@/theme/tokens';
+import { hitSlop, opacity, spacing } from '@/theme/tokens';
 
-type Field = ZakatAsset | 'debts' | NisabBasis;
+const NO_VALUE = '–';
 
-const ASSET_LABELS: Record<ZakatAsset, string> = {
+const FIELD_LABELS: Record<ZakatAmountField, string> = {
   cash: t('zakat.cash'),
-  bank: t('zakat.bank'),
-  gold: t('zakat.gold'),
-  silver: t('zakat.silver'),
-  investments: t('zakat.investments'),
+  lent: t('zakat.lent'),
+  goldGrams: t('zakat.grams'),
+  goldPrice: t('zakat.goldPrice'),
+  silverGrams: t('zakat.grams'),
+  silverPrice: t('zakat.silverPrice'),
+  stock: t('zakat.stock'),
   receivables: t('zakat.receivables'),
+  investments: t('zakat.investments'),
+  debtsDue: t('zakat.debtsDue'),
+  instalments: t('zakat.instalments'),
 };
 
 const NISAB_OPTIONS: { value: NisabBasis; label: string }[] = [
-  { value: 'gold', label: t('zakat.nisabGold') },
   { value: 'silver', label: t('zakat.nisabSilver') },
-  { value: 'amount', label: t('zakat.nisabAmount') },
+  { value: 'gold', label: t('zakat.nisabGold') },
 ];
 
-const NISAB_LABELS: Record<NisabBasis, string> = {
-  gold: t('zakat.goldPrice'),
-  silver: t('zakat.silverPrice'),
-  amount: t('zakat.nisabOwn'),
+const NISAB_WEIGHTS: Record<NisabBasis, string> = {
+  silver: t('zakat.nisabSilverWeight'),
+  gold: t('zakat.nisabGoldWeight'),
 };
+
+const NISAB_PRICE_FIELDS: Record<NisabBasis, ZakatAmountField> = {
+  silver: 'silverPrice',
+  gold: 'goldPrice',
+};
+
+const KARAT_OPTIONS = GOLD_KARATS.map((karat) => ({
+  value: String(karat),
+  label: t('zakat.karat', { karat }),
+}));
+
+const SEGMENT_PADDING = { paddingHorizontal: spacing.md, paddingVertical: spacing.sm } as const;
 
 function kroner(amount: number): string {
   return t('zakat.kr', { amount: formatAmount(amount, language()) });
 }
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
+function SavedButton({ onPress }: { onPress: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-      <AppText tone="textSecondary">{label}</AppText>
-      <AppText weight="semibold" tabular>
-        {value}
+    <Pressable
+      onPress={onPress}
+      hitSlop={hitSlop}
+      accessibilityRole="button"
+      style={({ pressed }) => ({ padding: spacing.xs, opacity: pressed ? opacity.pressed : 1 })}>
+      <AppText weight="semibold" tone="primary">
+        {t('zakat.saved')}
       </AppText>
-    </View>
+    </Pressable>
+  );
+}
+
+function ResultCard({ result }: { result: ZakatSummary }) {
+  return (
+    <Card padding="md" rounded="xl" style={{ gap: spacing.xs }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <AppText size="sm" weight="semibold" tone="textSecondary" style={{ flex: 1 }}>
+          {t('zakat.yourZakat')}
+        </AppText>
+        {result.status === 'needsNisab' ? null : (
+          <Badge
+            label={result.status === 'due' ? t('zakat.overNisab') : t('zakat.underNisab')}
+            variant={result.status === 'due' ? 'primary' : 'neutral'}
+          />
+        )}
+      </View>
+      <AppText size="xxl" weight="bold" heading tabular>
+        {result.status === 'needsNisab' ? t('zakat.enterPrice') : kroner(result.zakat)}
+      </AppText>
+      <ValueRow label={t('zakat.netWealth')} value={kroner(result.wealth)} />
+      <ValueRow
+        label={t('zakat.nisab')}
+        value={result.nisab === null ? NO_VALUE : kroner(result.nisab)}
+      />
+    </Card>
   );
 }
 
 export function ZakatCalculator() {
-  const [values, setValues] = useState<Partial<Record<Field, string>>>({});
-  const [basis, setBasis] = useState<NisabBasis>('gold');
+  const navigation = useNavigation();
+  const [form, setForm] = useState<ZakatForm>(EMPTY_ZAKAT_FORM);
+  const [savedOpen, setSavedOpen] = useState(false);
 
   useEffect(() => {
     track('zakat_opened');
   }, []);
 
-  const text = (field: Field) => values[field] ?? '';
-  const set = (field: Field) => (value: string) =>
-    setValues((current) => ({ ...current, [field]: value }));
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerRight: () => <SavedButton onPress={() => setSavedOpen(true)} /> });
+  }, [navigation]);
 
-  const result = calculateZakat({
-    assets: Object.fromEntries(ZAKAT_ASSETS.map((asset) => [asset, parseAmount(text(asset))])),
-    debts: parseAmount(text('debts')),
-    nisab: nisabAmount(basis, parseAmount(text(basis))),
-  });
-
-  const headline =
-    result.status === 'due'
-      ? t('zakat.zakatDue', { amount: formatAmount(result.zakat, language()) })
-      : result.status === 'below'
-        ? t('zakat.belowNisab')
-        : t('zakat.enterNisab');
+  const result = zakatFromForm(form);
+  const row = (field: ZakatAmountField) => (
+    <AmountRow
+      label={FIELD_LABELS[field]}
+      value={form[field]}
+      decimals={DECIMAL_FIELDS.includes(field)}
+      onChange={(value) => setForm((current) => ({ ...current, [field]: value }))}
+    />
+  );
 
   return (
-    <Screen scroll edges={[]} keyboardAware>
+    <Screen scroll edges={[]} keyboardAware header={<ResultCard result={result} />}>
       <View style={{ gap: spacing.lg, marginTop: spacing.lg, marginBottom: spacing.xl }}>
-        <Card rounded="xl" style={{ gap: spacing.md }}>
-          <AppText size="xxl" weight="bold" heading>
-            {headline}
-          </AppText>
-          <SummaryRow label={t('zakat.wealth')} value={kroner(result.wealth)} />
-          {result.nisab !== null ? (
-            <SummaryRow label={t('zakat.nisab')} value={kroner(result.nisab)} />
-          ) : null}
-        </Card>
-
-        <Card padding="sm" rounded="xl">
-          {ZAKAT_ASSETS.map((asset, index) => (
-            <Fragment key={asset}>
-              {index > 0 ? <Divider /> : null}
-              <AmountRow label={ASSET_LABELS[asset]} value={text(asset)} onChange={set(asset)} />
-            </Fragment>
-          ))}
-          <Divider />
-          <AmountRow label={t('zakat.debts')} value={text('debts')} onChange={set('debts')} />
-        </Card>
-
-        <Card padding="sm" rounded="xl" style={{ gap: spacing.sm }}>
-          <View style={{ gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
-            <AppText size="sm" weight="semibold" tone="textSecondary">
-              {t('zakat.nisab')}
-            </AppText>
-            <SegmentedControl value={basis} options={NISAB_OPTIONS} onChange={setBasis} />
+        <GroupCard title={t('zakat.nisab')} help={t('zakat.helpNisab')}>
+          <View style={SEGMENT_PADDING}>
+            <SegmentedControl
+              value={form.nisabBasis}
+              options={NISAB_OPTIONS}
+              onChange={(nisabBasis) => setForm((current) => ({ ...current, nisabBasis }))}
+            />
           </View>
-          <AmountRow
-            label={NISAB_LABELS[basis]}
-            value={text(basis)}
-            decimals={basis !== 'amount'}
-            onChange={set(basis)}
+          <ValueRow
+            padded
+            label={NISAB_WEIGHTS[form.nisabBasis]}
+            value={result.nisab === null ? NO_VALUE : kroner(result.nisab)}
           />
-        </Card>
+          <Divider />
+          {row(NISAB_PRICE_FIELDS[form.nisabBasis])}
+        </GroupCard>
+
+        <GroupCard title={t('zakat.groupMoney')} help={t('zakat.helpMoney')}>
+          {row('cash')}
+          <Divider />
+          {row('lent')}
+        </GroupCard>
+
+        <GroupCard title={t('zakat.groupGold')} help={t('zakat.helpGold')}>
+          {row('goldGrams')}
+          <View style={SEGMENT_PADDING}>
+            <SegmentedControl
+              value={String(form.goldKarat)}
+              options={KARAT_OPTIONS}
+              onChange={(karat) =>
+                setForm((current) => ({ ...current, goldKarat: Number(karat) as GoldKarat }))
+              }
+            />
+          </View>
+          {row('goldPrice')}
+          <Divider />
+          <ValueRow padded label={t('zakat.estimatedValue')} value={kroner(result.gold)} />
+        </GroupCard>
+
+        <GroupCard title={t('zakat.groupSilver')} help={t('zakat.helpSilver')}>
+          {row('silverGrams')}
+          <Divider />
+          {row('silverPrice')}
+          <Divider />
+          <ValueRow padded label={t('zakat.estimatedValue')} value={kroner(result.silver)} />
+        </GroupCard>
+
+        <GroupCard title={t('zakat.groupBusiness')} help={t('zakat.helpBusiness')}>
+          {row('stock')}
+          <Divider />
+          {row('receivables')}
+        </GroupCard>
+
+        <GroupCard title={t('zakat.groupOther')} help={t('zakat.helpOther')}>
+          {row('investments')}
+        </GroupCard>
+
+        <GroupCard title={t('zakat.groupDebts')} help={t('zakat.helpDebts')}>
+          {row('debtsDue')}
+          <Divider />
+          {row('instalments')}
+        </GroupCard>
       </View>
+      <SavedSheet
+        visible={savedOpen}
+        onClose={() => setSavedOpen(false)}
+        form={form}
+        result={result}
+        onOpen={setForm}
+      />
     </Screen>
   );
 }
