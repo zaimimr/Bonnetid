@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{prayer}} waa {{time}} berri, {{place}}.",
     "jamaat": "Jamaacada {{mosque}} waa {{time}}.",
     "jumuah": "Jumuah ee {{mosque}} waa {{time}}."
-  }
+  },
+  "notification": "Ogeysiis",
+  "bellModeSound": "Cod",
+  "bellModeSilent": "Aamusan"
 }

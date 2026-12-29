@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{place}} میں کل {{prayer}} کا وقت {{time}} ہے۔",
     "jamaat": "{{mosque}} میں جماعت کا وقت {{time}} ہے۔",
     "jumuah": "{{mosque}} میں جمعہ کا وقت {{time}} ہے۔"
-  }
+  },
+  "notification": "اطلاع",
+  "bellModeSound": "آواز",
+  "bellModeSilent": "خاموش"
 }

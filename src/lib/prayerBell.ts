@@ -4,8 +4,6 @@ export type BellMode = 'adhan' | 'sound' | 'silent';
 
 export type PrayerSoundChoice = Exclude<BellMode, 'silent'>;
 
-const BELL_ORDER: BellMode[] = ['adhan', 'sound', 'silent'];
-
 function soundChoice(
   globalSound: NotificationSoundKey,
   choice: PrayerSoundChoice | undefined,
@@ -21,10 +19,6 @@ export function bellMode(
 ): BellMode {
   if (!notificationsEnabled || !prayerEnabled) return 'silent';
   return soundChoice(globalSound, choice);
-}
-
-export function nextBellMode(mode: BellMode): BellMode {
-  return BELL_ORDER[(BELL_ORDER.indexOf(mode) + 1) % BELL_ORDER.length];
 }
 
 export function prayerSoundKey(

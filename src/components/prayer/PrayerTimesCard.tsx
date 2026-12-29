@@ -14,10 +14,11 @@ import { statusOf } from '@/lib/prayerLog';
 import { lowSunPrayers, type NightKind } from '@/lib/lowSun';
 import type { JamatTimes, PrayerEntry, PrayerName } from '@/lib/prayerSchedule';
 import type { MosqueJummah } from '@/api/types';
+import { bellMode } from '@/lib/prayerBell';
 import { usePrayerLog } from '@/store/prayerLog';
-import { useExemptMode, usePrayerTrackerEnabled } from '@/store/settings';
-import { BELL_SIZE, PrayerBell } from './PrayerBell';
+import { useExemptMode, usePrayerTrackerEnabled, useSettings } from '@/store/settings';
 import { PrayerIcon } from './PrayerIcon';
+import { PrayerRowSheet } from './PrayerRowSheet';
 import { TimeCell, TimeCellRow, useTimeColumnWidth } from './TimeCell';
 
 export type { JamatTimes };
@@ -44,8 +45,8 @@ export type PrayerTimesCardProps = {
   onOpenNotificationSettings?: () => void;
 };
 
-const CHECK_SIZE = 24;
-const CROWDED_COLUMN_SAVING = 10;
+const GLYPH_SIZE = 12;
+const TWELVE_HOUR_COLUMN_SAVING = 10;
 
 export function PrayerTimesCard({
   schedule,
@@ -68,6 +69,11 @@ export function PrayerTimesCard({
   const log = usePrayerLog((state) => state.log);
   const markPrayer = usePrayerMark();
   const [whyOpen, setWhyOpen] = useState(false);
+  const [openName, setOpenName] = useState<PrayerName | null>(null);
+  const notificationsEnabled = useSettings((state) => state.notificationsEnabled);
+  const notificationPrayers = useSettings((state) => state.notificationPrayers);
+  const notificationSound = useSettings((state) => state.notificationSound);
+  const notificationPrayerSounds = useSettings((state) => state.notificationPrayerSounds);
   const explained = lowSunPrayers(nightKind);
   const { scale, isStacked } = useFontScale();
   const { isWide } = useResponsive();
@@ -76,18 +82,36 @@ export function PrayerTimesCard({
   const exempt = useExemptMode();
   const showStatus = trackerEnabled && !exempt && statusDate != null && now != null;
   const hasMosque = Boolean(mosqueName);
-  const showBells = onOpenNotificationSettings != null;
-  const full = hasJamat && showBells && showStatus;
+  const stacked = isStacked && !isWide;
   const twelveHour = useClockStyle() === '12';
-  const stacked = (isStacked || (full && twelveHour)) && !isWide;
-  const crowded = full && !stacked;
+  const tight = hasJamat && twelveHour && !stacked;
   const baseColumnWidth = useTimeColumnWidth();
   const columnWidth = scaleWidth(
-    crowded ? baseColumnWidth - CROWDED_COLUMN_SAVING : baseColumnWidth,
+    tight ? baseColumnWidth - TWELVE_HOUR_COLUMN_SAVING : baseColumnWidth,
     scale,
   );
-  const rowGap = stacked || crowded ? spacing.sm : spacing.md;
+  const rowGap = stacked || tight ? spacing.sm : spacing.md;
   const clock = useClock();
+  const rows = schedule.map((entry) => {
+    const status = statusDate ? statusOf(log, statusDate, entry.name) : null;
+    const started = entry.isPrayer && (now ? entry.date.getTime() <= now.getTime() : false);
+    const markable = showStatus && started && statusDate != null;
+    const bell =
+      onOpenNotificationSettings != null && entry.isPrayer && entry.name !== 'fajr_endtime'
+        ? {
+            prayer: entry.name,
+            mode: bellMode(
+              notificationsEnabled,
+              notificationPrayers[entry.name],
+              notificationSound,
+              notificationPrayerSounds[entry.name],
+            ),
+            onOpenSettings: onOpenNotificationSettings,
+          }
+        : undefined;
+    return { entry, prayed: showStatus && status === 'prayed', markable, bell };
+  });
+  const open = rows.find((row) => row.entry.name === openName);
 
   return (
     <Card padding="sm" rounded="xl">
@@ -118,19 +142,31 @@ export function PrayerTimesCard({
             style={{ width: columnWidth }}>
             {JAMAAT}
           </AppText>
-          {showStatus && <View style={{ width: CHECK_SIZE }} />}
-          {showBells && <View style={{ width: BELL_SIZE }} />}
         </View>
       )}
 
-      {schedule.map((entry, index) => {
+      {rows.map(({ entry, prayed, markable, bell }, index) => {
         const isHighlighted = entry.name === highlightedName;
         const jamatTime = jamatTimes[entry.name];
         const showLabel = stacked || entry.name !== 'fajr_endtime';
-        const status = statusDate ? statusOf(log, statusDate, entry.name) : null;
-        const started =
-          entry.isPrayer && (now ? entry.date.getTime() <= now.getTime() : false);
-        const markable = showStatus && started && statusDate != null;
+        const tappable = markable || bell != null;
+        const bellOn = bell != null && bell.mode !== 'silent';
+        const spoken = [
+          markable && prayed ? t('prayer.markedAsPrayed', { label: entry.label }) : entry.label,
+          clock(entry.time),
+          hasJamat && jamatTime ? `${JAMAAT} ${clock(jamatTime)}` : null,
+          bell &&
+            t(
+              bell.mode === 'adhan'
+                ? 'prayer.bellAdhan'
+                : bell.mode === 'sound'
+                  ? 'prayer.bellSound'
+                  : 'prayer.bellSilent',
+              { label: entry.label },
+            ),
+        ]
+          .filter(Boolean)
+          .join(', ');
         const times = (
           <>
             <TimeCell
@@ -166,19 +202,10 @@ export function PrayerTimesCard({
               borderBottomColor: theme.colors.border,
             }}>
             <Pressable
-              disabled={!markable}
-              onPress={() => {
-                if (statusDate) markPrayer(statusDate, entry.name, status === 'prayed' ? null : 'prayed');
-              }}
-              accessibilityRole={markable ? 'checkbox' : undefined}
-              accessibilityLabel={
-                markable
-                  ? status === 'prayed'
-                    ? t('prayer.markedAsPrayed', { label: entry.label })
-                    : t('prayer.notMarked', { label: entry.label })
-                  : undefined
-              }
-              accessibilityState={markable ? { checked: status === 'prayed' } : undefined}
+              disabled={!tappable}
+              onPress={() => setOpenName(entry.name)}
+              accessibilityRole={tappable ? 'button' : undefined}
+              accessibilityLabel={tappable ? spoken : undefined}
               style={({ pressed }) => [
                 {
                   flex: 1,
@@ -186,10 +213,9 @@ export function PrayerTimesCard({
                   alignItems: stacked ? 'flex-start' : 'center',
                   gap: rowGap,
                   paddingVertical: spacing.md,
-                  paddingStart: spacing.md,
-                  paddingEnd: showBells ? rowGap : spacing.md,
+                  paddingHorizontal: spacing.md,
                 },
-                pressed && markable && { opacity: opacity.pressed },
+                pressed && tappable && { opacity: opacity.pressed },
               ]}>
               <PrayerIcon
                 name={entry.name}
@@ -209,9 +235,20 @@ export function PrayerTimesCard({
                     <AppText
                       weight={isHighlighted ? 'bold' : entry.isPrayer ? 'medium' : 'regular'}
                       tone={entry.isPrayer ? 'textPrimary' : 'textMuted'}
+                      numberOfLines={1}
                       style={{ flexShrink: 1 }}>
                       {entry.label}
                     </AppText>
+                  )}
+                  {(prayed || bellOn) && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xxs }}>
+                      {prayed && (
+                        <Icon name="check" size={GLYPH_SIZE} color={theme.colors.primary} />
+                      )}
+                      {bellOn && (
+                        <Icon name="bell-simple" size={GLYPH_SIZE} color={theme.colors.textMuted} />
+                      )}
+                    </View>
                   )}
                   {explained.includes(entry.name) && (
                     <Pressable
@@ -229,34 +266,7 @@ export function PrayerTimesCard({
                 {stacked && <TimeCellRow>{times}</TimeCellRow>}
               </View>
               {!stacked && times}
-              {showStatus &&
-                (markable ? (
-                  <Icon
-                    name={status === 'prayed' ? 'check-circle' : 'circle'}
-                    weight={status === 'prayed' ? 'fill' : 'regular'}
-                    size={CHECK_SIZE}
-                    color={status === 'prayed' ? theme.colors.primary : theme.colors.borderStrong}
-                  />
-                ) : (
-                  <View style={{ width: CHECK_SIZE }} />
-                ))}
             </Pressable>
-            {showBells && (
-              <View
-                style={{
-                  width: BELL_SIZE,
-                  marginEnd: spacing.md,
-                  marginTop: stacked ? spacing.md : 0,
-                }}>
-                {entry.isPrayer && entry.name !== 'fajr_endtime' && (
-                  <PrayerBell
-                    prayer={entry.name}
-                    label={entry.label}
-                    onOpenSettings={onOpenNotificationSettings}
-                  />
-                )}
-              </View>
-            )}
           </View>
         );
       })}
@@ -372,6 +382,21 @@ export function PrayerTimesCard({
           </AppText>
           <Icon name="caret-right" size={16} color={theme.colors.primary} style={mirrored} />
         </Pressable>
+      )}
+      {open && (
+        <PrayerRowSheet
+          label={open.entry.label}
+          onClose={() => setOpenName(null)}
+          prayed={
+            open.markable && statusDate
+              ? {
+                  value: open.prayed,
+                  onChange: (value) => markPrayer(statusDate, open.entry.name, value ? 'prayed' : null),
+                }
+              : undefined
+          }
+          bell={open.bell}
+        />
       )}
       <Sheet
         visible={whyOpen}

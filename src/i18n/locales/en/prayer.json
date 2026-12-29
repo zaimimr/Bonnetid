@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{prayer}} is at {{time}} tomorrow in {{place}}.",
     "jamaat": "Jamaat at {{mosque}} is at {{time}}.",
     "jumuah": "Jumuah at {{mosque}} is at {{time}}."
-  }
+  },
+  "notification": "Notification",
+  "bellModeSound": "Sound",
+  "bellModeSilent": "Silent"
 }

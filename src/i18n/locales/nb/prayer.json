@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{prayer}} er kl. {{time}} i morgen i {{place}}.",
     "jamaat": "Jamaat i {{mosque}} kl. {{time}}.",
     "jumuah": "Jumuah i {{mosque}} kl. {{time}}."
-  }
+  },
+  "notification": "Varsel",
+  "bellModeSound": "Lyd",
+  "bellModeSilent": "Stille"
 }

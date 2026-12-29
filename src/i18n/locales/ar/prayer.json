@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{prayer}} غدًا الساعة {{time}} في {{place}}.",
     "jamaat": "الجماعة في {{mosque}} الساعة {{time}}.",
     "jumuah": "الجمعة في {{mosque}} الساعة {{time}}."
-  }
+  },
+  "notification": "الإشعار",
+  "bellModeSound": "صوت",
+  "bellModeSilent": "صامت"
 }

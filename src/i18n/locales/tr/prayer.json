@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{place}}: yarın {{prayer}} vakti {{time}}.",
     "jamaat": "{{mosque}}: cemaat {{time}}.",
     "jumuah": "{{mosque}}: Cuma {{time}}."
-  }
+  },
+  "notification": "Bildirim",
+  "bellModeSound": "Ses",
+  "bellModeSilent": "Sessiz"
 }

@@ -114,5 +114,8 @@
     "prayerTomorrow": "{{prayer}} është nesër në {{time}} në {{place}}.",
     "jamaat": "Xhemati në {{mosque}} është në {{time}}.",
     "jumuah": "Jumuah në {{mosque}} është në {{time}}."
-  }
+  },
+  "notification": "Njoftim",
+  "bellModeSound": "Tingull",
+  "bellModeSilent": "Pa zë"
 }
