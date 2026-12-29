@@ -18,7 +18,12 @@ import { useEffectiveCalculationMethod } from '@/hooks/useEffectiveCalculationMe
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
 import { useHomeCity } from '@/store/homeCity';
 import { usePrayerLog } from '@/store/prayerLog';
-import { NOTIFIABLE_PRAYERS, useActiveLocation, useSettings } from '@/store/settings';
+import {
+  NOTIFIABLE_PRAYERS,
+  useActiveLocation,
+  useExemptMode,
+  useSettings,
+} from '@/store/settings';
 
 export function useNotificationScheduler() {
   const enabled = useSettings((state) => state.notificationsEnabled);
@@ -27,6 +32,7 @@ export function useNotificationScheduler() {
   const prayerSounds = useSettings((state) => state.notificationPrayerSounds);
   const endReminderEnabled = useSettings((state) => state.endReminderEnabled);
   const trackerEnabled = useSettings((state) => state.prayerTrackerEnabled);
+  const exempt = useExemptMode();
   const log = usePrayerLog((state) => state.log);
   const asrMethod = useEffectiveAsrMethod();
   const location = useActiveLocation();
@@ -83,6 +89,7 @@ export function useNotificationScheduler() {
       prayersKey,
       endReminderEnabled,
       trackerEnabled,
+      exempt,
       marksKey,
       todayIso,
       location.iso,
@@ -150,7 +157,7 @@ export function useNotificationScheduler() {
         })),
     );
 
-    const reminders = endReminderEnabled
+    const reminders = endReminderEnabled && !exempt
       ? buildPrayerReminders(days, trackerEnabled ? log : {}, now, isEnabled)
       : [];
 
@@ -160,7 +167,7 @@ export function useNotificationScheduler() {
       locationName: location.name,
       zone,
       soundKey: sound,
-      markActions: trackerEnabled,
+      markActions: trackerEnabled && !exempt,
       clockStyle,
     }).catch(() => {});
   }, [
@@ -171,6 +178,7 @@ export function useNotificationScheduler() {
     prayerSounds,
     endReminderEnabled,
     trackerEnabled,
+    exempt,
     log,
     todayIso,
     asrMethod,

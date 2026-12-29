@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
-import type { WeekCell, WeekColumn } from '@/lib/prayerLog';
+import { isDue, type WeekCell, type WeekColumn } from '@/lib/prayerLog';
 import { weekdayName } from '@/lib/hijri';
 import { useTheme } from '@/theme';
 import { opacity, radius, spacing } from '@/theme/tokens';
@@ -77,15 +77,19 @@ function describe(column: WeekColumn): string {
   if (column.isFuture)
     return t('prayer.notStarted');
   const prayed = column.cells.filter((cell) => cell.status === 'prayed').length;
-  const started = column.cells.filter((cell) => cell.started).length;
-  if (started === 0)
+  const started = column.cells.filter((cell) => cell.started);
+  if (started.length === 0)
     return t('prayer.noPrayersYet');
-  return t('prayer.ofPrayed', { prayed, started });
+  const counted = started.filter((cell) => cell.status !== 'exempt').length;
+  if (counted === 0)
+    return t('prayer.exempt');
+  return t('prayer.ofPrayed', { prayed, started: counted });
 }
 
 function Dot({ cell }: { cell: WeekCell }) {
   const theme = useTheme();
   const prayed = cell.status === 'prayed';
+  const due = isDue(cell);
 
   return (
     <View
@@ -95,10 +99,10 @@ function Dot({ cell }: { cell: WeekCell }) {
         borderRadius: radius.full,
         backgroundColor: prayed
           ? theme.colors.primary
-          : cell.started
+          : due
             ? 'transparent'
             : theme.colors.surfaceSunken,
-        borderWidth: prayed || !cell.started ? 0 : 1,
+        borderWidth: due ? 1 : 0,
         borderColor: theme.colors.borderStrong,
       }}
     />

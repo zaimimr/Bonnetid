@@ -40,6 +40,7 @@
   "notStarted": "not started",
   "noPrayersYet": "no prayers yet",
   "ofPrayed": "{{prayed}} of {{started}} prayed",
+  "exempt": "Exempt",
   "irnStandard": "IRN standard",
   "asrIrnDescription": "Follows IRN: 2x shadow in winter time and 1x shadow in summer time.",
   "n1xShadow": "1x shadow",

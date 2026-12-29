@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  exemptMarks,
+  isDue,
+  isMarked,
+  mergePrayerLogs,
+  parsePrayerLog,
+  prayerLogKey,
+  statusOf,
+  weekColumns,
+  type PrayerLog,
+} from './prayerLog.ts';
+import type { PrayerEntry } from './prayerSchedule';
+
+const NOW = new Date('2027-01-06T13:00:00Z');
+
+function entry(name: string, iso: string): PrayerEntry {
+  return { name, label: name, isPrayer: true, date: new Date(iso) } as unknown as PrayerEntry;
+}
+
+const TODAY = [
+  entry('fajr', '2027-01-06T06:00:00Z'),
+  entry('duhr', '2027-01-06T11:30:00Z'),
+  entry('asr', '2027-01-06T12:45:00Z'),
+  entry('maghrib', '2027-01-06T14:50:00Z'),
+  entry('isha', '2027-01-06T17:10:00Z'),
+];
+
+test('exempt mode marks every past day and only the started prayers of today', () => {
+  const marks = exemptMarks({}, '2027-01-04', '2027-01-06', TODAY, NOW);
+  assert.deepEqual(Object.keys(marks).sort(), [
+    '2027-01-04|asr',
+    '2027-01-04|duhr',
+    '2027-01-04|fajr',
+    '2027-01-04|isha',
+    '2027-01-04|maghrib',
+    '2027-01-05|asr',
+    '2027-01-05|duhr',
+    '2027-01-05|fajr',
+    '2027-01-05|isha',
+    '2027-01-05|maghrib',
+    '2027-01-06|asr',
+    '2027-01-06|duhr',
+    '2027-01-06|fajr',
+  ]);
+  assert.ok(Object.values(marks).every((mark) => mark.status === 'exempt' && mark.at === NOW.getTime()));
+});
+
+test('exempt mode leaves prayed and skipped marks alone and fills cleared ones', () => {
+  const log: PrayerLog = {
+    [prayerLogKey('2027-01-06', 'fajr')]: { status: 'prayed', at: 1 },
+    [prayerLogKey('2027-01-06', 'duhr')]: { status: 'skipped', at: 2 },
+    [prayerLogKey('2027-01-06', 'asr')]: { status: null, at: 3 },
+  };
+  const marks = exemptMarks(log, '2027-01-06', '2027-01-06', TODAY, NOW);
+  assert.deepEqual(Object.keys(marks), ['2027-01-06|asr']);
+  const merged = mergePrayerLogs(log, marks);
+  assert.equal(statusOf(merged, '2027-01-06', 'fajr'), 'prayed');
+  assert.equal(statusOf(merged, '2027-01-06', 'asr'), 'exempt');
+});
+
+test('exempt mode writes nothing once the days are filled, before the schedule loads or for a future start', () => {
+  const marks = exemptMarks({}, '2027-01-05', '2027-01-06', TODAY, NOW);
+  assert.deepEqual(exemptMarks(marks, '2027-01-05', '2027-01-06', TODAY, NOW), {});
+  assert.deepEqual(exemptMarks({}, '2027-01-06', '2027-01-06', [], NOW), {});
+  assert.deepEqual(exemptMarks({}, '2027-01-07', '2027-01-06', TODAY, NOW), {});
+});
+
+test('exempt mode never reaches further back than the log is kept', () => {
+  const marks = exemptMarks({}, '2026-01-01', '2027-01-06', [], NOW, 3);
+  const days = [...new Set(Object.keys(marks).map((key) => key.split('|')[0]))].sort();
+  assert.deepEqual(days, ['2027-01-04', '2027-01-05']);
+});
+
+test('exempt mode crosses month and year ends', () => {
+  const marks = exemptMarks({}, '2026-12-30', '2027-01-01', [], new Date('2027-01-01T13:00:00Z'));
+  const days = [...new Set(Object.keys(marks).map((key) => key.split('|')[0]))].sort();
+  assert.deepEqual(days, ['2026-12-30', '2026-12-31']);
+});
+
+test('an exempt prayer is not missed, not marked and survives the stored log', () => {
+  const log = exemptMarks({}, '2027-01-05', '2027-01-06', TODAY, NOW);
+  assert.equal(isMarked(log, '2027-01-05', 'fajr'), false);
+  assert.equal(isMarked({ 'd|fajr': { status: 'prayed', at: 1 } }, 'd', 'fajr'), true);
+  assert.equal(isMarked({ 'd|fajr': { status: 'skipped', at: 1 } }, 'd', 'fajr'), true);
+  assert.deepEqual(parsePrayerLog(JSON.stringify(log)), log);
+
+  const [yesterday, today] = weekColumns(['2027-01-05', '2027-01-06'], '2027-01-06', TODAY, log, NOW);
+  assert.ok(yesterday.cells.every((cell) => !isDue(cell)));
+  assert.deepEqual(today.cells.map(isDue), [false, false, false, false, false]);
+
+  const plain = weekColumns(['2027-01-05'], '2027-01-06', TODAY, {}, NOW)[0];
+  assert.ok(plain.cells.every(isDue));
+});
+
+test('a status this version does not know is dropped, not kept as a mark', () => {
+  assert.deepEqual(parsePrayerLog('{"2027-01-05|fajr":{"status":"later","at":1}}'), {});
+});

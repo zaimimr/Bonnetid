@@ -146,7 +146,9 @@ function TrackerScreen() {
                         started
                           ? status === 'prayed'
                             ? t('tracker.markedAsPrayed', { label: entry.label })
-                            : t('tracker.notMarked', { label: entry.label })
+                            : status === 'exempt'
+                              ? `${entry.label}${t('prayer.separator')}${t('prayer.exempt')}`
+                              : t('tracker.notMarked', { label: entry.label })
                           : undefined
                       }
                       accessibilityState={started ? { expanded: open } : undefined}
@@ -168,6 +170,11 @@ function TrackerScreen() {
                         {entry.label}
                       </AppText>
                       {status === 'prayed' && <PrayerStatusMark label={entry.label} />}
+                      {status === 'exempt' && (
+                        <AppText size="sm" tone="textMuted" numberOfLines={1}>
+                          {t('prayer.exempt')}
+                        </AppText>
+                      )}
                       <AppText
                         size={isStacked ? 'sm' : 'md'}
                         tone={started ? 'textSecondary' : 'textMuted'}

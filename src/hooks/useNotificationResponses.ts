@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { addPrayerActionListener, consumeLastPrayerAction } from '@/lib/notifications';
-import { prayerLogKey } from '@/lib/prayerLog';
+import { prayerLogKey, type PrayerStatus } from '@/lib/prayerLog';
 import { usePrayerLog } from '@/store/prayerLog';
 
 export function useNotificationResponses() {
@@ -13,7 +13,7 @@ export function useNotificationResponses() {
     const handle = (
       isoDate: string,
       prayer: string,
-      status: 'prayed' | 'skipped',
+      status: PrayerStatus,
       shownAt: number | null,
     ) => {
       const existing = usePrayerLog.getState().log[prayerLogKey(isoDate, prayer)];
