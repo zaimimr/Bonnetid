@@ -9,7 +9,7 @@ import { AppText, Card, EmptyState, PressableScale, Screen, SectionHeader, Skele
 import { useRefresh } from '@/hooks/useRefresh';
 import { formatGregorianLong } from '@/lib/hijri';
 import { t } from '@/lib/i18n';
-import { khutbahDate } from '@/lib/khutbah';
+import { khutbahDate, khutbahDirection } from '@/lib/khutbah';
 import { track } from '@/lib/telemetry';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
@@ -47,7 +47,7 @@ function KhutbahScreen() {
       {latest && (
         <View style={{ marginTop: spacing.lg, gap: spacing.lg }}>
           <Card rounded="xl">
-            <View style={{ gap: spacing.md }}>
+            <View style={{ gap: spacing.md, direction: khutbahDirection(latest) }}>
               <KhutbahHeading khutbah={latest} size="xl" />
               <KhutbahBody khutbah={latest} />
             </View>
@@ -61,21 +61,23 @@ function KhutbahScreen() {
                   const open = openId === khutbah.id;
                   return (
                     <Card key={khutbah.id} rounded="xl">
-                      <PressableScale
-                        accessibilityRole="button"
-                        accessibilityState={{ expanded: open }}
-                        onPress={() => setOpenId(open ? null : khutbah.id)}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                        <View style={{ flex: 1 }}>
-                          <KhutbahHeading khutbah={khutbah} size="md" />
-                        </View>
-                        <CaretIcon open={open} />
-                      </PressableScale>
-                      {open && (
-                        <View style={{ marginTop: spacing.md }}>
-                          <KhutbahBody khutbah={khutbah} />
-                        </View>
-                      )}
+                      <View style={{ direction: khutbahDirection(khutbah) }}>
+                        <PressableScale
+                          accessibilityRole="button"
+                          accessibilityState={{ expanded: open }}
+                          onPress={() => setOpenId(open ? null : khutbah.id)}
+                          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+                          <View style={{ flex: 1 }}>
+                            <KhutbahHeading khutbah={khutbah} size="md" />
+                          </View>
+                          <CaretIcon open={open} />
+                        </PressableScale>
+                        {open && (
+                          <View style={{ marginTop: spacing.md }}>
+                            <KhutbahBody khutbah={khutbah} />
+                          </View>
+                        )}
+                      </View>
                     </Card>
                   );
                 })}

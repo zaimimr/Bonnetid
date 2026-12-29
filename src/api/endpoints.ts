@@ -1,5 +1,5 @@
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
-import { KHUTBAH_COLUMNS, KHUTBAH_LIMIT, khutbahList, type KhutbahRow } from '@/lib/khutbah';
+import { KHUTBAH_COLUMNS, KHUTBAH_FETCH_LIMIT, khutbahList, type KhutbahRow } from '@/lib/khutbah';
 import { language } from '@/lib/i18n';
 import { vippsNumberFrom, vippsUrlFrom } from '@/lib/mosqueDonations';
 import { mosqueDisplayName } from '@/lib/mosqueName';
@@ -377,7 +377,7 @@ export async function fetchMosqueKhutbahs(orgNr: string): Promise<Khutbah[]> {
     .eq('mosque_id', orgNr)
     .eq('published', true)
     .order('khutbah_date', { ascending: false })
-    .limit(KHUTBAH_LIMIT);
+    .limit(KHUTBAH_FETCH_LIMIT);
   if (error) throw error;
   return khutbahList(data as unknown as KhutbahRow[], language());
 }

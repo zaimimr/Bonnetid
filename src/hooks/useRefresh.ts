@@ -5,7 +5,7 @@ import { fullRefreshAllowed } from '@/lib/refreshPolicy';
 import { track } from '@/lib/telemetry';
 import { useSettings } from '@/store/settings';
 
-const ALWAYS_REFETCHED = new Set(['mosque', 'mosque-jamat-periods']);
+const ALWAYS_REFETCHED = new Set(['mosque', 'mosque-jamat-periods', 'mosque-khutbah']);
 const THROTTLED_SPINNER_MS = 600;
 
 let lastFullRefreshAt = 0;

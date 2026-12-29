@@ -1,4 +1,5 @@
 import type { Khutbah, KhutbahRef } from '../api/types.ts';
+import { osloDateKey } from './time.ts';
 
 export type KhutbahRow = {
   id: number | string;
@@ -13,8 +14,13 @@ export type KhutbahRow = {
 
 export const KHUTBAH_COLUMNS = 'id, khutbah_date, title, summary, points, refs, speaker, language';
 export const KHUTBAH_LIMIT = 10;
+export const KHUTBAH_FETCH_LIMIT = 40;
 
 const FALLBACK_LANGUAGE = 'nb';
+const RTL_LANGUAGES = ['ar', 'ur'];
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const ZONED_PATTERN = /(Z|[+-]\d{2}(:?\d{2})?)$/i;
+const OFFSET_PATTERN = /([+-]\d{2}):?(\d{2})?$/;
 
 function text(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -47,10 +53,24 @@ function toRef(value: unknown): KhutbahRef | null {
   };
 }
 
+function isoInstant(raw: string): string {
+  return raw
+    .replace(' ', 'T')
+    .replace(OFFSET_PATTERN, (_, hours: string, minutes?: string) => `${hours}:${minutes ?? '00'}`);
+}
+
+function day(value: unknown): string | null {
+  const raw = text(value);
+  if (!raw) return null;
+  const zoned = raw.length > 10 && ZONED_PATTERN.test(raw);
+  const date = zoned ? osloDateKey(new Date(isoInstant(raw))) : raw.slice(0, 10);
+  return DAY_PATTERN.test(date) ? date : null;
+}
+
 export function toKhutbah(row: KhutbahRow): Khutbah | null {
-  const date = text(row.khutbah_date)?.slice(0, 10);
+  const date = day(row.khutbah_date);
   const title = text(row.title);
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !title) return null;
+  if (!date || !title) return null;
   return {
     id: String(row.id),
     date,
@@ -83,7 +103,14 @@ export function khutbahList(rows: KhutbahRow[], language: string): Khutbah[] {
     if (rank < currentRank) byDate.set(khutbah.date, [khutbah]);
     else if (rank === currentRank) current?.push(khutbah);
   }
-  return [...byDate.values()].flat().sort((a, b) => b.date.localeCompare(a.date));
+  return [...byDate.values()]
+    .flat()
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, KHUTBAH_LIMIT);
+}
+
+export function khutbahDirection(khutbah: Khutbah): 'ltr' | 'rtl' {
+  return RTL_LANGUAGES.includes(khutbah.language) ? 'rtl' : 'ltr';
 }
 
 export function khutbahDate(khutbah: Khutbah): Date {

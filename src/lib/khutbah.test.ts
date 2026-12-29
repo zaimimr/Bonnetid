@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { khutbahDate, khutbahList, toKhutbah, type KhutbahRow } from './khutbah.ts';
+import { KHUTBAH_LIMIT, khutbahDate, khutbahDirection, khutbahList, toKhutbah, type KhutbahRow } from './khutbah.ts';
 
 function row(overrides: Partial<KhutbahRow> = {}): KhutbahRow {
   return {
@@ -56,8 +56,18 @@ test('rows without a title or a valid date are dropped', () => {
   assert.equal(toKhutbah(row({ khutbah_date: '08.01.2027' })), null);
 });
 
-test('a timestamp in the date column is trimmed to the day', () => {
-  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-08T00:00:00+00:00' }))?.date, '2027-01-08');
+test('a timestamp without a zone is trimmed to the day', () => {
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-08T00:00:00' }))?.date, '2027-01-08');
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-08 13:30:00' }))?.date, '2027-01-08');
+});
+
+test('a timestamp with a zone gives the Oslo day, winter and summer', () => {
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-07T23:00:00+00:00' }))?.date, '2027-01-08');
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-08T00:00:00+01:00' }))?.date, '2027-01-08');
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-07-08T22:00:00Z' }))?.date, '2027-07-09');
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-07 23:00:00+00' }))?.date, '2027-01-08');
+  assert.equal(toKhutbah(row({ khutbah_date: '2027-01-07T23:30:00.000+0000' }))?.date, '2027-01-08');
+  assert.equal(toKhutbah(row({ khutbah_date: 'not a dateZ' })), null);
 });
 
 test('points and refs accept jsonb, text[] and a JSON string, and skip junk', () => {
@@ -133,4 +143,27 @@ test('the date is a local calendar day, not shifted by the time zone', () => {
   assert.equal(date.getMonth(), 0);
   assert.equal(date.getDate(), 8);
   assert.equal(date.getDay(), 5);
+});
+
+test('the list stops at the limit after one language is picked per Friday', () => {
+  const rows: KhutbahRow[] = [];
+  for (let week = 0; week < 12; week += 1) {
+    const date = new Date(Date.UTC(2027, 0, 1 + week * 7)).toISOString().slice(0, 10);
+    for (const language of ['nb', 'en', 'ar', 'ur']) {
+      rows.push(row({ id: `${date}-${language}`, khutbah_date: date, language }));
+    }
+  }
+  const list = khutbahList(rows, 'ur');
+  assert.equal(list.length, KHUTBAH_LIMIT);
+  assert.ok(list.every((khutbah) => khutbah.language === 'ur'));
+  assert.equal(list[0].date, '2027-03-19');
+  assert.equal(new Set(list.map((khutbah) => khutbah.date)).size, KHUTBAH_LIMIT);
+});
+
+test('Arabic and Urdu text reads right to left, the rest left to right', () => {
+  const direction = (language: string) => khutbahDirection(toKhutbah(row({ language }))!);
+  assert.equal(direction('ar'), 'rtl');
+  assert.equal(direction('UR'), 'rtl');
+  assert.equal(direction('nb'), 'ltr');
+  assert.equal(direction('en'), 'ltr');
 });
