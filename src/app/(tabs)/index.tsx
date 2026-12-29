@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useMemo, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Share, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -36,6 +36,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
+import { useClockStyle } from '@/hooks/useClock';
 import { useEidMode } from '@/hooks/useEidMode';
 import { useEidPrayers } from '@/hooks/useEidPrayers';
 import { useJumuahMosque } from '@/hooks/useJumuahMosque';
@@ -48,15 +49,18 @@ import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { zoneFor } from '@/hooks/usePrayerMonth';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
+import { SHARE_STORE_URL } from '@/lib/appIdentity';
 import { formatGregorianLong, formatHijri, monthYearLabel } from '@/lib/hijri';
 import { isJummahStale, shownMosqueTimesStale } from '@/lib/dataStaleness';
+import { jummahSlotFor } from '@/lib/jummah';
 import {
   adhanTimesFromSchedule,
   jamatTimesForDate,
   jumuahForDate,
   mosqueJamatForDate,
 } from '@/lib/prayerSchedule';
-import { track } from '@/lib/telemetry';
+import { buildPrayerShareText, prayerToShare } from '@/lib/prayerShare';
+import { track, trackError } from '@/lib/telemetry';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
 import { useHomeEdit } from '@/store/homeEdit';
@@ -75,6 +79,7 @@ export default function HomeScreen() {
   const router = useRouter();
   useReviewPrompt();
   const now = useNow();
+  const clockStyle = useClockStyle();
   const location = useActiveLocation();
   const calculated = location.mode === 'calculated';
   const mosque = useActiveMosque();
@@ -154,6 +159,39 @@ export default function HomeScreen() {
     ? isJummahStale(shownJummah, jumuah.jamat, now)
     : stale.jummah;
 
+  const sharing = useRef(false);
+  const sharePrayer = async () => {
+    if (!nextPrayer || sharing.current) return;
+    sharing.current = true;
+    const shared = prayerToShare(
+      nextPrayer,
+      todaySchedule,
+      stale.jamat ? {} : jamatTimes,
+      now,
+      jummahSlotFor(todayIso, jummahTimes)?.at ?? null,
+    );
+    const message = buildPrayerShareText({
+      shared,
+      place: location.name,
+      mosqueName: mosque?.name ?? null,
+      clockStyle,
+      storeUrl: SHARE_STORE_URL,
+    });
+    try {
+      const result = await Share.share({ message });
+      if (result.action === Share.dismissedAction) return;
+      track('prayer_shared', {
+        prayer: shared.entry.name,
+        jamat: shared.jamatTime != null,
+        tomorrow: shared.tomorrow,
+      });
+    } catch (error) {
+      trackError(error, 'prayer_share');
+    } finally {
+      sharing.current = false;
+    }
+  };
+
   const upcomingEvents = useMemo(() => {
     const all = [...(specialsThisYear.data ?? []), ...(specialsNextYear.data ?? [])];
     return all
@@ -174,6 +212,7 @@ export default function HomeScreen() {
             onPressDate={() =>
               router.push({ pathname: '/day/[date]', params: { date: todayIso } })
             }
+            onShare={editing ? undefined : sharePrayer}
           />
         )}
         <EidNearbyCard mosques={eidPrayers.nearby} />

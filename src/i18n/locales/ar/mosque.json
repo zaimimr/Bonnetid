@@ -57,13 +57,8 @@
   "chooseAsMyMosque": "اختيار {{mosqueName}} مسجدًا لي",
   "chooseAsMyMosque2": "اختيار كمسجدي",
   "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
-<<<<<<< HEAD
   "myJumuahMosque": "مسجدي للجمعة",
   "chooseForJumuah": "اختيار {{mosqueName}} لصلاة الجمعة",
-  "chooseForJumuah2": "اختيار للجمعة"
-||||||| ecd2b12
-  "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا"
-=======
+  "chooseForJumuah2": "اختيار للجمعة",
   "addToCalendar": "أضف إلى التقويم"
->>>>>>> issues/calendar-export
 }

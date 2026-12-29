@@ -57,13 +57,8 @@
   "chooseAsMyMosque": "{{mosqueName}} کو اپنی مسجد منتخب کریں",
   "chooseAsMyMosque2": "اپنی مسجد منتخب کریں",
   "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں",
-<<<<<<< HEAD
   "myJumuahMosque": "میری جمعہ کی مسجد",
   "chooseForJumuah": "{{mosqueName}} کو جمعہ کے لیے منتخب کریں",
-  "chooseForJumuah2": "جمعہ کے لیے منتخب کریں"
-||||||| ecd2b12
-  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں"
-=======
+  "chooseForJumuah2": "جمعہ کے لیے منتخب کریں",
   "addToCalendar": "کیلنڈر میں شامل کریں"
->>>>>>> issues/calendar-export
 }
