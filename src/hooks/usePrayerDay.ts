@@ -20,6 +20,8 @@ function findDay(days: PrayerDay[] | undefined, date: Date): PrayerDay | undefin
 
 export type PrayerDayData = {
   today: PrayerDay | undefined;
+  yesterday: PrayerDay | undefined;
+  tomorrow: PrayerDay | undefined;
   todaySchedule: PrayerEntry[];
   tomorrowSchedule: PrayerEntry[];
   nextPrayer: NextPrayerResult | null;
@@ -89,6 +91,8 @@ export function usePrayerDay(now: Date): PrayerDayData {
 
   return {
     today: todayRow,
+    yesterday: yesterdayRow,
+    tomorrow: tomorrowRow,
     todaySchedule,
     tomorrowSchedule,
     nextPrayer,

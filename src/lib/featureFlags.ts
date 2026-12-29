@@ -2,6 +2,14 @@ export const FEATURE_FLAGS = ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', '
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
+export const OPT_IN_FLAGS = ['forbidden-times'] as const;
+
+export type OptInFlag = (typeof OPT_IN_FLAGS)[number];
+
+export function optInResultEnabled(result: { enabled: boolean } | undefined): boolean {
+  return result?.enabled === true;
+}
+
 export function flagEnabled(value: boolean | string | undefined): boolean {
   return value !== false;
 }

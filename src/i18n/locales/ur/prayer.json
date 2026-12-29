@@ -76,6 +76,15 @@
   "midnight": "آدھی رات",
   "n12HoursAfterMidday": "زوال کے 12 گھنٹے بعد",
   "tahajjud": "تہجد",
+  "extra": {
+    "title": "مزید اوقات",
+    "forbidden": "مکروہ وقت",
+    "afterFajr": "فجر کے بعد",
+    "zawal": "زوال",
+    "beforeMaghrib": "مغرب سے پہلے",
+    "ishraq": "اشراق",
+    "until": "{{time}} تک"
+  },
   "lastThirdOfThe": "رات کا آخری تہائی حصہ، فجر تک",
   "weHaveNoFriday": "اس مسجد کے لیے ہمارے پاس جمعہ کا کوئی وقت درج نہیں ہے۔ اس کا مطلب یہ نہیں کہ یہاں جمعہ نہیں ہوتا، صرف یہ کہ وقت ہمارے پاس درج نہیں ہے۔",
   "jumuahNotRegistered": "جمعہ درج نہیں",

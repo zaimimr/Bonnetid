@@ -76,6 +76,15 @@
   "midnight": "Midnatt",
   "n12HoursAfterMidday": "12 timer etter middag",
   "tahajjud": "Tahajjud",
+  "extra": {
+    "title": "Flere tider",
+    "forbidden": "Forbudt tid",
+    "afterFajr": "Etter Fajr",
+    "zawal": "Zawal",
+    "beforeMaghrib": "Før Maghrib",
+    "ishraq": "Ishraq",
+    "until": "til {{time}}"
+  },
   "lastThirdOfThe": "Siste tredjedel av natten, frem til Fajr",
   "weHaveNoFriday": "Vi har ingen registrert fredagstid for denne moskeen. Det betyr ikke at de ikke holder Jumuah, bare at tiden ikke er registrert hos oss.",
   "jumuahNotRegistered": "Jumuah ikke registrert",
