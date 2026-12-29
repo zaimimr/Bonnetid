@@ -31,5 +31,13 @@
   "hajj": {
     "title": "Haxhi dhe Dhul Hijjah",
     "description": "Telbija, Arafati, tekbiri dhe kurbani"
+  },
+  "morning": {
+    "title": "Mëngjes",
+    "description": "Dhikri pas Fajr"
+  },
+  "evening": {
+    "title": "Mbrëmje",
+    "description": "Dhikri pas Asr"
   }
 }

@@ -31,5 +31,13 @@
   "hajj": {
     "title": "Xajka iyo Dhul Hijjah",
     "description": "Talbiyah, Carafo, takbiir iyo qurbaan"
+  },
+  "morning": {
+    "title": "Subax",
+    "description": "Adkaarta Fajr ka dib"
+  },
+  "evening": {
+    "title": "Galab",
+    "description": "Adkaarta Asr ka dib"
   }
 }

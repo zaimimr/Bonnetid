@@ -7,7 +7,11 @@ export type DuaCategoryId =
   | 'after-salah'
   | 'ramadan'
   | 'eid'
-  | 'hajj';
+  | 'hajj'
+  | 'morning'
+  | 'evening';
+
+export type DaytimeCategoryId = 'morning' | 'evening';
 
 export type DuaSeason = 'ramadan' | 'eid' | 'dhul-hijjah';
 
@@ -64,6 +68,16 @@ export const DUA_CATEGORIES: DuaCategory[] = [
     description: t('duas.hajj.description'),
     season: 'dhul-hijjah',
   },
+  {
+    id: 'morning',
+    title: t('duas.morning.title'),
+    description: t('duas.morning.description'),
+  },
+  {
+    id: 'evening',
+    title: t('duas.evening.title'),
+    description: t('duas.evening.description'),
+  },
 ];
 
 export const DUA_LINKS = {
@@ -72,6 +86,20 @@ export const DUA_LINKS = {
   laylatAlQadr: 'laylat-al-qadr',
   tasbih: 'tasbih',
 } as const;
+
+const AYAT_AL_KURSI = {
+  arabic:
+    'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+  transliteration:
+    "Allahu la ilaha illa huwal-hayyul-qayyum. La ta'khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa'u 'indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay'im-min 'ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifzuhuma, wa huwal-'aliyyul-'azim",
+};
+
+const MUAWWIDHAT = {
+  arabic:
+    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾',
+  transliteration:
+    "Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.\n\nQul a'udhu bi-rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.\n\nQul a'udhu bi-rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
+};
 
 export const DUAS: Dua[] = [
   {
@@ -192,10 +220,8 @@ export const DUAS: Dua[] = [
     id: 'ayat-al-kursi',
     category: 'after-salah',
     title: t('duas.ayatAlKursi.title'),
-    arabic:
-      'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-    transliteration:
-      "Allahu la ilaha illa huwal-hayyul-qayyum. La ta'khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa'u 'indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay'im-min 'ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifzuhuma, wa huwal-'aliyyul-'azim",
+    arabic: AYAT_AL_KURSI.arabic,
+    transliteration: AYAT_AL_KURSI.transliteration,
     meaning: t('duas.ayatAlKursi.meaning'),
     source: t('duas.ayatAlKursi.source'),
   },
@@ -203,10 +229,8 @@ export const DUAS: Dua[] = [
     id: 'muawwidhat',
     category: 'after-salah',
     title: t('duas.muawwidhat.title'),
-    arabic:
-      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾',
-    transliteration:
-      "Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.\n\nQul a'udhu bi-rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.\n\nQul a'udhu bi-rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
+    arabic: MUAWWIDHAT.arabic,
+    transliteration: MUAWWIDHAT.transliteration,
     meaning: t('duas.muawwidhat.meaning'),
     note: t('duas.muawwidhat.note'),
     source: t('duas.muawwidhat.source'),
@@ -336,6 +360,206 @@ export const DUAS: Dua[] = [
     note: t('duas.eidGreeting.note'),
     source: t('duas.eidGreeting.source'),
   },
+  {
+    id: 'by-you-morning',
+    category: 'morning',
+    title: t('duas.morningByYou.title'),
+    arabic:
+      'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
+    transliteration:
+      'Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur',
+    meaning: t('duas.morningByYou.meaning'),
+    source: "Jami' at-Tirmidhi 3391, Sunan Abi Dawud 5068",
+  },
+  {
+    id: 'kingdom-morning',
+    category: 'morning',
+    title: t('duas.morningKingdom.title'),
+    arabic:
+      'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
+    transliteration:
+      "Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhal-yawmi wa khayra ma ba'dah, wa a'udhu bika min sharri ma fi hadhal-yawmi wa sharri ma ba'dah. Rabbi a'udhu bika minal-kasali wa su'il-kibar. Rabbi a'udhu bika min 'adhabin fin-nari wa 'adhabin fil-qabr",
+    meaning: t('duas.morningKingdom.meaning'),
+    source: 'Sahih Muslim 2723',
+  },
+  {
+    id: 'ayat-al-kursi-morning',
+    category: 'morning',
+    title: t('duas.ayatAlKursi.title'),
+    arabic: AYAT_AL_KURSI.arabic,
+    transliteration: AYAT_AL_KURSI.transliteration,
+    meaning: t('duas.ayatAlKursi.meaning'),
+    source: t('duas.ayatAlKursi.sourceDaytime'),
+  },
+  {
+    id: 'muawwidhat-morning',
+    category: 'morning',
+    title: t('duas.muawwidhat.title'),
+    arabic: MUAWWIDHAT.arabic,
+    transliteration: MUAWWIDHAT.transliteration,
+    meaning: t('duas.muawwidhat.meaning'),
+    source: t('duas.muawwidhat.sourceDaytime'),
+    repeat: 3,
+  },
+  {
+    id: 'sayyid-al-istighfar-morning',
+    category: 'morning',
+    title: t('duas.sayyidAlIstighfar.title'),
+    arabic:
+      'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+    transliteration:
+      "Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bi-ni'matika 'alayy, wa abu'u bi-dhanbi faghfir li, fa-innahu la yaghfirudh-dhunuba illa ant",
+    meaning: t('duas.sayyidAlIstighfar.meaning'),
+    source: 'Sahih al-Bukhari 6306',
+  },
+  {
+    id: 'protection-in-his-name-morning',
+    category: 'morning',
+    title: t('duas.protectionInHisName.title'),
+    arabic:
+      'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    transliteration:
+      "Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa huwas-sami'ul-'alim",
+    meaning: t('duas.protectionInHisName.meaning'),
+    source: "Sunan Abi Dawud 5088, Jami' at-Tirmidhi 3388",
+    repeat: 3,
+  },
+  {
+    id: 'pleased-with-allah-morning',
+    category: 'morning',
+    title: t('duas.pleasedWithAllah.title'),
+    arabic:
+      'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا',
+    transliteration:
+      'Raditu billahi rabban, wa bil-islami dinan, wa bi-Muhammadin nabiyya',
+    meaning: t('duas.pleasedWithAllah.meaning'),
+    source: "Sunan Abi Dawud 5072, Jami' at-Tirmidhi 3389",
+    repeat: 3,
+  },
+  {
+    id: 'praise-hundred-morning',
+    category: 'morning',
+    title: t('duas.praiseHundred.title'),
+    arabic:
+      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+    transliteration:
+      'Subhanallahi wa bihamdih',
+    meaning: t('duas.praiseHundred.meaning'),
+    source: 'Sahih Muslim 2692',
+    repeat: 100,
+  },
+  {
+    id: 'praise-as-his-creation-morning',
+    category: 'morning',
+    title: t('duas.praiseAsHisCreation.title'),
+    arabic:
+      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',
+    transliteration:
+      "Subhanallahi wa bihamdih, 'adada khalqih, wa rida nafsih, wa zinata 'arshih, wa midada kalimatih",
+    meaning: t('duas.praiseAsHisCreation.meaning'),
+    source: 'Sahih Muslim 2726',
+    repeat: 3,
+  },
+  {
+    id: 'by-you-evening',
+    category: 'evening',
+    title: t('duas.eveningByYou.title'),
+    arabic:
+      'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',
+    transliteration:
+      'Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu, wa ilaykal-masir',
+    meaning: t('duas.eveningByYou.meaning'),
+    source: "Jami' at-Tirmidhi 3391, Sunan Abi Dawud 5068",
+  },
+  {
+    id: 'kingdom-evening',
+    category: 'evening',
+    title: t('duas.eveningKingdom.title'),
+    arabic:
+      'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
+    transliteration:
+      "Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhihil-laylati wa khayra ma ba'daha, wa a'udhu bika min sharri ma fi hadhihil-laylati wa sharri ma ba'daha. Rabbi a'udhu bika minal-kasali wa su'il-kibar. Rabbi a'udhu bika min 'adhabin fin-nari wa 'adhabin fil-qabr",
+    meaning: t('duas.eveningKingdom.meaning'),
+    source: 'Sahih Muslim 2723',
+  },
+  {
+    id: 'ayat-al-kursi-evening',
+    category: 'evening',
+    title: t('duas.ayatAlKursi.title'),
+    arabic: AYAT_AL_KURSI.arabic,
+    transliteration: AYAT_AL_KURSI.transliteration,
+    meaning: t('duas.ayatAlKursi.meaning'),
+    source: t('duas.ayatAlKursi.sourceDaytime'),
+  },
+  {
+    id: 'muawwidhat-evening',
+    category: 'evening',
+    title: t('duas.muawwidhat.title'),
+    arabic: MUAWWIDHAT.arabic,
+    transliteration: MUAWWIDHAT.transliteration,
+    meaning: t('duas.muawwidhat.meaning'),
+    source: t('duas.muawwidhat.sourceDaytime'),
+    repeat: 3,
+  },
+  {
+    id: 'sayyid-al-istighfar-evening',
+    category: 'evening',
+    title: t('duas.sayyidAlIstighfar.title'),
+    arabic:
+      'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+    transliteration:
+      "Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bi-ni'matika 'alayy, wa abu'u bi-dhanbi faghfir li, fa-innahu la yaghfirudh-dhunuba illa ant",
+    meaning: t('duas.sayyidAlIstighfar.meaning'),
+    source: 'Sahih al-Bukhari 6306',
+  },
+  {
+    id: 'protection-in-his-name-evening',
+    category: 'evening',
+    title: t('duas.protectionInHisName.title'),
+    arabic:
+      'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    transliteration:
+      "Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa huwas-sami'ul-'alim",
+    meaning: t('duas.protectionInHisName.meaning'),
+    source: "Sunan Abi Dawud 5088, Jami' at-Tirmidhi 3388",
+    repeat: 3,
+  },
+  {
+    id: 'pleased-with-allah-evening',
+    category: 'evening',
+    title: t('duas.pleasedWithAllah.title'),
+    arabic:
+      'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا',
+    transliteration:
+      'Raditu billahi rabban, wa bil-islami dinan, wa bi-Muhammadin nabiyya',
+    meaning: t('duas.pleasedWithAllah.meaning'),
+    source: "Sunan Abi Dawud 5072, Jami' at-Tirmidhi 3389",
+    repeat: 3,
+  },
+  {
+    id: 'refuge-in-his-words-evening',
+    category: 'evening',
+    title: t('duas.refugeInHisWords.title'),
+    arabic:
+      'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+    transliteration:
+      "A'udhu bi-kalimatillahit-tammati min sharri ma khalaq",
+    meaning: t('duas.refugeInHisWords.meaning'),
+    source: 'Sahih Muslim 2709',
+    repeat: 3,
+  },
+  {
+    id: 'praise-hundred-evening',
+    category: 'evening',
+    title: t('duas.praiseHundred.title'),
+    arabic:
+      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+    transliteration:
+      'Subhanallahi wa bihamdih',
+    meaning: t('duas.praiseHundred.meaning'),
+    source: 'Sahih Muslim 2692',
+    repeat: 100,
+  },
 ];
 
 const FALLBACK_JAMAT_MS = 5 * 60 * 1000;
@@ -381,6 +605,22 @@ export function duaById(id: string): Dua | null {
 
 export function categoryById(id: string): DuaCategory | null {
   return DUA_CATEGORIES.find((category) => category.id === id) ?? null;
+}
+
+export function isDaytimeCategory(id: DuaCategoryId): id is DaytimeCategoryId {
+  return id === 'morning' || id === 'evening';
+}
+
+export function daytimeDuaCategory(
+  schedule: { name: string; date: Date }[],
+  now: number,
+): DaytimeCategoryId | null {
+  const at = (name: string) => schedule.find((entry) => entry.name === name)?.date.getTime();
+  const within = (from: number | undefined, to: number | undefined) =>
+    from != null && to != null && now >= from && now < to;
+  if (within(at('fajr'), at('duhr'))) return 'morning';
+  if (within(at('asr'), at('isha'))) return 'evening';
+  return null;
 }
 
 export const AFTER_PRAYER_WINDOW_MS = 10 * 60_000;

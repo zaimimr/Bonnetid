@@ -230,6 +230,32 @@ Må de fastende bryte fasten hos dere, må de rettskafne spise maten deres, og m
 
 Kilde: Sunan Abi Dawud 3854
 
+## Eid
+
+### Takbir
+
+<div dir="rtl" lang="ar">اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ</div>
+
+*Allahu akbar, Allahu akbar, la ilaha illallah, wallahu akbar, Allahu akbar, wa lillahil-hamd*
+
+Allah er størst, Allah er størst, ingen har rett til å tilbes unntatt Allah. Allah er størst, Allah er størst, og all lovprisning tilhører Allah.
+
+Merknad: Sies fra kvelden før Eid al-Fitr til Eid-bønnen, og etter bønnene fra Arafah-dagen til og med 13. Dhul-Hijjah.
+
+Kilde: Musannaf Ibn Abi Shaybah, fra Abdullah ibn Masud
+
+### Eid-hilsen
+
+<div dir="rtl" lang="ar">تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ</div>
+
+*Taqabbalallahu minna wa minkum*
+
+Må Allah ta imot fra oss og fra dere.
+
+Merknad: Følgesvennene hilste hverandre slik når de møttes på Eid.
+
+Kilde: Fath al-Bari, fra Jubayr ibn Nufayr
+
 ## Hajj og Dhul-Hijjah
 
 ### Talbiyah
@@ -289,4 +315,238 @@ Kilde: Sunan Abi Dawud 1892. Koranen 2:201
 I Allahs navn, og Allah er størst.
 
 Kilde: Sahih Muslim 1966
+
+## Morgen
+
+### Allahumma bika asbahna
+
+<div dir="rtl" lang="ar">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</div>
+
+*Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur*
+
+Allah, ved Deg går vi inn i morgenen, og ved Deg går vi inn i kvelden. Ved Deg lever vi, og ved Deg dør vi, og til Deg er oppstandelsen.
+
+Kilde: Jami' at-Tirmidhi 3391, Sunan Abi Dawud 5068
+
+### Asbahna wa asbahal-mulku lillah
+
+<div dir="rtl" lang="ar">أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ</div>
+
+*Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhal-yawmi wa khayra ma ba'dah, wa a'udhu bika min sharri ma fi hadhal-yawmi wa sharri ma ba'dah. Rabbi a'udhu bika minal-kasali wa su'il-kibar. Rabbi a'udhu bika min 'adhabin fin-nari wa 'adhabin fil-qabr*
+
+Vi har gått inn i morgenen, og herredømmet tilhører Allah denne morgenen. All lovprisning tilhører Allah. Ingen har rett til å tilbes unntatt Allah alene, uten partner. Hans er herredømmet og Hans er lovprisningen, og Han har makt over alle ting. Min Herre, jeg ber Deg om det gode i denne dagen og det gode som kommer etter den, og jeg søker tilflukt hos Deg mot det onde i denne dagen og det onde som kommer etter den. Min Herre, jeg søker tilflukt hos Deg mot latskap og en tung alderdom. Min Herre, jeg søker tilflukt hos Deg mot straff i Ilden og straff i graven.
+
+Kilde: Sahih Muslim 2723
+
+### Ayat al-Kursi
+
+<div dir="rtl" lang="ar">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ</div>
+
+*Allahu la ilaha illa huwal-hayyul-qayyum. La ta'khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa'u 'indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay'im-min 'ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifzuhuma, wa huwal-'aliyyul-'azim*
+
+Allah, ingen har rett til å tilbes unntatt Ham, Den Levende, Den som opprettholder alt. Verken slummer eller søvn tar Ham. Hans er alt i himlene og på jorden. Hvem kan gå i forbønn hos Ham uten Hans tillatelse? Han vet hva som ligger foran dem og hva som ligger bak dem, og de fatter ingenting av Hans kunnskap unntatt det Han vil. Hans trone omfatter himlene og jorden, og å bevare dem tretter Ham ikke. Han er Den Opphøyde, Den Veldige.
+
+Kilde: Koranen 2:255. Morgen og kveld: al-Hakim, al-Mustadrak 1/562
+
+### De tre siste surene
+
+<div dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾
+
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾
+
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾</div>
+
+*Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.
+
+Qul a'udhu bi-rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.
+
+Qul a'udhu bi-rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.*
+
+Al-Ikhlas: Si: Han er Allah, Den Ene. Allah, Den alle trenger. Han har ikke fått barn og er ikke født. Og ingen er Hans like.
+
+Al-Falaq: Si: Jeg søker tilflukt hos morgengryets Herre, mot ondskapen i det Han har skapt, mot ondskapen i mørket når det senker seg, mot ondskapen hos dem som blåser på knuter, og mot ondskapen hos den misunnelige når han misunner.
+
+An-Nas: Si: Jeg søker tilflukt hos menneskenes Herre, menneskenes Konge, menneskenes Gud, mot ondskapen hos hviskeren som trekker seg unna, han som hvisker i menneskenes bryst, blant jinn og mennesker.
+
+Gjentas 3 ganger.
+
+Kilde: Koranen 112-114. Morgen og kveld: Sunan Abi Dawud 5082, Jami' at-Tirmidhi 3575
+
+### Sayyid al-istighfar
+
+<div dir="rtl" lang="ar">اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ</div>
+
+*Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bi-ni'matika 'alayy, wa abu'u bi-dhanbi faghfir li, fa-innahu la yaghfirudh-dhunuba illa ant*
+
+Allah, Du er min Herre. Ingen har rett til å tilbes unntatt Deg. Du skapte meg, og jeg er Din tjener. Jeg holder meg til min pakt med Deg og mitt løfte til Deg så godt jeg kan. Jeg søker tilflukt hos Deg mot det onde jeg har gjort. Jeg erkjenner Din nåde mot meg, og jeg erkjenner min synd. Tilgi meg, for ingen tilgir synder unntatt Du.
+
+Kilde: Sahih al-Bukhari 6306
+
+### Beskyttelse i Allahs navn
+
+<div dir="rtl" lang="ar">بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ</div>
+
+*Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa huwas-sami'ul-'alim*
+
+I Allahs navn. Med Hans navn kan ingenting skade, verken på jorden eller i himmelen, og Han er Den Hørende, Den Allvitende.
+
+Gjentas 3 ganger.
+
+Kilde: Sunan Abi Dawud 5088, Jami' at-Tirmidhi 3388
+
+### Tilfreds med Allah
+
+<div dir="rtl" lang="ar">رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا</div>
+
+*Raditu billahi rabban, wa bil-islami dinan, wa bi-Muhammadin nabiyya*
+
+Jeg er tilfreds med Allah som Herre, med islam som religion og med Muhammad som profet.
+
+Gjentas 3 ganger.
+
+Kilde: Sunan Abi Dawud 5072, Jami' at-Tirmidhi 3389
+
+### Subhanallahi wa bihamdih
+
+<div dir="rtl" lang="ar">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+
+*Subhanallahi wa bihamdih*
+
+Allah er hevet over alle mangler, og all lovprisning tilhører Ham.
+
+Gjentas 100 ganger.
+
+Kilde: Sahih Muslim 2692
+
+### Subhanallahi wa bihamdih, 'adada khalqih
+
+<div dir="rtl" lang="ar">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ</div>
+
+*Subhanallahi wa bihamdih, 'adada khalqih, wa rida nafsih, wa zinata 'arshih, wa midada kalimatih*
+
+Allah er hevet over alle mangler, og all lovprisning tilhører Ham, like mange ganger som tallet på Hans skapninger, så mye som behager Ham, så tungt som Hans trone veier og så mye som blekket til Hans ord.
+
+Gjentas 3 ganger.
+
+Kilde: Sahih Muslim 2726
+
+## Kveld
+
+### Allahumma bika amsayna
+
+<div dir="rtl" lang="ar">اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ</div>
+
+*Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu, wa ilaykal-masir*
+
+Allah, ved Deg går vi inn i kvelden, og ved Deg går vi inn i morgenen. Ved Deg lever vi, og ved Deg dør vi, og til Deg er hjemkomsten.
+
+Kilde: Jami' at-Tirmidhi 3391, Sunan Abi Dawud 5068
+
+### Amsayna wa amsal-mulku lillah
+
+<div dir="rtl" lang="ar">أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ</div>
+
+*Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhihil-laylati wa khayra ma ba'daha, wa a'udhu bika min sharri ma fi hadhihil-laylati wa sharri ma ba'daha. Rabbi a'udhu bika minal-kasali wa su'il-kibar. Rabbi a'udhu bika min 'adhabin fin-nari wa 'adhabin fil-qabr*
+
+Vi har gått inn i kvelden, og herredømmet tilhører Allah denne kvelden. All lovprisning tilhører Allah. Ingen har rett til å tilbes unntatt Allah alene, uten partner. Hans er herredømmet og Hans er lovprisningen, og Han har makt over alle ting. Min Herre, jeg ber Deg om det gode i denne natten og det gode som kommer etter den, og jeg søker tilflukt hos Deg mot det onde i denne natten og det onde som kommer etter den. Min Herre, jeg søker tilflukt hos Deg mot latskap og en tung alderdom. Min Herre, jeg søker tilflukt hos Deg mot straff i Ilden og straff i graven.
+
+Kilde: Sahih Muslim 2723
+
+### Ayat al-Kursi
+
+<div dir="rtl" lang="ar">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ</div>
+
+*Allahu la ilaha illa huwal-hayyul-qayyum. La ta'khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa'u 'indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay'im-min 'ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifzuhuma, wa huwal-'aliyyul-'azim*
+
+Allah, ingen har rett til å tilbes unntatt Ham, Den Levende, Den som opprettholder alt. Verken slummer eller søvn tar Ham. Hans er alt i himlene og på jorden. Hvem kan gå i forbønn hos Ham uten Hans tillatelse? Han vet hva som ligger foran dem og hva som ligger bak dem, og de fatter ingenting av Hans kunnskap unntatt det Han vil. Hans trone omfatter himlene og jorden, og å bevare dem tretter Ham ikke. Han er Den Opphøyde, Den Veldige.
+
+Kilde: Koranen 2:255. Morgen og kveld: al-Hakim, al-Mustadrak 1/562
+
+### De tre siste surene
+
+<div dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾
+
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾
+
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾</div>
+
+*Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.
+
+Qul a'udhu bi-rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.
+
+Qul a'udhu bi-rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.*
+
+Al-Ikhlas: Si: Han er Allah, Den Ene. Allah, Den alle trenger. Han har ikke fått barn og er ikke født. Og ingen er Hans like.
+
+Al-Falaq: Si: Jeg søker tilflukt hos morgengryets Herre, mot ondskapen i det Han har skapt, mot ondskapen i mørket når det senker seg, mot ondskapen hos dem som blåser på knuter, og mot ondskapen hos den misunnelige når han misunner.
+
+An-Nas: Si: Jeg søker tilflukt hos menneskenes Herre, menneskenes Konge, menneskenes Gud, mot ondskapen hos hviskeren som trekker seg unna, han som hvisker i menneskenes bryst, blant jinn og mennesker.
+
+Gjentas 3 ganger.
+
+Kilde: Koranen 112-114. Morgen og kveld: Sunan Abi Dawud 5082, Jami' at-Tirmidhi 3575
+
+### Sayyid al-istighfar
+
+<div dir="rtl" lang="ar">اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ</div>
+
+*Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bi-ni'matika 'alayy, wa abu'u bi-dhanbi faghfir li, fa-innahu la yaghfirudh-dhunuba illa ant*
+
+Allah, Du er min Herre. Ingen har rett til å tilbes unntatt Deg. Du skapte meg, og jeg er Din tjener. Jeg holder meg til min pakt med Deg og mitt løfte til Deg så godt jeg kan. Jeg søker tilflukt hos Deg mot det onde jeg har gjort. Jeg erkjenner Din nåde mot meg, og jeg erkjenner min synd. Tilgi meg, for ingen tilgir synder unntatt Du.
+
+Kilde: Sahih al-Bukhari 6306
+
+### Beskyttelse i Allahs navn
+
+<div dir="rtl" lang="ar">بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ</div>
+
+*Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa huwas-sami'ul-'alim*
+
+I Allahs navn. Med Hans navn kan ingenting skade, verken på jorden eller i himmelen, og Han er Den Hørende, Den Allvitende.
+
+Gjentas 3 ganger.
+
+Kilde: Sunan Abi Dawud 5088, Jami' at-Tirmidhi 3388
+
+### Tilfreds med Allah
+
+<div dir="rtl" lang="ar">رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا</div>
+
+*Raditu billahi rabban, wa bil-islami dinan, wa bi-Muhammadin nabiyya*
+
+Jeg er tilfreds med Allah som Herre, med islam som religion og med Muhammad som profet.
+
+Gjentas 3 ganger.
+
+Kilde: Sunan Abi Dawud 5072, Jami' at-Tirmidhi 3389
+
+### Tilflukt i Allahs fullkomne ord
+
+<div dir="rtl" lang="ar">أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ</div>
+
+*A'udhu bi-kalimatillahit-tammati min sharri ma khalaq*
+
+Jeg søker tilflukt i Allahs fullkomne ord mot det onde i det Han har skapt.
+
+Gjentas 3 ganger.
+
+Kilde: Sahih Muslim 2709
+
+### Subhanallahi wa bihamdih
+
+<div dir="rtl" lang="ar">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+
+*Subhanallahi wa bihamdih*
+
+Allah er hevet over alle mangler, og all lovprisning tilhører Ham.
+
+Gjentas 100 ganger.
+
+Kilde: Sahih Muslim 2692
 

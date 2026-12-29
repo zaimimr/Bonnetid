@@ -82,13 +82,15 @@
   "ayatAlKursi": {
     "title": "Âyetü'l-Kürsî",
     "meaning": "Allah, kendisinden başka hiçbir ilah olmayandır. O daima diridir, bütün varlığı ayakta tutandır. O'nu ne uyuklama tutar ne de uyku. Göklerde ve yerde ne varsa hepsi O'nundur. İzni olmadan katında kim şefaat edebilir? O, kullarının önlerindekini de arkalarındakini de bilir. Onlar ise O'nun ilminden, kendisinin dilediği kadarından başka hiçbir şeyi kavrayamazlar. O'nun kürsüsü gökleri ve yeri kaplamıştır. Onları korumak O'na ağır gelmez. O pek yücedir, pek büyüktür.",
-    "source": "Kur'an 2:255. Namazdan sonra: Nesâî, es-Sünenü'l-Kübrâ 9848"
+    "source": "Kur'an 2:255. Namazdan sonra: Nesâî, es-Sünenü'l-Kübrâ 9848",
+    "sourceDaytime": "Kur'an 2:255. Sabah ve akşam: Hâkim, el-Müstedrek 1/562"
   },
   "muawwidhat": {
     "title": "Son üç sure",
     "meaning": "İhlâs: De ki: O Allah birdir. Allah Samed'dir, her şey O'na muhtaçtır. O doğurmamış ve doğmamıştır. Hiçbir şey O'na denk değildir.\n\nFelak: De ki: Yarattığı şeylerin şerrinden, karanlığı çöktüğü zaman gecenin şerrinden, düğümlere üfleyenlerin şerrinden ve haset ettiği zaman hasetçinin şerrinden sabahın Rabbine sığınırım.\n\nNâs: De ki: Cinlerden ve insanlardan olan, insanların kalplerine vesvese veren o sinsi vesvesecinin şerrinden insanların Rabbine, insanların Melikine, insanların İlahına sığınırım.",
     "note": "Her namazdan sonra bir kez okunur.",
-    "source": "Kur'an 112-114. Namazdan sonra: Sünen-i Ebû Dâvûd 1523, Tirmizî 2903"
+    "source": "Kur'an 112-114. Namazdan sonra: Sünen-i Ebû Dâvûd 1523, Tirmizî 2903",
+    "sourceDaytime": "Kur'an 112-114. Sabah ve akşam: Sünen-i Ebû Dâvûd 5082, Tirmizî 3575"
   },
   "helpMeRemember": {
     "title": "Seni anmama yardım et",
@@ -150,5 +152,53 @@
     "meaning": "Allah bizden de sizden de kabul etsin.",
     "note": "Sahabe bayramda karşılaştıklarında birbirlerini böyle selamlardı.",
     "source": "Fethu'l-Bârî, Cübeyr b. Nüfeyr'den"
+  },
+  "morning": {
+    "title": "Sabah",
+    "description": "Sabah namazından sonraki zikirler"
+  },
+  "evening": {
+    "title": "Akşam",
+    "description": "İkindi namazından sonraki zikirler"
+  },
+  "morningByYou": {
+    "title": "Allahümme bike asbahnâ",
+    "meaning": "Allah'ım, senin sayende sabaha erdik ve senin sayende akşama ereriz. Senin sayende yaşar, senin sayende ölürüz. Diriliş de sanadır."
+  },
+  "morningKingdom": {
+    "title": "Asbahnâ ve asbaha'l-mülkü lillâh",
+    "meaning": "Sabaha erdik, mülk de bu sabah Allah'ındır. Hamd Allah'a mahsustur. Allah'tan başka ibadete lâyık ilâh yoktur, O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur ve O her şeye kadirdir. Rabbim, senden bu günün hayrını ve ondan sonrakinin hayrını isterim. Bu günün şerrinden ve ondan sonrakinin şerrinden sana sığınırım. Rabbim, tembellikten ve ihtiyarlığın sıkıntısından sana sığınırım. Rabbim, cehennem azabından ve kabir azabından sana sığınırım."
+  },
+  "eveningByYou": {
+    "title": "Allahümme bike emseynâ",
+    "meaning": "Allah'ım, senin sayende akşama erdik ve senin sayende sabaha ereriz. Senin sayende yaşar, senin sayende ölürüz. Dönüş de sanadır."
+  },
+  "eveningKingdom": {
+    "title": "Emseynâ ve emse'l-mülkü lillâh",
+    "meaning": "Akşama erdik, mülk de bu akşam Allah'ındır. Hamd Allah'a mahsustur. Allah'tan başka ibadete lâyık ilâh yoktur, O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur ve O her şeye kadirdir. Rabbim, senden bu gecenin hayrını ve ondan sonrakinin hayrını isterim. Bu gecenin şerrinden ve ondan sonrakinin şerrinden sana sığınırım. Rabbim, tembellikten ve ihtiyarlığın sıkıntısından sana sığınırım. Rabbim, cehennem azabından ve kabir azabından sana sığınırım."
+  },
+  "sayyidAlIstighfar": {
+    "title": "Seyyidü'l-istiğfar",
+    "meaning": "Allah'ım, sen benim Rabbimsin. Senden başka ibadete lâyık ilâh yoktur. Beni sen yarattın ve ben senin kulunum. Gücüm yettiğince sana verdiğim ahde ve söze bağlıyım. Yaptıklarımın şerrinden sana sığınırım. Bana verdiğin nimeti itiraf ederim, günahımı da itiraf ederim. Beni bağışla, çünkü günahları senden başka bağışlayan yoktur."
+  },
+  "protectionInHisName": {
+    "title": "Allah'ın adıyla korunma",
+    "meaning": "Allah'ın adıyla. O'nun adı anıldığında yerde ve gökte hiçbir şey zarar veremez. O her şeyi işiten, her şeyi bilendir."
+  },
+  "pleasedWithAllah": {
+    "title": "Allah'tan razı olmak",
+    "meaning": "Rab olarak Allah'tan, din olarak İslam'dan ve peygamber olarak Muhammed'den razı oldum."
+  },
+  "praiseHundred": {
+    "title": "Sübhanallahi ve bihamdih",
+    "meaning": "Allah her türlü eksiklikten uzaktır ve hamd O'na mahsustur."
+  },
+  "praiseAsHisCreation": {
+    "title": "Sübhanallahi ve bihamdih, adede halkıh",
+    "meaning": "Allah her türlü eksiklikten uzaktır ve hamd O'na mahsustur. Yarattıklarının sayısınca, kendisinin razı olacağı kadar, arşının ağırlığınca ve kelimelerinin mürekkebi kadar."
+  },
+  "refugeInHisWords": {
+    "title": "Allah'ın eksiksiz kelimelerine sığınma",
+    "meaning": "Yarattıklarının şerrinden Allah'ın eksiksiz kelimelerine sığınırım."
   }
 }

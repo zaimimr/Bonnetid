@@ -3,22 +3,23 @@ import { ScrollView, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { DuaCard } from '@/components/duas/DuaCard';
 import { Button, EmptyState, Screen } from '@/components/ui';
-import { categoryById, DUA_LINKS, duasIn, type DuaCategory } from '@/lib/duas';
+import { categoryById, DUA_LINKS, duasIn, isDaytimeCategory, type DuaCategory } from '@/lib/duas';
 import { spacing } from '@/theme/tokens';
 import { useTasbihReturn } from '@/store/tasbihReturn';
 import { FeatureGate } from '@/components/FeatureGate';
 import { AFTER_PRAYER_ID } from '@/lib/tasbih';
 import { DuaHub, TasbihRow } from '@/components/duas/DuaHub';
-import { useFeature } from '@/hooks/useFeature';
+import { useFeature, useOptInFeature } from '@/hooks/useFeature';
 import { t } from '@/lib/i18n';
 
 function DuasScreen() {
   const { category } = useLocalSearchParams<{ category?: string }>();
+  const daytimeEnabled = useOptInFeature('dua-morning-evening');
 
   if (!category) return <CategoryList />;
 
   const selected = categoryById(category);
-  if (!selected) {
+  if (!selected || (isDaytimeCategory(selected.id) && !daytimeEnabled)) {
     return (
       <Screen edges={[]}>
         <EmptyState message={t('duas.couldNotFindThis2')} icon="book-open" />

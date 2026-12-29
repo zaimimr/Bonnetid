@@ -220,7 +220,7 @@ export default function HomeScreen() {
       </>
     ),
     shortcuts: <HomeShortcuts editing={editing} />,
-    'after-prayer': <AfterPrayerCard now={now} />,
+    'after-prayer': <AfterPrayerCard now={now} schedule={todaySchedule} />,
     announcement: mosque && myAnnouncement && (
       <Card
         rounded="xl"
