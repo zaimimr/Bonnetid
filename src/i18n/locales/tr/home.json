@@ -1,0 +1,9 @@
+{
+  "announcementFrom": "Duyuru: {{name}}",
+  "todaySPrayerTimes": "Bugünün namaz vakitleri",
+  "localTimes": "Yerel vakitler",
+  "theMosqueIsIn": "Cami başka bir belediyede, bu yüzden yalnızca Cuma vakti {{name}} kaynaklı",
+  "upcomingSpecialDays": "Yaklaşan özel günler",
+  "jamatChecked": "Cemaat vakitleri kontrol edildi: {{when}}",
+  "checkNow": "Güncelle"
+}

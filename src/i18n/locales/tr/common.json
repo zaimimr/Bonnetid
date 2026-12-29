@@ -1,0 +1,35 @@
+{
+  "close": "Kapat",
+  "somethingWentWrongTry": "Bir şeyler ters gitti. Tekrar deneyin.",
+  "tryAgain": "Tekrar dene",
+  "prayerTimesForHave": "{{period}} namaz vakitleri henüz yayımlanmadı",
+  "small": "Küçük",
+  "normal": "Normal",
+  "large": "Büyük",
+  "duration": {
+    "units": [
+      "sa",
+      "dk",
+      "sn"
+    ],
+    "hoursShort_other": "{{count}}sa",
+    "minutesShort_other": "{{count}}dk",
+    "hours_other": "{{count}} sa",
+    "minutes_other": "{{count}} dk",
+    "days_other": "{{count}} gün",
+    "joiner": " "
+  },
+  "theMosque": "cami",
+  "outageTitle": "IRN teknik sorunlar yaşıyor",
+  "outageBody": "Uygulamanın bazı bölümleri çalışmayabilir veya güncel olmayabilir. Sorun üzerinde çalışıyoruz.",
+  "watchApp": {
+    "title": "Apple Watch'ta Bønnetid",
+    "body": "Namaz vakitlerini bileğinizden görün ve tesbih çekin.",
+    "steps": "iPhone'da Watch uygulamasını açın, Kullanılabilir Uygulamalar bölümüne gidin ve Bønnetid'in yanındaki Yükle'ye dokunun.",
+    "ok": "Tamam"
+  },
+  "clock": {
+    "am": "ÖÖ {{time}}",
+    "pm": "ÖS {{time}}"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "halal": "Helal",
+  "places": "Yerler",
+  "products": "Ürünler",
+  "searchPlaces": "Yer ara",
+  "searchProducts": "Ürün ara",
+  "noPlaces": "Henüz sertifikalı yer yok",
+  "noProducts": "Henüz sertifikalı ürün yok",
+  "noMatch": "«{{search}}» için sonuç yok",
+  "certifiedTo": "Sertifika geçerliliği: {{date}}",
+  "kindRestaurant": "Restoran",
+  "kindButcher": "Kasap",
+  "kindShop": "Market",
+  "kindBakery": "Fırın",
+  "kindProducer": "Üretici"
+}

@@ -1,0 +1,35 @@
+{
+  "prayerNotificationsAreNot": "Namaz bildirimleri çalışmıyor",
+  "fasting": "Oruç",
+  "notificationIssueLabels": {
+    "permission": "Bildirimlere izin verilmemiş",
+    "channel": "Namaz bildirimleri telefonda kapalı",
+    "exactAlarm": "Alarmlar ve hatırlatıcılara izin verilmemiş",
+    "emptyQueue": "Planlanmış bildirim yok",
+    "noPrayers": "Hiçbir namaz seçilmemiş",
+    "sound": "Ses kapalı",
+    "battery": "Pil tasarrufu açık"
+  },
+  "default": {
+    "label": "Varsayılan",
+    "description": "Sistemin bildirim sesi"
+  },
+  "adhanKort": {
+    "label": "Ezan (kısa)",
+    "description": "Tekbir, yaklaşık 4 saniye"
+  },
+  "adhan": {
+    "label": "Ezan"
+  },
+  "fullAdhanAbout2": "Ezanın tamamı, yaklaşık 2,5 dakika",
+  "takbirAndShahadaAbout": "Tekbir ve şehadet, yaklaşık 29 saniye",
+  "prayed": "Kılındı",
+  "skip": "Atla",
+  "reminders": "Hatırlatıcılar",
+  "itIsTimeFor": "{{locationName}}: {{label}} vakti girdi.",
+  "lastsUntil": "{{start}}\n{{endClock}} saatine kadar sürer ({{duration}}).",
+  "clockChange": "Saat değişikliği",
+  "clockChangeTitle": "Bu gece saatler değişiyor",
+  "clockChangeForward": "Bu gece saatler bir saat ileri alınıyor. Yarından itibaren namaz vakitleri saate göre yaklaşık bir saat daha geç olacak.",
+  "clockChangeBack": "Bu gece saatler bir saat geri alınıyor. Yarından itibaren namaz vakitleri saate göre yaklaşık bir saat daha erken olacak."
+}

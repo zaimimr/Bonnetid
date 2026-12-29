@@ -1,0 +1,16 @@
+{
+  "today": "Bugün",
+  "noPrayerTimesFor": "Bu gün için namaz vakti yok",
+  "markedAsPrayed": "{{label}}, kılındı olarak işaretli",
+  "notMarked": "{{label}}, işaretli değil",
+  "previousDay": "Önceki gün",
+  "nextDay": "Sonraki gün",
+  "fastsToMakeUp": "Kaza edilecek oruçlar",
+  "madeUpOne": "Birini kaza ettim",
+  "oneMore": "Bir fazla",
+  "oneFewer": "Bir eksik",
+  "sunnahFajr": "Sabah'ın sünneti",
+  "sunnahDuha": "Kuşluk",
+  "sunnahWitr": "Vitir",
+  "sunnahTahajjud": "Teheccüd"
+}

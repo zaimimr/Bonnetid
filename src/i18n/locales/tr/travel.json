@@ -1,0 +1,7 @@
+{
+  "travelMode": "Seyahat modu",
+  "localTimes": "Yerel vakitler",
+  "timesAreShownIn": "Vakitler {{name}} yerel saatiyle gösteriliyor ({{localOffset}}). Telefonunuz {{deviceOffset}} olarak ayarlı",
+  "timesAreForIn": "Vakitler Norveç saatiyle {{name}} içindir ve yerel saatinizle gösterilir ({{deviceOffset}})",
+  "yourLocation": "Konumunuz"
+}
