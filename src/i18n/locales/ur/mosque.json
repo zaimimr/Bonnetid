@@ -75,5 +75,12 @@
       "accessibility": "معذور افراد کے لیے رسائی",
       "other": "دیگر"
     }
-  }
+  },
+  "khutbah": "خطبہ",
+  "khutbahEmpty": "ابھی تک کوئی خطبہ شائع نہیں ہوا",
+  "khutbahEarlier": "پچھلے",
+  "khutbahMainPoints": "اہم نکات",
+  "khutbahReferences": "حوالہ جات",
+  "khutbahQuran": "قرآن",
+  "khutbahHadith": "حدیث"
 }

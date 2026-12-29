@@ -86,6 +86,23 @@ export type Mosque = {
   jummah: MosqueJummah[];
 };
 
+export type KhutbahRef = {
+  type: 'quran' | 'hadith' | 'other';
+  ref: string | null;
+  text: string | null;
+};
+
+export type Khutbah = {
+  id: string;
+  date: string;
+  title: string;
+  summary: string | null;
+  points: string[];
+  refs: KhutbahRef[];
+  speaker: string | null;
+  language: string;
+};
+
 export type HijriDay = {
   gregorian_date: string;
   hijri_month_text: string;

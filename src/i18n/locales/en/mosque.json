@@ -75,5 +75,12 @@
       "accessibility": "Accessibility",
       "other": "Other"
     }
-  }
+  },
+  "khutbah": "Khutbah",
+  "khutbahEmpty": "No khutbah published yet",
+  "khutbahEarlier": "Earlier",
+  "khutbahMainPoints": "Main points",
+  "khutbahReferences": "References",
+  "khutbahQuran": "Quran",
+  "khutbahHadith": "Hadith"
 }

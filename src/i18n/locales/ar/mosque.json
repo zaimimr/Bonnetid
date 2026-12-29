@@ -75,5 +75,12 @@
       "accessibility": "تسهيلات الوصول",
       "other": "أخرى"
     }
-  }
+  },
+  "khutbah": "الخطبة",
+  "khutbahEmpty": "لم تُنشر أي خطبة بعد",
+  "khutbahEarlier": "السابقة",
+  "khutbahMainPoints": "النقاط الرئيسية",
+  "khutbahReferences": "المراجع",
+  "khutbahQuran": "القرآن",
+  "khutbahHadith": "حديث"
 }

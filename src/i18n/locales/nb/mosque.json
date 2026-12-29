@@ -75,5 +75,12 @@
       "accessibility": "Tilgjengelighet",
       "other": "Annet"
     }
-  }
+  },
+  "khutbah": "Khutbah",
+  "khutbahEmpty": "Ingen khutbah lagt ut ennå",
+  "khutbahEarlier": "Tidligere",
+  "khutbahMainPoints": "Hovedpunkter",
+  "khutbahReferences": "Referanser",
+  "khutbahQuran": "Koranen",
+  "khutbahHadith": "Hadith"
 }

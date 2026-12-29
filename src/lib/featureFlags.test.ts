@@ -32,20 +32,15 @@ test('flag result: not loaded or missing key means enabled, explicit off disable
   assert.equal(featureResultEnabled({ enabled: false }), false);
 });
 
-test('opt-in flag stays off until PostHog says it is on', () => {
-  assert.deepEqual([...OPT_IN_FLAGS], ['forbidden-times']);
+test('every opt-in flag stays off until PostHog says it is on', () => {
   assert.equal(optInResultEnabled(undefined), false);
   assert.equal(optInResultEnabled({ enabled: false }), false);
   assert.equal(optInResultEnabled({ enabled: true }), true);
-test('opt-in flag: off unless PostHog returns true', () => {
-  assert.equal(optInResultEnabled(undefined), false);
-  assert.equal(optInResultEnabled({ enabled: false }), false);
-  assert.equal(optInResultEnabled({ enabled: true }), true);
-});
-
-test('the visitor guide is opt-in, the older flags stay on by default', () => {
-  assert.equal(flagResultEnabled('mosque-guide', undefined), false);
-  assert.equal(flagResultEnabled('mosque-guide', { enabled: true }), true);
+  for (const flag of OPT_IN_FLAGS) {
+    assert.equal(flagResultEnabled(flag, undefined), false);
+    assert.equal(flagResultEnabled(flag, { enabled: false }), false);
+    assert.equal(flagResultEnabled(flag, { enabled: true }), true);
+  }
   assert.equal(flagResultEnabled('duas', undefined), true);
   assert.equal(flagResultEnabled('duas', { enabled: false }), false);
 });
