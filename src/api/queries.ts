@@ -10,7 +10,7 @@ import {
   fetchPrayerTimes,
 } from './endpoints';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
-import type { DeathNotice, HijriDay } from './types';
+import type { HijriDay } from './types';
 
 const MOSQUE_CACHE_VERSION = 'jamat-updated-v1';
 
@@ -142,16 +142,10 @@ export function useHijriMonthDays(
 const DEATH_NOTICES_KEY = ['death-notices'] as const;
 
 export function useDeathNotices(options: { enabled: boolean }) {
-  const queryClient = useQueryClient();
   return useQuery({
     queryKey: DEATH_NOTICES_KEY,
-    queryFn: async (): Promise<DeathNotice[]> => {
-      try {
-        return await fetchDeathNotices();
-      } catch {
-        return queryClient.getQueryData<DeathNotice[]>(DEATH_NOTICES_KEY) ?? [];
-      }
-    },
+    queryFn: fetchDeathNotices,
+    meta: { quietErrors: true },
     staleTime: HOUR,
     gcTime: DAY,
     retry: false,

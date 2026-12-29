@@ -2,8 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   deathNoticesInCity,
+  janazahPlace,
   janazahWhen,
+  needsMosqueNames,
   phoneHref,
+  phoneLabel,
   toDeathNotice,
   toDeathNotices,
   visibleDeathNotices,
@@ -145,4 +148,33 @@ test('phone link keeps digits and a leading plus', () => {
   assert.equal(phoneHref('400 00 000'), 'tel:40000000');
   assert.equal(phoneHref('ring Kari'), null);
   assert.equal(phoneHref(null), null);
+});
+
+test('phone number is shown left to right in every language', () => {
+  assert.equal(phoneLabel('+47 400 00 000'), '\u2066+47 400 00 000\u2069');
+});
+
+test('janazah place falls back to the name of the mosque that posted it', () => {
+  const mosques = [{ org_nr: '971258470', name: 'Al-Noor Islamic Centre' }];
+  const [written, unplaced, orphan] = toDeathNotices([
+    { ...ROW, id: 1 },
+    { ...ROW, id: 2, janazah_place: null },
+    { ...ROW, id: 3, janazah_place: ' ', mosque_id: null },
+  ]);
+  assert.equal(janazahPlace(written, mosques), 'Al-Noor');
+  assert.equal(janazahPlace(unplaced, mosques), 'Al-Noor Islamic Centre');
+  assert.equal(janazahPlace(unplaced, undefined), null);
+  assert.equal(janazahPlace(unplaced, [{ org_nr: '1', name: 'Other' }]), null);
+  assert.equal(janazahPlace(orphan, mosques), null);
+});
+
+test('the mosque list is only needed when a notice has a mosque and no written place', () => {
+  const [written, unplaced, orphan] = toDeathNotices([
+    { ...ROW, id: 1 },
+    { ...ROW, id: 2, janazah_place: null },
+    { ...ROW, id: 3, janazah_place: null, mosque_id: null },
+  ]);
+  assert.equal(needsMosqueNames([written, orphan]), false);
+  assert.equal(needsMosqueNames([written, unplaced]), true);
+  assert.equal(needsMosqueNames([]), false);
 });

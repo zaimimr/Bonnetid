@@ -105,3 +105,22 @@ export function phoneHref(phone: string | null): string | null {
   if (digits.length < MIN_PHONE_DIGITS) return null;
   return `tel:${phone.trim().startsWith('+') ? '+' : ''}${digits}`;
 }
+
+const LEFT_TO_RIGHT_ISOLATE = '\u2066';
+const POP_ISOLATE = '\u2069';
+
+export function phoneLabel(phone: string): string {
+  return `${LEFT_TO_RIGHT_ISOLATE}${phone}${POP_ISOLATE}`;
+}
+
+export type NamedMosque = { org_nr: string; name: string };
+
+export function needsMosqueNames(notices: DeathNotice[]): boolean {
+  return notices.some((notice) => notice.janazah_place === null && notice.mosque_id !== null);
+}
+
+export function janazahPlace(notice: DeathNotice, mosques: NamedMosque[] | undefined): string | null {
+  if (notice.janazah_place) return notice.janazah_place;
+  if (!notice.mosque_id) return null;
+  return mosques?.find((mosque) => mosque.org_nr === notice.mosque_id)?.name || null;
+}
