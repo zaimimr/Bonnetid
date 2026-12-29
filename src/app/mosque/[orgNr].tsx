@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { ActionSheetIOS, Linking, Platform, Pressable, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
-import { useMosque, useMosqueJamatPeriods, usePrayerTimes } from '@/api/queries';
+import { useMosque, useMosqueGuide, useMosqueJamatPeriods, usePrayerTimes } from '@/api/queries';
 import { toPreference, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
 import { isJamatStale, isJummahStale } from '@/lib/dataStaleness';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
@@ -17,6 +17,7 @@ import { MosqueSelectAction } from '@/components/mosque/MosqueSelectAction';
 import { AppText, Badge, Card, Divider, ErrorState, ListRow, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { openVipps } from '@/lib/mosqueDonations';
 import { mosqueAddressLine } from '@/lib/mosqueAddress';
+import { guideKnownEmpty } from '@/lib/mosqueGuide';
 import { useFeature } from '@/hooks/useFeature';
 import { track } from '@/lib/telemetry';
 import { useIsCalculatedMode, useSettings } from '@/store/settings';
@@ -99,6 +100,12 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
   }, [mosque.org_nr, mosque.announcement, markAnnouncementRead]);
 
   const now = useNow(60_000);
+  const guideEnabled = useFeature('mosque-guide');
+  const cachedGuide = useMosqueGuide(mosque.org_nr, { enabled: false });
+  const showGuide =
+    guideEnabled &&
+    !mosque.map_only &&
+    !guideKnownEmpty(cachedGuide.data, cachedGuide.dataUpdatedAt, now.getTime());
   const today = useMemo(() => osloDayStart(now), [now]);
   const jamatPeriods = useMosqueJamatPeriods(mosque.org_nr);
   const { jamat, jummah } = mosqueJamatForDate(mosque, jamatPeriods.data, osloDateKey(today));
@@ -223,6 +230,20 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
       {mosque.announcement && (
         <Card rounded="xl">
           <MosqueAnnouncement text={mosque.announcement} />
+        </Card>
+      )}
+
+      {showGuide && (
+        <Card padding="sm" rounded="xl">
+          <ListRow
+            title={t('mosque.guide.title')}
+            leading={<Icon name="camera" size={20} color={theme.colors.primary} />}
+            trailing={<Icon name="caret-right" size={18} color={theme.colors.textMuted} />}
+            onPress={() =>
+              router.push({ pathname: '/mosque-guide/[orgNr]', params: { orgNr: mosque.org_nr } })
+            }
+            style={{ paddingHorizontal: spacing.md }}
+          />
         </Card>
       )}
 

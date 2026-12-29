@@ -56,5 +56,20 @@
   "youAreAtThe": "أنت في المسجد",
   "chooseAsMyMosque": "اختيار {{mosqueName}} مسجدًا لي",
   "chooseAsMyMosque2": "اختيار كمسجدي",
-  "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا"
+  "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
+  "guide": {
+    "title": "الزيارة الأولى",
+    "empty": "لم يضف المسجد صورًا بعد",
+    "kind": {
+      "entrance": "المدخل",
+      "entrance_women": "مدخل النساء",
+      "wudu": "الوضوء",
+      "wudu_women": "وضوء النساء",
+      "prayer_hall": "المصلى",
+      "prayer_hall_women": "مصلى النساء",
+      "parking": "موقف السيارات",
+      "accessibility": "تسهيلات الوصول",
+      "other": "أخرى"
+    }
+  }
 }

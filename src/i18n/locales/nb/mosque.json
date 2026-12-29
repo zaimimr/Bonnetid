@@ -56,5 +56,20 @@
   "youAreAtThe": "Du er i moskeen",
   "chooseAsMyMosque": "Velg {{mosqueName}} som min moské",
   "chooseAsMyMosque2": "Velg som min moské",
-  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her"
+  "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
+  "guide": {
+    "title": "Første besøk",
+    "empty": "Moskeen har ikke lagt inn bilder ennå",
+    "kind": {
+      "entrance": "Inngang",
+      "entrance_women": "Inngang for kvinner",
+      "wudu": "Wudu",
+      "wudu_women": "Wudu for kvinner",
+      "prayer_hall": "Bønnesal",
+      "prayer_hall_women": "Bønnesal for kvinner",
+      "parking": "Parkering",
+      "accessibility": "Tilgjengelighet",
+      "other": "Annet"
+    }
+  }
 }

@@ -1,9 +1,18 @@
 import { HIJRI_META, type HijriMeta } from '@/lib/hijriMeta';
 import { language } from '@/lib/i18n';
 import { vippsNumberFrom, vippsUrlFrom } from '@/lib/mosqueDonations';
+import { toMosqueGuide, type MosqueGuideRow } from '@/lib/mosqueGuide';
 import { mosqueDisplayName } from '@/lib/mosqueName';
 import { supabase } from './supabase';
-import type { ApiLocation, HijriDay, Mosque, MosqueJamat, MosqueJummah, PrayerDay } from './types';
+import type {
+  ApiLocation,
+  HijriDay,
+  Mosque,
+  MosqueGuidePhoto,
+  MosqueJamat,
+  MosqueJummah,
+  PrayerDay,
+} from './types';
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
@@ -367,6 +376,18 @@ export async function fetchJamatChangedSince(orgNr: string, since: string | null
   const { data, error } = await (since ? query.gt('updated_at', since) : query).limit(1);
   if (error) throw error;
   return data.length > 0;
+}
+
+const MOSQUE_GUIDE_COLUMNS = 'id, kind, image_url, image_width, image_height, caption, sort_order';
+
+export async function fetchMosqueGuide(orgNr: string): Promise<MosqueGuidePhoto[]> {
+  const { data, error } = await supabase
+    .from('mosque_guide')
+    .select(MOSQUE_GUIDE_COLUMNS)
+    .eq('mosque_id', orgNr)
+    .order('sort_order');
+  if (error) throw error;
+  return toMosqueGuide(data as MosqueGuideRow[]);
 }
 
 export async function fetchHijriYear(year: number): Promise<HijriDay[]> {

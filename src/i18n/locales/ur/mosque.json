@@ -56,5 +56,20 @@
   "youAreAtThe": "آپ مسجد میں ہیں",
   "chooseAsMyMosque": "{{mosqueName}} کو اپنی مسجد منتخب کریں",
   "chooseAsMyMosque2": "اپنی مسجد منتخب کریں",
-  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں"
+  "noJumuahMosques": "یہاں جمعہ کے اوقات والی کوئی مسجد نہیں",
+  "guide": {
+    "title": "پہلی بار آمد",
+    "empty": "مسجد نے ابھی تصاویر شامل نہیں کیں",
+    "kind": {
+      "entrance": "داخلی دروازہ",
+      "entrance_women": "خواتین کا داخلی دروازہ",
+      "wudu": "وضو خانہ",
+      "wudu_women": "خواتین کا وضو خانہ",
+      "prayer_hall": "نماز ہال",
+      "prayer_hall_women": "خواتین کا نماز ہال",
+      "parking": "پارکنگ",
+      "accessibility": "معذور افراد کے لیے رسائی",
+      "other": "دیگر"
+    }
+  }
 }

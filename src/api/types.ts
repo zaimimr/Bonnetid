@@ -92,3 +92,22 @@ export type HijriDay = {
   hijri_date: string;
   special_date_name: string | null;
 };
+
+export type MosqueGuideKind =
+  | 'entrance'
+  | 'entrance_women'
+  | 'wudu'
+  | 'wudu_women'
+  | 'prayer_hall'
+  | 'prayer_hall_women'
+  | 'parking'
+  | 'accessibility'
+  | 'other';
+
+export type MosqueGuidePhoto = {
+  id: string;
+  kind: MosqueGuideKind;
+  image_url: string;
+  aspect: number;
+  caption: string | null;
+};
