@@ -5,7 +5,7 @@ import { AppText, Badge, Card, mirrored } from '@/components/ui';
 import { useClock } from '@/hooks/useClock';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
-import type { Mosque } from '@/api/types';
+import type { Mosque, MosqueJummah } from '@/api/types';
 import { formatDistance } from '@/lib/geo';
 import { mosqueCardSubtitle } from '@/lib/mosqueAddress';
 import { eidBadgeLabel, type EidPeriod } from '@/lib/hijri';
@@ -15,6 +15,7 @@ export type MosqueCardProps = {
   mosque: Mosque;
   distanceKm?: number;
   eidPeriod?: EidPeriod | null;
+  jummah?: MosqueJummah[];
   showMissingJummah?: boolean;
   jummahStale?: boolean;
   place?: string;
@@ -27,6 +28,7 @@ export function MosqueCard({
   mosque,
   distanceKm,
   eidPeriod,
+  jummah = [],
   showMissingJummah = false,
   jummahStale = false,
   place,
@@ -36,7 +38,7 @@ export function MosqueCard({
 }: MosqueCardProps) {
   const theme = useTheme();
   const clock = useClock();
-  const jummahLabel = mosque.jummah
+  const jummahLabel = jummah
     .slice(0, 2)
     .map((entry) => clock(entry.jummah))
     .join(' · ');

@@ -155,8 +155,17 @@ export function mosqueJamatForDate(
   isoDate: string,
 ): { jamat: MosqueJamat | null; jummah: MosqueJummah[] } {
   const jamat = findJamatPeriod(periods, isoDate) ?? mosque?.jamat ?? null;
-  const jummah = jamat?.jummah?.length ? jamat.jummah : (mosque?.jummah ?? []);
-  return { jamat, jummah };
+  return { jamat, jummah: mosqueJummahForDate(mosque, periods, isoDate) };
+}
+
+export function mosqueJummahForDate(
+  mosque: Pick<Mosque, 'jamat'> | undefined,
+  periods: MosqueJamat[] | undefined,
+  isoDate: string,
+): MosqueJummah[] {
+  const period =
+    findJamatPeriod(periods, isoDate) ?? findJamatPeriod(mosque?.jamat ? [mosque.jamat] : [], isoDate);
+  return period?.jummah ?? [];
 }
 
 export function adhanTimesFromSchedule(entries: PrayerEntry[]): AdhanTimes {

@@ -289,7 +289,6 @@ function toMosque(
   row: MosqueRow,
   post: PostRow | undefined,
   jamat: MosqueJamat | null,
-  jummah: MosqueJummah[],
 ): Mosque {
   return {
     org_nr: row.organisasjonsnummer,
@@ -315,7 +314,6 @@ function toMosque(
       .map(eidTime)
       .filter((time): time is string => time != null),
     jamat,
-    jummah,
   };
 }
 
@@ -325,11 +323,10 @@ type JamatEmbedRow = JamatPeriodRow & { mosque_jummah: JummahRow[] };
 
 type MosqueEmbedRow = MosqueRow & {
   location_postnumber: PostRow | null;
-  mosque_jummah: (JummahRow & { jamat_id: number | null })[];
   mosque_jamatperiode: JamatEmbedRow[];
 };
 
-const MOSQUE_EMBED_COLUMNS = `${MOSQUE_COLUMNS}, location_postnumber(post_no, post_name, location_iso), mosque_jummah(id, mosque_id, jummah, jamat_id, updated_at), mosque_jamatperiode(${JAMAT_COLUMNS}, mosque_jummah(id, mosque_id, jummah, updated_at))`;
+const MOSQUE_EMBED_COLUMNS = `${MOSQUE_COLUMNS}, location_postnumber(post_no, post_name, location_iso), mosque_jamatperiode(${JAMAT_COLUMNS}, mosque_jummah(id, mosque_id, jummah, updated_at))`;
 
 function mergeJummah(...lists: MosqueJummah[][]): MosqueJummah[] {
   const byTime = new Map<string, MosqueJummah>();
@@ -351,12 +348,7 @@ function currentJamat(row: MosqueEmbedRow): MosqueJamat | null {
 }
 
 function toEmbeddedMosque(row: MosqueEmbedRow): Mosque {
-  const jamat = currentJamat(row);
-  const usesPeriods = row.mosque_jummah.some((entry) => entry.jamat_id != null);
-  const jummah = usesPeriods
-    ? (jamat?.jummah ?? [])
-    : sortedJummah(row.mosque_jummah);
-  return toMosque(row, row.location_postnumber ?? undefined, jamat, jummah);
+  return toMosque(row, row.location_postnumber ?? undefined, currentJamat(row));
 }
 
 export async function fetchMosques(): Promise<Mosque[]> {

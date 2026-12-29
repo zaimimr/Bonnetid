@@ -25,7 +25,9 @@ import { isJummahStale } from '@/lib/dataStaleness';
 import { distanceKm } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
 import { placeSearchText } from '@/lib/places';
+import { mosqueJummahForDate } from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
+import { osloDateKey } from '@/lib/time';
 import { useTheme } from '@/theme';
 import { fontSize, radius, spacing } from '@/theme/tokens';
 import { usePlaceFilter } from '@/store/placeFilter';
@@ -64,6 +66,7 @@ export function MosqueList({
   const [query, setQuery] = useState('');
   const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly);
   const [openedAt] = useState(() => new Date());
+  const today = osloDateKey(openedAt);
   const { refreshing, onRefresh } = useRefresh({ mosqueList: true });
   const { status: gpsStatus, getPosition } = useDevicePosition();
   const eidPeriod = useEidPeriod();
@@ -90,7 +93,7 @@ export function MosqueList({
             : null,
       }))
       .filter(({ mosque }) => {
-        if (jumuahOnly && mosque.jummah.length === 0) return false;
+        if (jumuahOnly && mosqueJummahForDate(mosque, undefined, today).length === 0) return false;
         if (!normalized) return true;
         if (mosque.name.toLowerCase().includes(normalized)) return true;
         if (mosque.post?.city.toLowerCase().includes(normalized)) return true;
@@ -106,11 +109,11 @@ export function MosqueList({
     const mine = sorted.findIndex((item) => item.mosque.org_nr === selectedOrgNr);
     if (mine <= 0) return sorted;
     return [sorted[mine], ...sorted.slice(0, mine), ...sorted.slice(mine + 1)];
-  }, [inPlace, byIso, query, jumuahOnly, sort, coords.lat, coords.lon, selectedOrgNr]);
+  }, [inPlace, byIso, query, jumuahOnly, today, sort, coords.lat, coords.lon, selectedOrgNr]);
 
   const withJummah = useMemo(
-    () => inPlace.filter((mosque) => mosque.jummah.length > 0).length,
-    [inPlace],
+    () => inPlace.filter((mosque) => mosqueJummahForDate(mosque, undefined, today).length > 0).length,
+    [inPlace, today],
   );
 
   const openMosque = (orgNr: string) =>
@@ -330,7 +333,12 @@ export function MosqueList({
               distanceKm={item.distance ?? undefined}
               eidPeriod={eidPeriod}
               showMissingJummah={place != null}
-              jummahStale={isJummahStale(item.mosque.jummah, item.mosque.jamat, openedAt)}
+              jummah={mosqueJummahForDate(item.mosque, undefined, today)}
+              jummahStale={isJummahStale(
+                mosqueJummahForDate(item.mosque, undefined, today),
+                item.mosque.jamat,
+                openedAt,
+              )}
               place={place ? undefined : (item.mosque.post?.city ?? undefined)}
               selected={item.mosque.org_nr === selectedOrgNr}
               accessory={picking ? (item.mosque.org_nr === selectedOrgNr ? 'check' : 'none') : 'chevron'}

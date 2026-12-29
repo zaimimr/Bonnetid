@@ -17,7 +17,7 @@ import { useClock } from '@/hooks/useClock';
 import { calendarExportAvailable, useMosqueCalendarExport } from '@/hooks/useMosqueCalendarExport';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
-import type { Mosque, MosqueJamat } from '@/api/types';
+import type { Mosque, MosqueJamat, MosqueJummah } from '@/api/types';
 import { MosqueAnnouncement } from '@/components/mosque/MosqueAnnouncement';
 import { MosqueLogo } from '@/components/mosque/MosqueLogo';
 import { MosqueSelectAction } from '@/components/mosque/MosqueSelectAction';
@@ -427,7 +427,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
         </View>
       )}
 
-      {mosque.jummah.length === 0 && (
+      {jummah.length === 0 && (
         <View>
           <SectionHeader title={JUMUAH} />
           <Card rounded="xl">
@@ -438,23 +438,23 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
         </View>
       )}
 
-      {mosque.jummah.length > 0 && (
+      {jummah.length > 0 && (
         <View>
           <SectionHeader
             title={JUMUAH}
-            subtitle={jummahSubtitle(mosque.jummah)}
+            subtitle={jummahSubtitle(jummah)}
             trailing={
-              isJummahStale(mosque.jummah, mosque.jamat, now) ? (
+              isJummahStale(jummah, jamat, now) ? (
                 <Badge label={t('mosque.maybeOutdated')} variant="neutral" />
               ) : undefined
             }
           />
           <Card padding="sm" rounded="xl">
-            {mosque.jummah.map((entry, index) => (
+            {jummah.map((entry, index) => (
               <ListRow
                 key={entry.id}
                 title={
-                  mosque.jummah.length > 1
+                  jummah.length > 1
                     ? `${JUMUAH} ${index + 1}`
                     : t('mosque.fridayPrayer')
                 }
@@ -465,7 +465,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                 }
                 style={{
                   paddingHorizontal: spacing.md,
-                  borderBottomWidth: index === mosque.jummah.length - 1 ? 0 : 1,
+                  borderBottomWidth: index === jummah.length - 1 ? 0 : 1,
                   borderBottomColor: theme.colors.border,
                 }}
               />
@@ -538,7 +538,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
                 orgNr: mosque.org_nr,
                 times: [
                   ...jamatRows.map((row) => `${row.name} ${row.adhan ?? '-'}/${row.jamat ?? '-'}`),
-                  ...mosque.jummah.map((entry) => `Jumuah ${entry.jummah}`),
+                  ...jummah.map((entry) => `Jumuah ${entry.jummah}`),
                 ].join(', '),
               },
             })
@@ -561,7 +561,7 @@ function MosqueDetail({ mosque }: { mosque: Mosque }) {
   );
 }
 
-function jummahSubtitle(jummah: Mosque['jummah']): string | undefined {
+function jummahSubtitle(jummah: MosqueJummah[]): string | undefined {
   const latest = jummah
     .map((entry) => (entry.updated_at ? new Date(entry.updated_at) : null))
     .filter((date): date is Date => date != null && !Number.isNaN(date.getTime()))

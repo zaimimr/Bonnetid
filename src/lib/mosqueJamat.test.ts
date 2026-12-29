@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Mosque, MosqueJamat } from '../api/types.ts';
-import { jamatTimesForDate, mosqueJamatForDate } from './prayerSchedule.ts';
+import { jamatTimesForDate, mosqueJamatForDate, mosqueJummahForDate } from './prayerSchedule.ts';
 import { osloTimeToLocalClock } from './time.ts';
 
 function period(start: string, end: string, duhr: string, jummah: string[] = []): MosqueJamat {
@@ -25,7 +25,7 @@ function period(start: string, end: string, duhr: string, jummah: string[] = [])
 
 const lastWeek = period('2026-10-16', '2026-10-24', '14:30', ['14:30']);
 const thisWeek = period('2026-10-25', '2026-10-29', '13:30', ['13:30']);
-const cached = { jamat: lastWeek, jummah: lastWeek.jummah } as unknown as Mosque;
+const cached = { jamat: lastWeek } as unknown as Mosque;
 
 test('mosqueJamatForDate picks the period for the date, not the cached one', () => {
   const { jamat, jummah } = mosqueJamatForDate(cached, [lastWeek, thisWeek], '2026-10-25');
@@ -84,4 +84,54 @@ test('jamatTimesForDate follows the bonnetider.eu rule for every fixed and offse
       `fixed ${maghrib}, offset ${maghrib_offset}`,
     );
   }
+});
+
+const times = (jummah: { jummah: string }[]) => jummah.map((entry) => entry.jummah);
+
+test('Jumuah shows on the first and last day of its period', () => {
+  assert.deepEqual(times(mosqueJummahForDate(cached, undefined, '2026-10-16')), ['14:30']);
+  assert.deepEqual(times(mosqueJummahForDate(cached, undefined, '2026-10-24')), ['14:30']);
+});
+
+test('Jumuah from a period that ended yesterday is not shown', () => {
+  assert.deepEqual(mosqueJummahForDate(cached, undefined, '2026-10-25'), []);
+  assert.deepEqual(mosqueJummahForDate(cached, [lastWeek], '2026-10-25'), []);
+  assert.deepEqual(mosqueJamatForDate(cached, [lastWeek], '2026-10-25').jummah, []);
+});
+
+test('Jumuah from a period that starts tomorrow is not shown', () => {
+  const upcoming = { jamat: thisWeek } as unknown as Mosque;
+  assert.deepEqual(mosqueJummahForDate(upcoming, undefined, '2026-10-24'), []);
+  assert.deepEqual(mosqueJummahForDate(undefined, [thisWeek], '2026-10-24'), []);
+});
+
+test('Jumuah from a period with an open end or an open start is shown', () => {
+  const openEnd = { ...thisWeek, end_date: null };
+  const openStart = { ...thisWeek, start_date: null };
+  assert.deepEqual(times(mosqueJummahForDate(undefined, [openEnd], '2027-06-04')), ['13:30']);
+  assert.deepEqual(mosqueJummahForDate(undefined, [openEnd], '2026-10-24'), []);
+  assert.deepEqual(times(mosqueJummahForDate(undefined, [openStart], '2026-01-02')), ['13:30']);
+  assert.deepEqual(mosqueJummahForDate(undefined, [openStart], '2026-10-30'), []);
+});
+
+test('a mosque list cached while the period ran shows no Jumuah when read days later', () => {
+  assert.deepEqual(times(mosqueJummahForDate(cached, undefined, '2026-10-23')), ['14:30']);
+  assert.deepEqual(mosqueJummahForDate(cached, undefined, '2026-10-28'), []);
+});
+
+test('Jumuah rows the cache still holds outside a period are ignored', () => {
+  const legacy = { jamat: null, jummah: lastWeek.jummah } as unknown as Mosque;
+  assert.deepEqual(mosqueJummahForDate(legacy, undefined, '2026-10-20'), []);
+  assert.deepEqual(mosqueJamatForDate(legacy, [], '2026-10-20').jummah, []);
+});
+
+test('a period without Jumuah rows shows none, even when another period has them', () => {
+  const noFriday = period('2026-10-30', '2026-11-05', '13:00');
+  assert.deepEqual(mosqueJummahForDate(cached, [lastWeek, noFriday], '2026-10-30'), []);
+});
+
+test('hiding Jumuah leaves the jamat times of the cached period alone', () => {
+  const { jamat, jummah } = mosqueJamatForDate(cached, undefined, '2026-10-25');
+  assert.equal(jamat?.duhr, '14:30');
+  assert.deepEqual(jummah, []);
 });

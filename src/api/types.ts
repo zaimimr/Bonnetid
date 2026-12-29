@@ -83,7 +83,6 @@ export type Mosque = {
   show_eid: boolean;
   eid_prayers: string[];
   jamat: MosqueJamat | null;
-  jummah: MosqueJummah[];
 };
 
 export type KhutbahRef = {
