@@ -38,7 +38,7 @@ export default function MoreScreen() {
         router.push(FEATURES[id].href);
       },
     })),
-    ...(halal
+    ...(halal || halalScanner
       ? [
           {
             key: 'halal',
@@ -50,9 +50,6 @@ export default function MoreScreen() {
             },
           },
         ]
-      : []),
-    ...(halalScanner
-      ? [{ key: 'halal-scanner', icon: 'barcode' as const, label: t('halal.title'), onPress: () => router.push('/scanner') }]
       : []),
     ...(zakat || inheritance
       ? [

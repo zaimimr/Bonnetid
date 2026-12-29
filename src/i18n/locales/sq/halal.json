@@ -55,5 +55,6 @@
   "addProduct": "Shtoje në Open Food Facts",
   "scanAgain": "Skano një produkt tjetër",
   "rateLimited": "Po e pyesim bazën e produkteve shumë shpesh tani. Prit një minutë dhe provo përsëri.",
-  "unreachable": "Nuk arritëm të lidhemi me bazën e produkteve. Kontrollo internetin dhe provo përsëri."
+  "unreachable": "Nuk arritëm të lidhemi me bazën e produkteve. Kontrollo internetin dhe provo përsëri.",
+  "scanner": "Skaner"
 }

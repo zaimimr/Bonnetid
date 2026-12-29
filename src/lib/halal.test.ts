@@ -6,6 +6,7 @@ import {
   formatCertificateDate,
   halalAddressLine,
   halalMapsUrl,
+  halalSegments,
   halalStaleTime,
   isHalalRequest,
   loadHalal,
@@ -278,4 +279,11 @@ test('only halal table requests are recognised as halal requests', () => {
   assert.equal(isHalalRequest('https://x.test/rest/v1/halal_product?select=id'), true);
   assert.equal(isHalalRequest('https://x.test/rest/v1/mosque?select=id'), false);
   assert.equal(isHalalRequest('https://x.test/rest/v1/prayertime?name=eq.halal_place'), false);
+});
+
+test('the Halal screen offers only the parts that are switched on', () => {
+  assert.deepEqual(halalSegments(true, true), ['places', 'products', 'scanner']);
+  assert.deepEqual(halalSegments(true, false), ['places', 'products']);
+  assert.deepEqual(halalSegments(false, true), ['scanner']);
+  assert.deepEqual(halalSegments(false, false), []);
 });

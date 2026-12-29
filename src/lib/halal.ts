@@ -1,6 +1,12 @@
 import type { HalalPlace, HalalPlaceKind, HalalProduct } from '@/api/types';
 import { distanceKm } from './geo.ts';
 
+export type HalalSegment = 'places' | 'products' | 'scanner';
+
+export function halalSegments(places: boolean, scanner: boolean): HalalSegment[] {
+  return [...(places ? (['places', 'products'] as const) : []), ...(scanner ? (['scanner'] as const) : [])];
+}
+
 export const HALAL_PLACE_COLUMNS =
   'id, name, kind, address, post_no, lat, lon, scope, certified_from, certified_to';
 

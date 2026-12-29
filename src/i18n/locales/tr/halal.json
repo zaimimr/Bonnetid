@@ -129,5 +129,6 @@
       "label": "Enzimler",
       "reason": "Enzimler mikrobiyal olabilir veya hayvanlardan elde edilebilir. Kaynağı belirtilmemiş."
     }
-  }
+  },
+  "scanner": "Tarayıcı"
 }

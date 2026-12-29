@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { FlatList, Linking, Platform, View } from 'react-native';
 import { useHalalPlaces, useHalalProducts } from '@/api/queries';
 import type { HalalPlaceKind, HalalProduct } from '@/api/types';
-import { AppText, Card, EmptyState, Screen, SegmentedControl, Skeleton, TextField } from '@/components/ui';
+import { AppText, Card, EmptyState, Skeleton, TextField } from '@/components/ui';
 import { useFontScale } from '@/hooks/useFontScale';
 import { useKnownCoords } from '@/hooks/useKnownCoords';
 import { formatDistance } from '@/lib/geo';
@@ -18,7 +18,7 @@ import { intlLocale, t } from '@/lib/i18n';
 import { osloDateKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
 
-type Segment = 'places' | 'products';
+export type HalalListSegment = 'places' | 'products';
 
 const KIND_LABEL: Record<HalalPlaceKind, string> = {
   restaurant: t('halal.kindRestaurant'),
@@ -121,9 +121,11 @@ function ProductCard({ product }: { product: HalalProduct }) {
   );
 }
 
-export function HalalList() {
-  const [segment, setSegment] = useState<Segment>('places');
-  const [queries, setQueries] = useState<Record<Segment, string>>({ places: '', products: '' });
+export function HalalList({ segment, control }: { segment: HalalListSegment; control: ReactNode }) {
+  const [queries, setQueries] = useState<Record<HalalListSegment, string>>({
+    places: '',
+    products: '',
+  });
   const query = queries[segment];
   const [todayIso] = useState(() => osloDateKey());
   const coords = useKnownCoords();
@@ -158,16 +160,9 @@ export function HalalList() {
       : t('halal.noProducts');
 
   return (
-    <Screen padded={false} edges={[]}>
+    <>
       <View style={{ padding: spacing.lg, gap: spacing.md }}>
-        <SegmentedControl
-          value={segment}
-          options={[
-            { value: 'places', label: t('halal.places') },
-            { value: 'products', label: t('halal.products') },
-          ]}
-          onChange={setSegment}
-        />
+        {control}
         <TextField
           value={query}
           onChangeText={(text) => setQueries((current) => ({ ...current, [segment]: text }))}
@@ -207,6 +202,6 @@ export function HalalList() {
           ListEmptyComponent={<EmptyState message={emptyMessage} />}
         />
       )}
-    </Screen>
+    </>
   );
 }

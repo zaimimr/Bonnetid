@@ -129,5 +129,6 @@
       "label": "Enzymer",
       "reason": "Enzymer kan være mikrobielle eller hentet fra dyr. Kilden er ikke oppgitt."
     }
-  }
+  },
+  "scanner": "Skanner"
 }

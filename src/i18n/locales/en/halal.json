@@ -129,5 +129,6 @@
       "label": "Enzymes",
       "reason": "Enzymes can be microbial or taken from animals. The source is not stated."
     }
-  }
+  },
+  "scanner": "Scanner"
 }
