@@ -33,6 +33,17 @@ export type ThemeColors = {
   onNoticeSoft: string;
   info: string;
   success: string;
+  verdictClear: string;
+  verdictClearSurface: string;
+  onVerdictClearSurface: string;
+  verdictUncertain: string;
+  verdictUncertainSurface: string;
+  onVerdictUncertainSurface: string;
+  verdictAvoid: string;
+  verdictAvoidSurface: string;
+  onVerdictAvoidSurface: string;
+  cameraInk: string;
+  cameraScrim: string;
   tabBarBackground: string;
   tabBarActive: string;
   tabBarInactive: string;
@@ -97,6 +108,17 @@ export const lightTheme: Theme = {
     onNoticeSoft: palette.sky700,
     info: palette.blue600,
     success: palette.emerald500,
+    verdictClear: palette.emerald600,
+    verdictClearSurface: palette.emerald50,
+    onVerdictClearSurface: palette.emerald700,
+    verdictUncertain: palette.gold600,
+    verdictUncertainSurface: palette.gold50,
+    onVerdictUncertainSurface: palette.gold700,
+    verdictAvoid: palette.red600,
+    verdictAvoidSurface: palette.red50,
+    onVerdictAvoidSurface: palette.red700,
+    cameraInk: palette.neutral0,
+    cameraScrim: 'rgba(0, 0, 0, 0.45)',
     tabBarBackground: palette.neutral0,
     tabBarActive: palette.emerald600,
     tabBarInactive: palette.neutral500,
@@ -157,6 +179,17 @@ export const darkTheme: Theme = {
     onNoticeSoft: palette.sky200,
     info: palette.blue600,
     success: palette.emerald400,
+    verdictClear: palette.emerald400,
+    verdictClearSurface: palette.night700,
+    onVerdictClearSurface: palette.emerald200,
+    verdictUncertain: palette.gold400,
+    verdictUncertainSurface: palette.night700,
+    onVerdictUncertainSurface: palette.gold200,
+    verdictAvoid: palette.red400,
+    verdictAvoidSurface: palette.night700,
+    onVerdictAvoidSurface: palette.red200,
+    cameraInk: palette.neutral0,
+    cameraScrim: 'rgba(0, 0, 0, 0.45)',
     tabBarBackground: palette.night900,
     tabBarActive: palette.emerald400,
     tabBarInactive: palette.mist500,

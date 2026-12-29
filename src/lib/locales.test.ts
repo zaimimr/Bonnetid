@@ -15,6 +15,7 @@ const en = resources.en.translation;
 function fallsBackToEnglish(path: string[]): boolean {
   const [namespace, key] = path;
   if (namespace === 'tasbih') return ENGLISH_FALLBACK_TASBIH.includes(key);
+  if (namespace === 'halal') return key === 'rule';
   if (namespace !== 'duas') return false;
   const entry = (nb.duas as Record<string, Tree>)[key];
   return typeof entry === 'object' && 'meaning' in entry;

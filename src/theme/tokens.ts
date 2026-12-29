@@ -48,8 +48,11 @@ export const palette = {
 
   black: '#000000',
 
-  red600: '#B23B31',
+  red50: '#FBEDEB',
+  red200: '#E9B3AD',
   red400: '#D96A61',
+  red600: '#B23B31',
+  red700: '#8C2C24',
   blue600: '#2A6497',
   mapBlue: '#1A73E8',
 

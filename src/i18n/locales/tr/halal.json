@@ -12,5 +12,122 @@
   "kindButcher": "Kasap",
   "kindShop": "Market",
   "kindBakery": "Fırın",
-  "kindProducer": "Üretici"
+  "kindProducer": "Üretici",
+  "title": "Helal tarayıcı",
+  "history": "Taramalar",
+  "historyCount": "Taramalar ({{count}})",
+  "clearHistory": "Geçmişi temizle",
+  "noScans": "Henüz tarama yok",
+  "notFound": "Bulunamadı",
+  "barcode": "Barkod {{barcode}}",
+  "cameraNeeded": "Tarayıcının kameraya ihtiyacı var",
+  "allowCamera": "Kamera erişimi ver",
+  "openSettings": "Ayarları aç",
+  "frameHint": "Barkodu çerçevenin içinde tutun",
+  "disclaimer": "Bu bir helal sertifikası değildir. Değerlendirme yalnızca Open Food Facts'teki içindekiler listesini okur. Bu liste gönüllüler tarafından yazılır, hatalı veya güncelliğini yitirmiş olabilir. Ambalajı her zaman kendiniz kontrol edin.",
+  "disclaimerShort": "Sertifika değildir. Ambalajı her zaman kendiniz kontrol edin.",
+  "verdict": {
+    "clear": {
+      "title": "Bulgu yok",
+      "summary": "İçindekiler listesinde sorunlu bir şey bulamadık."
+    },
+    "uncertain": {
+      "title": "Belirsiz",
+      "summary": "Bunu güvenle söyleyemeyiz. Listede bilinmeyen veya tartışmalı bir şey var."
+    },
+    "avoid": {
+      "title": "Önerilmez",
+      "summary": "İçindekiler listesinde bütün âlimlerin haram saydığı bir şey var."
+    }
+  },
+  "basis": {
+    "no-ingredients": "Ürün veritabanında var, ancak henüz kimse içindekiler listesini eklememiş.",
+    "unreadable-language": "İçindekiler listesi Norveççe, Danca, İsveççe veya İngilizce değil, bu yüzden güvenle okuyamıyoruz.",
+    "incomplete-data": "Sorunlu bir içerik bulamadık, ancak veritabanında listenin tamamına kefil olmamıza yetecek kadar bilgi yok."
+  },
+  "why": "Neden",
+  "foundOnPack": "Ambalajda:",
+  "unrecognised": "Bilinmeyen içerikler",
+  "ingredients": "İçindekiler",
+  "fixIngredients": "İçindekiler listesini düzelt",
+  "openSource": "Open Food Facts'te aç",
+  "productMissing": "Ürün bulunamadı",
+  "addProduct": "Open Food Facts'e ekle",
+  "scanAgain": "Başka bir ürün tara",
+  "rateLimited": "Şu anda ürün veritabanına çok sık soruyoruz. Bir dakika bekleyip tekrar deneyin.",
+  "unreachable": "Ürün veritabanına ulaşamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+  "rule": {
+    "pork": {
+      "label": "Domuz",
+      "reason": "İçindekiler listesinde domuz veya domuzdan elde edilen bir ürün yazıyor. Bütün âlimler bunu haram sayar."
+    },
+    "alcohol-drink": {
+      "label": "İçilebilir alkol",
+      "reason": "İçindekiler listesinde alkollü bir içecek içerik olarak yazıyor. Bütün âlimler bunu haram sayar."
+    },
+    "e542": {
+      "label": "E542 kemik fosfatı",
+      "reason": "E542 kemik fosfatıdır ve hayvan kemiklerinden üretilir. Bitkisel bir türü yoktur."
+    },
+    "gelatin": {
+      "label": "Jelatin",
+      "reason": "Jelatin domuzdan, sığırdan veya balıktan elde edilebilir. Norveç'teki ambalajlarda kaynağı nadiren yazılır ve biz tahmin yürütmeyiz."
+    },
+    "e441": {
+      "label": "E441",
+      "reason": "E441 jelatinin E numarasıdır. Kaynağı belirtilmemiş."
+    },
+    "e120-karmin": {
+      "label": "E120 karmin",
+      "reason": "E120 karmin, koşinil böceklerinden elde edilir. Böcek kaynaklı boyanın caiz olup olmadığı konusunda âlimler arasında görüş ayrılığı var, bu yüzden bir görüş bildirmiyoruz."
+    },
+    "e471": {
+      "label": "E471 mono ve digliseritler",
+      "reason": "E471 bitkisel yağdan veya hayvansal yağdan üretilebilir. Ambalajda hangisi olduğu nadiren yazılır."
+    },
+    "mono-diglyserider": {
+      "label": "Mono ve digliseritler",
+      "reason": "Yağ asitlerinin mono ve digliseritleri hayvansal kaynaklı olabilir. E472a ile E472f arasındakiler de aynı ailedendir."
+    },
+    "e904-shellac": {
+      "label": "E904 şellak",
+      "reason": "E904 şellak, lak böceğinden elde edilen bir reçinedir. Böcek reçinesinin caiz olup olmadığı konusunda âlimler arasında görüş ayrılığı var."
+    },
+    "e920-cystein": {
+      "label": "E920 L-sistein",
+      "reason": "E920 L-sistein geçmişte tüy ve kıldan üretilmiştir. Yeni türleri çoğunlukla fermantasyonla üretilir, ancak kaynağı belirtilmemiş."
+    },
+    "rennet": {
+      "label": "Peynir mayası",
+      "reason": "Peynir mayası hayvansal veya mikrobiyal olabilir. Helal kesilmemiş hayvandan elde edilen maya âlimler arasında tartışmalıdır."
+    },
+    "alcohol-carrier": {
+      "label": "Alkol veya etanol",
+      "reason": "Listede alkol yazıyor. Birçok âlim aromalarda taşıyıcı veya çözücü olarak kullanılan alkole izin verir, ancak içindekiler listesi bunu içilebilir alkolden ayırmaz."
+    },
+    "alcohol-free-drink": {
+      "label": "Alkolsüz bira veya şarap",
+      "reason": "Alkolsüz bira ve şarap çoğunlukla normal bira veya şaraptan üretilir ve alkol kalıntısı içerebilir. Caiz olup olmadığı konusunda âlimler arasında görüş ayrılığı var."
+    },
+    "animal-fat": {
+      "label": "Hayvansal yağ",
+      "reason": "Hayvansal yağ, hayvanın türü veya kesim şekli belirtilmeden yazılmış."
+    },
+    "whey": {
+      "label": "Peynir altı suyu",
+      "reason": "Peynir altı suyu peynir üretiminin yan ürünüdür. Peynir hayvansal mayayla yapılmışsa peynir altı suyu da aynı belirsizliği taşır."
+    },
+    "aroma": {
+      "label": "Aroma",
+      "reason": "Aroma genel bir addır. Ambalajda yazmadan hayvansal ham maddeler veya taşıyıcı olarak alkol içerebilir."
+    },
+    "emulgator-ukjent": {
+      "label": "Kaynağı belirsiz emülgatör",
+      "reason": "Emülgatör, E numarası veya kaynağı belirtilmeden yazılmış. Emülgatörler hem hayvansal hem bitkisel olabilir."
+    },
+    "enzymes": {
+      "label": "Enzimler",
+      "reason": "Enzimler mikrobiyal olabilir veya hayvanlardan elde edilebilir. Kaynağı belirtilmemiş."
+    }
+  }
 }

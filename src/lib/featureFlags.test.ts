@@ -4,6 +4,7 @@ import {
   FEATURE_FLAGS,
   featureResultEnabled,
   flagEnabled,
+  flagPending,
   OPT_IN_FLAGS,
   flagResultEnabled,
   optInResultEnabled,
@@ -43,4 +44,13 @@ test('every opt-in flag stays off until PostHog says it is on', () => {
   }
   assert.equal(flagResultEnabled('duas', undefined), true);
   assert.equal(flagResultEnabled('duas', { enabled: false }), false);
+});
+
+test('only an opt-in flag without an answer is pending', () => {
+  for (const flag of OPT_IN_FLAGS) {
+    assert.equal(flagPending(flag, undefined), true);
+    assert.equal(flagPending(flag, { enabled: false }), false);
+    assert.equal(flagPending(flag, { enabled: true }), false);
+  }
+  assert.equal(flagPending('tasbih', undefined), false);
 });

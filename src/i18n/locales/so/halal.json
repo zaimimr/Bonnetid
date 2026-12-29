@@ -12,5 +12,48 @@
   "kindButcher": "Hilible",
   "kindShop": "Dukaan",
   "kindBakery": "Foorno",
-  "kindProducer": "Soo-saare"
+  "kindProducer": "Soo-saare",
+  "title": "Baaraha xalaasha",
+  "history": "Baaritaannada",
+  "historyCount": "Baaritaannada ({{count}})",
+  "clearHistory": "Tirtir taariikhda",
+  "noScans": "Weli baaritaan ma jiro",
+  "notFound": "Lama helin",
+  "barcode": "Barcode {{barcode}}",
+  "cameraNeeded": "Baaruhu wuxuu u baahan yahay kamaradda",
+  "allowCamera": "Oggolow kamaradda",
+  "openSettings": "Fur dejinta",
+  "frameHint": "Barcode-ka ku hay gudaha jaangooyada",
+  "disclaimer": "Tani ma aha shahaado xalaal ah. Qiimayntu waxay akhridaa oo keliya liiska waxyaabaha ku jira ee Open Food Facts, oo ay qoraan tabaruceyaal, waxaana laga yaabaa inuu khaldan yahay ama uu duugoobay. Had iyo jeer adigu hubi baakadda.",
+  "disclaimerShort": "Ma aha shahaado. Had iyo jeer adigu hubi baakadda.",
+  "verdict": {
+    "clear": {
+      "title": "Waxba lama helin",
+      "summary": "Liiska waxyaabaha ku jira kama helin wax dhibaato leh."
+    },
+    "uncertain": {
+      "title": "Lama hubo",
+      "summary": "Si hubaal ah uma sheegi karno. Liiska waxaa ku jira wax aan la aqoon ama lagu kala duwan yahay."
+    },
+    "avoid": {
+      "title": "Lama talinayo",
+      "summary": "Liiska waxyaabaha ku jira waxaa ku jira wax ay culimada oo dhami u arkaan xaaraan."
+    }
+  },
+  "basis": {
+    "no-ingredients": "Alaabtu waxay ku jirtaa xogta, laakiin weli cidna ma gelin liiska waxyaabaha ku jira.",
+    "unreadable-language": "Liiska waxyaabaha ku jira kuma qorna Norwiiji, Deenish, Iswiidhish ama Ingiriisi, sidaas darteed si hubaal ah uma akhrin karno.",
+    "incomplete-data": "Ma helin waxyaabo dhibaato leh, laakiin xogtu kuma filna inaan liiska oo dhan damaanad ka qaadno."
+  },
+  "why": "Sababta",
+  "foundOnPack": "Baakadda ku qoran:",
+  "unrecognised": "Waxyaabo aan la aqoon",
+  "ingredients": "Waxyaabaha ku jira",
+  "fixIngredients": "Sax liiska waxyaabaha ku jira",
+  "openSource": "Ka fur Open Food Facts",
+  "productMissing": "Alaabta lama helin",
+  "addProduct": "Ku dar Open Food Facts",
+  "scanAgain": "Baar alaab kale",
+  "rateLimited": "Hadda si aad u badan ayaan u weydiinaynaa xogta alaabta. Sug hal daqiiqo oo isku day mar kale.",
+  "unreachable": "Waan la xiriiri weynay xogta alaabta. Hubi internetka oo isku day mar kale."
 }

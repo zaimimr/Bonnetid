@@ -21,6 +21,7 @@ export default function MoreScreen() {
   const theme = useTheme();
   const available = useAvailableFeatures();
   const halal = useFeature('halal-places');
+  const halalScanner = useFeature('halal-scanner');
   const isFocused = useIsFocused();
   const support = useSupportThread(isFocused);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -46,6 +47,9 @@ export default function MoreScreen() {
             },
           },
         ]
+      : []),
+    ...(halalScanner
+      ? [{ key: 'halal-scanner', icon: 'barcode' as const, label: t('halal.title'), onPress: () => router.push('/scanner') }]
       : []),
     {
       key: 'settings',

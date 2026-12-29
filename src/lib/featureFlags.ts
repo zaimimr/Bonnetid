@@ -2,7 +2,7 @@ export const FEATURE_FLAGS = ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', '
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
-export const OPT_IN_FLAGS = ['forbidden-times', 'mosque-guide', 'khutbah', 'halal-places', 'dua-morning-evening'] as const;
+export const OPT_IN_FLAGS = ['forbidden-times', 'mosque-guide', 'khutbah', 'halal-places', 'dua-morning-evening', 'halal-scanner'] as const;
 
 export type OptInFlag = (typeof OPT_IN_FLAGS)[number];
 
@@ -25,4 +25,8 @@ export function flagResultEnabled(
   return (OPT_IN_FLAGS as readonly string[]).includes(flag)
     ? optInResultEnabled(result)
     : featureResultEnabled(result);
+}
+
+export function flagPending(flag: FeatureFlag | OptInFlag, result: { enabled: boolean } | undefined): boolean {
+  return (OPT_IN_FLAGS as readonly string[]).includes(flag) && result === undefined;
 }

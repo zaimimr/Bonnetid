@@ -12,5 +12,48 @@
   "kindButcher": "Kasap",
   "kindShop": "Dyqan",
   "kindBakery": "Furrë",
-  "kindProducer": "Prodhues"
+  "kindProducer": "Prodhues",
+  "title": "Skaner hallall",
+  "history": "Skanime",
+  "historyCount": "Skanime ({{count}})",
+  "clearHistory": "Pastro historikun",
+  "noScans": "Ende asnjë skanim",
+  "notFound": "Nuk u gjet",
+  "barcode": "Barkodi {{barcode}}",
+  "cameraNeeded": "Skaneri ka nevojë për kamerën",
+  "allowCamera": "Lejo qasjen në kamerë",
+  "openSettings": "Hap cilësimet",
+  "frameHint": "Mbaje barkodin brenda kornizës",
+  "disclaimer": "Ky nuk është certifikim hallall. Vlerësimi lexon vetëm listën e përbërësve nga Open Food Facts, e cila shkruhet nga vullnetarë dhe mund të jetë e gabuar ose e vjetruar. Kontrolloje gjithmonë vetë paketimin.",
+  "disclaimerShort": "Nuk është certifikim. Kontrolloje gjithmonë vetë paketimin.",
+  "verdict": {
+    "clear": {
+      "title": "Asgjë e gjetur",
+      "summary": "Nuk gjetëm asgjë problematike në listën e përbërësve."
+    },
+    "uncertain": {
+      "title": "E pasigurt",
+      "summary": "Nuk mund ta themi këtë me siguri. Diçka në listë është e panjohur ose e diskutueshme."
+    },
+    "avoid": {
+      "title": "Nuk këshillohet",
+      "summary": "Lista e përbërësve përmban diçka që të gjithë dijetarët e konsiderojnë të ndaluar."
+    }
+  },
+  "basis": {
+    "no-ingredients": "Produkti është në bazën e të dhënave, por askush nuk e ka shtuar ende listën e përbërësve.",
+    "unreadable-language": "Lista e përbërësve nuk është në norvegjisht, danisht, suedisht ose anglisht, prandaj nuk mund ta lexojmë me siguri.",
+    "incomplete-data": "Nuk gjetëm përbërës problematikë, por baza e të dhënave nuk ka mjaft informacion që të garantojmë për gjithë listën."
+  },
+  "why": "Pse",
+  "foundOnPack": "Në paketim:",
+  "unrecognised": "Përbërës të panjohur",
+  "ingredients": "Përbërësit",
+  "fixIngredients": "Korrigjo listën e përbërësve",
+  "openSource": "Hap në Open Food Facts",
+  "productMissing": "Produkti nuk u gjet",
+  "addProduct": "Shtoje në Open Food Facts",
+  "scanAgain": "Skano një produkt tjetër",
+  "rateLimited": "Po e pyesim bazën e produkteve shumë shpesh tani. Prit një minutë dhe provo përsëri.",
+  "unreachable": "Nuk arritëm të lidhemi me bazën e produkteve. Kontrollo internetin dhe provo përsëri."
 }
