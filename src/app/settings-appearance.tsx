@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Card, ListRow, SegmentedControl } from '@/components/ui';
 import { Field, ROW, SettingsPage } from '@/components/settings/shared';
+import { useOptInFeature } from '@/hooks/useFeature';
 import { track } from '@/lib/telemetry';
 import { useHomeEdit } from '@/store/homeEdit';
 import { useSettings } from '@/store/settings';
@@ -13,6 +14,7 @@ export default function AppearanceSettingsScreen() {
   const setThemePreference = useSettings((state) => state.setThemePreference);
   const clockFormat = useSettings((state) => state.clockFormat);
   const setClockFormat = useSettings((state) => state.setClockFormat);
+  const clockSetting = useOptInFeature('clock-12h');
 
   return (
     <SettingsPage>
@@ -31,17 +33,19 @@ export default function AppearanceSettingsScreen() {
             ]}
           />
         </Field>
-        <Field label={t('settings.clock')}>
-          <SegmentedControl
-            value={clockFormat}
-            onChange={setClockFormat}
-            options={[
-              { value: 'auto', label: t('settings.clockAuto') },
-              { value: '24', label: t('settings.clock24') },
-              { value: '12', label: t('settings.clock12') },
-            ]}
-          />
-        </Field>
+        {clockSetting && (
+          <Field label={t('settings.clock')}>
+            <SegmentedControl
+              value={clockFormat}
+              onChange={setClockFormat}
+              options={[
+                { value: 'auto', label: t('settings.clockAuto') },
+                { value: '24', label: t('settings.clock24') },
+                { value: '12', label: t('settings.clock12') },
+              ]}
+            />
+          </Field>
+        )}
       </Card>
       <Card padding="sm" rounded="xl">
         <ListRow

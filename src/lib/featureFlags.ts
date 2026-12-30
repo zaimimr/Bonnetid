@@ -12,6 +12,7 @@ export const OPT_IN_FLAGS = [
   'death-notices',
   'zakat',
   'inheritance',
+  'clock-12h',
 ] as const;
 
 export type OptInFlag = (typeof OPT_IN_FLAGS)[number];

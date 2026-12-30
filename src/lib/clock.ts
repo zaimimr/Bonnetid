@@ -9,7 +9,9 @@ const NOON = 12;
 export function resolveClockStyle(
   preference: ClockPreference,
   deviceUses24Hour: boolean | null | undefined,
+  twelveHourEnabled: boolean,
 ): ClockStyle {
+  if (!twelveHourEnabled) return '24';
   if (preference !== 'auto') return preference;
   return deviceUses24Hour === false ? '12' : '24';
 }

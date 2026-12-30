@@ -5,12 +5,21 @@ import { reminderBody } from './prayerReminders.ts';
 import { formatLocalClock, formatZonedClock, osloWallClockToDate } from './time.ts';
 
 test('automatic follows the device and an explicit choice wins over it', () => {
-  assert.equal(resolveClockStyle('auto', true), '24');
-  assert.equal(resolveClockStyle('auto', false), '12');
-  assert.equal(resolveClockStyle('auto', null), '24');
-  assert.equal(resolveClockStyle('auto', undefined), '24');
-  assert.equal(resolveClockStyle('12', true), '12');
-  assert.equal(resolveClockStyle('24', false), '24');
+  assert.equal(resolveClockStyle('auto', true, true), '24');
+  assert.equal(resolveClockStyle('auto', false, true), '12');
+  assert.equal(resolveClockStyle('auto', null, true), '24');
+  assert.equal(resolveClockStyle('auto', undefined, true), '24');
+  assert.equal(resolveClockStyle('12', true, true), '12');
+  assert.equal(resolveClockStyle('24', false, true), '24');
+});
+
+test('with the 12-hour flag off every clock is 24-hour whatever is stored or the phone uses', () => {
+  assert.equal(resolveClockStyle('auto', false, false), '24');
+  assert.equal(resolveClockStyle('auto', true, false), '24');
+  assert.equal(resolveClockStyle('auto', undefined, false), '24');
+  assert.equal(resolveClockStyle('12', false, false), '24');
+  assert.equal(resolveClockStyle('12', true, false), '24');
+  assert.equal(resolveClockStyle('24', false, false), '24');
 });
 
 test('24-hour style leaves the stored clock untouched', () => {
