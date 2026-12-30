@@ -134,10 +134,10 @@ export function PlaceFilterButton({
           gap: spacing.xs,
           paddingVertical: spacing.sm,
           paddingHorizontal: spacing.md,
-          borderRadius: radius.md,
-          backgroundColor: active ? theme.colors.filterActiveSurface : theme.colors.filterSurface,
+          borderRadius: radius.full,
+          backgroundColor: active ? theme.colors.filterActiveSurface : theme.colors.surfaceSunken,
           borderWidth: 1,
-          borderColor: active ? theme.colors.filterActiveBorder : theme.colors.filterBorder,
+          borderColor: active ? theme.colors.filterActiveBorder : 'transparent',
           minHeight: 40,
           opacity: disabled ? opacity.disabled : 1,
         },
@@ -150,14 +150,18 @@ export function PlaceFilterButton({
       />
       <AppText
         size="sm"
-        weight={active ? 'semibold' : 'regular'}
+        weight="medium"
         color={active ? theme.colors.filterActiveText : theme.colors.textSecondary}
         numberOfLines={1}
         style={{ flexShrink: 1 }}>
         {active ? place.name : emptyLabel}
       </AppText>
       {active ? (
-        <Pressable onPress={onClear} hitSlop={8} accessibilityLabel={t('mosque.removePlaceFilter')}>
+        <Pressable
+          onPress={onClear}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('mosque.removePlaceFilter')}>
           <Icon name="x-circle" size={16} color={theme.colors.filterActiveText} />
         </Pressable>
       ) : (
@@ -183,6 +187,7 @@ export function SortChip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected: active }}
       style={({ pressed }) => [
         {
@@ -206,7 +211,7 @@ export function SortChip({
       />
       <AppText
         size="sm"
-        weight={active ? 'semibold' : 'regular'}
+        weight="medium"
         tone={active ? 'onPrimarySoft' : 'textSecondary'}
         numberOfLines={1}
         style={{ flexShrink: 1 }}>

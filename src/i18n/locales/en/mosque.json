@@ -24,7 +24,6 @@
   "announcement": "Announcement",
   "myMosque": "My mosque",
   "jumuah2": "Jumuah {{jummahLabel}}",
-  "jamaatTimes": "Jamaat {{times}}",
   "jamaatToday": "Jamaat today",
   "calculatedMessage": {
     "browse": "The mosque list covers Norway. Switch to Norwegian time in Settings to see it.",

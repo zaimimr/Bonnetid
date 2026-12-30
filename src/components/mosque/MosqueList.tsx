@@ -15,7 +15,6 @@ import {
 } from '@/components/mosque/MosqueListControls';
 import { MosqueMap, type MosqueMapPin } from '@/components/mosque/MosqueMap';
 import { AppText, EmptyState, ErrorState, Screen, SegmentedControl, Skeleton } from '@/components/ui';
-import { useClock, useClockStyle } from '@/hooks/useClock';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
 import { useDevicePosition } from '@/hooks/useNearestLocation';
 import { usePlaces } from '@/hooks/usePlaces';
@@ -26,7 +25,6 @@ import { distanceKm, formatDistance, isNearby, NEARBY_KM } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
 import { placeSearchText } from '@/lib/places';
 import {
-  mosqueFixedJamatTimes,
   mosqueHasJamatForDate,
   mosqueJummahForDate,
 } from '@/lib/prayerSchedule';
@@ -65,8 +63,6 @@ export function MosqueList({
   const router = useRouter();
   const theme = useTheme();
   const coords = useUserCoords();
-  const clock = useClock();
-  const twelveHour = useClockStyle() === '12';
   const listRef = useRef<FlatList<MosqueWithDistance>>(null);
   const { data: mosques, isLoading, isError, refetch } = useMosques();
   const { places, byIso, selected: place } = usePlaces();
@@ -133,13 +129,6 @@ export function MosqueList({
   );
 
   const toTop = () => listRef.current?.scrollToOffset({ offset: 0, animated: false });
-
-  const jamaatLabel = (mosque: Mosque) => {
-    const times = twelveHour ? null : mosqueFixedJamatTimes(mosque, undefined, today);
-    return times
-      ? t('mosque.jamaatTimes', { times: times.map((time) => clock(time)).join(' · ') })
-      : t('mosque.jamaatToday');
-  };
 
   const openMosque = (orgNr: string) =>
     router.push({ pathname: '/mosque/[orgNr]', params: { orgNr } });
@@ -255,6 +244,7 @@ export function MosqueList({
                 value={query}
                 onChangeText={setQuery}
                 placeholder={t('mosque.searchForAMosque')}
+                accessibilityLabel={t('mosque.searchForAMosque')}
                 placeholderTextColor={theme.colors.textMuted}
                 autoCorrect={false}
                 maxFontSizeMultiplier={1.6}
@@ -267,7 +257,11 @@ export function MosqueList({
               />
             </PostHogMaskView>
             {query.length > 0 && (
-              <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel={t('mosque.clearSearch')}>
+              <Pressable
+                onPress={() => setQuery('')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('mosque.clearSearch')}>
                 <Icon name="x-circle" size={18} color={theme.colors.textMuted} />
               </Pressable>
             )}
@@ -392,7 +386,7 @@ export function MosqueList({
                 item.mosque.jamat,
                 openedAt,
               )}
-              jamaatLabel={jamaatOnly ? jamaatLabel(item.mosque) : undefined}
+              jamaatLabel={jamaatOnly ? t('mosque.jamaatToday') : undefined}
               place={place ? undefined : (item.mosque.post?.city ?? undefined)}
               selected={item.mosque.org_nr === selectedOrgNr}
               accessory={picking ? (item.mosque.org_nr === selectedOrgNr ? 'check' : 'none') : 'chevron'}

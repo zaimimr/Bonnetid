@@ -49,7 +49,19 @@ export function MosqueCard({
   const subtitle = mosqueCardSubtitle(mosque.address, place);
 
   return (
-    <Card onPress={onPress} rounded="xl">
+    <Card
+      onPress={onPress}
+      rounded="xl"
+      accessibilityLabel={[
+        mosque.name,
+        subtitle,
+        selected ? t('mosque.myMosque') : null,
+        distanceKm != null ? formatDistance(distanceKm) : null,
+        jummahLabel ? t('mosque.jumuah2', { jummahLabel }) : null,
+        jamaatLabel,
+      ]
+        .filter(Boolean)
+        .join(', ')}>
       <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
         <View style={{ flex: 1, gap: spacing.xxs }}>
           <AppText weight="semibold" numberOfLines={2}>

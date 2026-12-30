@@ -24,7 +24,6 @@
   "announcement": "إعلان",
   "myMosque": "مسجدي",
   "jumuah2": "الجمعة {{jummahLabel}}",
-  "jamaatTimes": "الجماعة {{times}}",
   "jamaatToday": "الجماعة اليوم",
   "calculatedMessage": {
     "browse": "قائمة المساجد خاصة بالنرويج. انتقل إلى التوقيت النرويجي في الإعدادات لعرضها.",

@@ -3,7 +3,7 @@ import { Linking, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useIsFocused, useRouter } from 'expo-router';
 import { Icon, type IconName } from '@/components/icons';
-import { AppText, Badge, Card, Divider, enterUp, ListRow, Screen } from '@/components/ui';
+import { AppText, Badge, Card, Divider, enterUp, ListRow, Screen, Sheet } from '@/components/ui';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 import { FEATURES, useAvailableFeatures } from '@/components/customization/features';
@@ -18,7 +18,7 @@ const ROW = { paddingHorizontal: spacing.md } as const;
 const COLUMNS = 3;
 const LINKS = [
   { id: 'hijri-calendar', icon: 'calendar-blank', title: t('more.hijriCalendar'), url: HIJRI_CALENDAR_URL },
-  { id: 'mosque-admin', icon: 'gear-six', title: t('more.mosqueAdmin'), url: MOSQUE_ADMIN_URL },
+  { id: 'mosque-admin', icon: 'shield-check', title: t('more.mosqueAdmin'), url: MOSQUE_ADMIN_URL },
 ] as const;
 
 export default function MoreScreen() {
@@ -32,6 +32,7 @@ export default function MoreScreen() {
   const isFocused = useIsFocused();
   const support = useSupportThread(isFocused);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
   const deathNotices = useOptInFeature('death-notices');
   const tiles: { key: string; icon: IconName; label: string; onPress: () => void }[] = [
     ...available.map((id) => ({
@@ -75,6 +76,25 @@ export default function MoreScreen() {
           },
         ]
       : []),
+    ...(deathNotices
+      ? [
+          {
+            key: 'death-notices',
+            icon: 'star-and-crescent' as const,
+            label: t('more.deathNotices.title'),
+            onPress: () => {
+              track('more_feature_opened', { feature: 'death-notices' });
+              router.push('/death-notices');
+            },
+          },
+        ]
+      : []),
+    {
+      key: 'links',
+      icon: 'globe',
+      label: t('more.links'),
+      onPress: () => setLinksOpen(true),
+    },
     {
       key: 'settings',
       icon: 'gear-six',
@@ -94,7 +114,7 @@ export default function MoreScreen() {
         </AppText>
       </View>
 
-      <View style={{ gap: spacing.sm }}>
+      <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
         {rows.map((row, rowIndex) => (
           <Animated.View
             key={row[0].key}
@@ -106,6 +126,7 @@ export default function MoreScreen() {
                   padding="sm"
                   rounded="xl"
                   onPress={tile.onPress}
+                  accessibilityLabel={tile.label}
                   style={{ alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.lg }}>
                   <Icon name={tile.icon} size={28} color={theme.colors.primary} />
                   <AppText size="sm" weight="medium" align="center" numberOfLines={1}>
@@ -121,22 +142,6 @@ export default function MoreScreen() {
         ))}
       </View>
 
-      {deathNotices && (
-        <Card padding="sm" rounded="xl" style={{ marginTop: spacing.sm }}>
-          <ListRow
-            title={t('more.deathNotices.title')}
-            leading={<Icon name="star-and-crescent" size={20} color={theme.colors.primary} />}
-            chevron
-            onPress={() => {
-              track('more_feature_opened', { feature: 'death-notices' });
-              router.push('/death-notices');
-            }}
-            style={ROW}
-          />
-        </Card>
-      )}
-
-      <View style={{ flexGrow: 1, minHeight: spacing.xl }} />
       <Card padding="sm" rounded="xl">
         <ListRow
           title={t('more.explore')}
@@ -163,17 +168,10 @@ export default function MoreScreen() {
           style={ROW}
         />
       </Card>
-      <Card padding="sm" rounded="xl" style={{ marginTop: spacing.md }}>
-        <AppText
-          size="sm"
-          weight="semibold"
-          tone="textMuted"
-          style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xs }}>
-          {t('more.links')}
-        </AppText>
+      <Sheet visible={linksOpen} onClose={() => setLinksOpen(false)} title={t('more.links')}>
         {LINKS.map((link, index) => (
           <View key={link.id}>
-            {index > 0 && <Divider />}
+            {index > 0 && <Divider inset={0} />}
             <ListRow
               title={link.title}
               leading={<Icon name={link.icon} size={20} color={theme.colors.primary} />}
@@ -182,11 +180,10 @@ export default function MoreScreen() {
                 track('more_link_opened', { link: link.id });
                 Linking.openURL(link.url).catch(() => {});
               }}
-              style={ROW}
             />
           </View>
         ))}
-      </Card>
+      </Sheet>
       <FeedbackSheet
         visible={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
