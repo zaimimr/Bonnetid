@@ -31,3 +31,24 @@ export function CompassAccuracyNotice() {
     </View>
   );
 }
+
+export function CompassWaitingNotice() {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        marginTop: spacing.lg,
+        backgroundColor: theme.colors.surfaceSunken,
+        borderRadius: radius.lg,
+        padding: spacing.lg,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+      }}>
+      <Icon name="compass" size={24} color={theme.colors.textMuted} />
+      <AppText size="sm" tone="textSecondary" style={{ flex: 1 }}>
+        {t('qibla.waitingForTheCompass')}
+      </AppText>
+    </View>
+  );
+}

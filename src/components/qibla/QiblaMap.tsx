@@ -20,11 +20,11 @@ import {
   Polygon,
   Polyline,
 } from '@/components/map/nativeMaps';
-import { AppText, IconButton } from '@/components/ui';
+import { AppText, Divider, IconButton } from '@/components/ui';
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 import { buildLeafletHtml } from '@/lib/leafletHtml';
-import { ROTATE_MAP_OPTIONS, ROTATE_SCRIPT, rotateStyles } from '@/lib/leafletRotate';
+import { NORTH_MESSAGE, ROTATE_MAP_OPTIONS, ROTATE_SCRIPT, rotateStyles } from '@/lib/leafletRotate';
 import { facingConePoints, greatCirclePoints, KAABA } from '@/lib/geo';
 
 export type QiblaMapProps = {
@@ -56,6 +56,7 @@ const QIBLA_LINE_WIDTH = 3;
 const CAMERA_ANIMATION_MS = 250;
 const ROTATE_STEP_DEGREES = 15;
 const MIRRORED = { transform: [{ scaleX: -1 }] };
+const COMPASS_NEEDLE_DEGREES = 45;
 
 type MapControls = {
   zoomBy: (steps: 1 | -1) => void;
@@ -63,7 +64,10 @@ type MapControls = {
   recenter: () => void;
 };
 
-type MapLayerProps = QiblaMapProps & { controlsRef: RefObject<MapControls | null> };
+type MapLayerProps = QiblaMapProps & {
+  controlsRef: RefObject<MapControls | null>;
+  onNorthAngle: (degrees: number) => void;
+};
 
 function spanKm(distanceToKaabaKm: number, accuracyM: number | null): number {
   const fromAccuracy = ((accuracyM ?? 0) * 4) / 1000;
@@ -80,47 +84,64 @@ export function QiblaMap({
 }: QiblaMapProps) {
   const theme = useTheme();
   const controlsRef = useRef<MapControls | null>(null);
-  const controlStyle = { backgroundColor: theme.colors.surface };
+  const [northAngle, setNorthAngle] = useState(0);
+  const controlStyle = { backgroundColor: 'transparent', borderWidth: 0 };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        borderRadius: radius.xl,
-        overflow: 'hidden',
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-      }}>
-      {NATIVE_MAPS_AVAILABLE ? (
-        <NativeQiblaMap
-          controlsRef={controlsRef}
-          lat={lat}
-          lon={lon}
-          heading={heading}
-          accuracyM={accuracyM}
-          distanceToKaabaKm={distanceToKaabaKm}
-        />
-      ) : (
-        <OsmQiblaMap
-          controlsRef={controlsRef}
-          lat={lat}
-          lon={lon}
-          heading={heading}
-          accuracyM={accuracyM}
-          distanceToKaabaKm={distanceToKaabaKm}
-        />
-      )}
-
+    <View style={{ flex: 1, gap: spacing.sm }}>
       <View
         style={{
-          position: 'absolute',
-          top: spacing.md,
-          right: spacing.md,
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          gap: spacing.sm,
+          flex: 1,
+          borderRadius: radius.xl,
+          overflow: 'hidden',
+          borderWidth: 1,
+          borderColor: theme.colors.border,
         }}>
-        <View style={{ gap: spacing.sm }}>
+        {NATIVE_MAPS_AVAILABLE ? (
+          <NativeQiblaMap
+            controlsRef={controlsRef}
+            onNorthAngle={setNorthAngle}
+            lat={lat}
+            lon={lon}
+            heading={heading}
+            accuracyM={accuracyM}
+            distanceToKaabaKm={distanceToKaabaKm}
+          />
+        ) : (
+          <OsmQiblaMap
+            controlsRef={controlsRef}
+            onNorthAngle={setNorthAngle}
+            lat={lat}
+            lon={lon}
+            heading={heading}
+            accuracyM={accuracyM}
+            distanceToKaabaKm={distanceToKaabaKm}
+          />
+        )}
+
+        <View
+          style={{
+            position: 'absolute',
+            top: spacing.md,
+            right: spacing.md,
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+          }}>
+          <IconButton
+            name="plus-circle"
+            accessibilityLabel={t('qibla.zoomIn')}
+            onPress={() => controlsRef.current?.zoomBy(1)}
+            style={controlStyle}
+          />
+          <IconButton
+            name="minus-circle"
+            accessibilityLabel={t('qibla.zoomOut')}
+            onPress={() => controlsRef.current?.zoomBy(-1)}
+            style={controlStyle}
+          />
+          <Divider inset={spacing.sm} />
           <IconButton
             name="arrow-clockwise"
             accessibilityLabel={t('qibla.rotateLeft')}
@@ -134,38 +155,23 @@ export function QiblaMap({
             onPress={() => controlsRef.current?.rotateBy(ROTATE_STEP_DEGREES)}
             style={controlStyle}
           />
-        </View>
-        <View style={{ gap: spacing.sm }}>
+          <Divider inset={spacing.sm} />
           <IconButton
-            name="plus-circle"
-            accessibilityLabel={t('qibla.zoomIn')}
-            onPress={() => controlsRef.current?.zoomBy(1)}
-            style={controlStyle}
-          />
-          <IconButton
-            name="minus-circle"
-            accessibilityLabel={t('qibla.zoomOut')}
-            onPress={() => controlsRef.current?.zoomBy(-1)}
-            style={controlStyle}
-          />
-          <IconButton
-            name="navigation-arrow"
+            name="compass"
             accessibilityLabel={t('qibla.recenterMap')}
             onPress={() => controlsRef.current?.recenter()}
             style={controlStyle}
+            iconStyle={{ transform: [{ rotate: `${northAngle - COMPASS_NEEDLE_DEGREES}deg` }] }}
           />
         </View>
       </View>
 
       <View
         style={{
-          position: 'absolute',
-          bottom: spacing.md,
-          left: spacing.md,
-          right: spacing.md,
           backgroundColor: theme.colors.surface,
           borderRadius: radius.md,
-          padding: spacing.md,
+          paddingVertical: spacing.sm,
+          paddingHorizontal: spacing.md,
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.sm,
@@ -185,6 +191,7 @@ export function QiblaMap({
 
 function NativeQiblaMap({
   controlsRef,
+  onNorthAngle,
   lat,
   lon,
   heading,
@@ -230,11 +237,13 @@ function NativeQiblaMap({
             const heading = from - degrees;
             rotateTarget.current = { heading, until: now + CAMERA_ANIMATION_MS };
             map.animateCamera({ heading }, { duration: CAMERA_ANIMATION_MS });
+            onNorthAngle(-heading);
           })
           .catch(() => {});
       },
       recenter: () => {
         rotateTarget.current = null;
+        onNorthAngle(0);
         mapRef.current?.animateCamera(
           {
             center: { latitude: lat, longitude: lon },
@@ -246,7 +255,7 @@ function NativeQiblaMap({
         );
       },
     }),
-    [lat, lon],
+    [lat, lon, onNorthAngle],
   );
 
   return (
@@ -265,6 +274,14 @@ function NativeQiblaMap({
           .then((camera) => {
             homeAltitude.current = camera.altitude ?? null;
           })
+          .catch(() => {});
+      }}
+      onRegionChangeComplete={() => {
+        const pending = rotateTarget.current;
+        if (pending && pending.until > Date.now()) return;
+        mapRef.current
+          ?.getCamera()
+          .then((camera) => onNorthAngle(-camera.heading))
           .catch(() => {});
       }}
       mapType="mutedStandard"
@@ -326,6 +343,7 @@ function NativeQiblaMap({
 
 function OsmQiblaMap({
   controlsRef,
+  onNorthAngle,
   lat,
   lon,
   heading,
@@ -471,6 +489,9 @@ function OsmQiblaMap({
       onReady={() => {
         pushUser();
         pushCone();
+      }}
+      onMessage={(message) => {
+        if (message.startsWith(NORTH_MESSAGE)) onNorthAngle(Number(message.slice(NORTH_MESSAGE.length)));
       }}
       fallbackMessage={t('qibla.theSystemClosedThe2')}
     />

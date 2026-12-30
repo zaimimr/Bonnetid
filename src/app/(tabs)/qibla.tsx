@@ -2,7 +2,7 @@ import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Icon, type IconName } from '@/components/icons';
-import { CompassAccuracyNotice } from '@/components/qibla/CompassAccuracyNotice';
+import { CompassAccuracyNotice, CompassWaitingNotice } from '@/components/qibla/CompassAccuracyNotice';
 import { QiblaAr } from '@/components/qibla/QiblaAr';
 import { QiblaCompass } from '@/components/qibla/QiblaCompass';
 import { QiblaHaramNotice } from '@/components/qibla/QiblaHaramNotice';
@@ -103,13 +103,7 @@ export default function QiblaScreen() {
                     accuracyM={coords.accuracyM}
                   />
                   {heading == null ? (
-                    <AppText
-                      size="sm"
-                      tone="notice"
-                      align="center"
-                      style={{ marginTop: spacing.lg }}>
-                      {t('qibla.waitingForTheCompass')}
-                    </AppText>
+                    <CompassWaitingNotice />
                   ) : compassInaccurate ? (
                     <CompassAccuracyNotice />
                   ) : null}

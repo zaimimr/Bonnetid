@@ -1,3 +1,5 @@
+export const NORTH_MESSAGE = 'north:';
+
 export const ROTATE_MAP_OPTIONS = `{
     attributionControl: false,
     dragging: false,
@@ -38,6 +40,7 @@ export const ROTATE_SCRIPT = `
   function enableRotation(map, home) {
     var el = map.getContainer();
     var rotation = 0;
+    var posted = 0;
     var gesture = null;
     var ROTATE_AFTER_DEGREES = 8;
 
@@ -54,6 +57,11 @@ export const ROTATE_SCRIPT = `
       el.style.transition = animated ? 'transform 250ms ease' : 'none';
       el.style.transform = 'rotate(' + rotation + 'deg)';
       document.documentElement.style.setProperty('--map-rotation', rotation + 'deg');
+      var north = Math.round(rotation);
+      if (north !== posted && window.ReactNativeWebView) {
+        posted = north;
+        window.ReactNativeWebView.postMessage('${NORTH_MESSAGE}' + north);
+      }
     }
 
     function toContainer(sx, sy, degrees) {
