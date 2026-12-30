@@ -58,7 +58,7 @@ import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@
 import { buildPrayerShareText, prayerToShare } from '@/lib/prayerShare';
 import { track, trackError } from '@/lib/telemetry';
 import { carriedPrayer, statusOf } from '@/lib/prayerLog';
-import { isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
+import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
 import { useHomeEdit } from '@/store/homeEdit';
 import { usePrayerLog } from '@/store/prayerLog';
@@ -147,11 +147,12 @@ export default function HomeScreen() {
     jummahTimes,
     now,
   );
+  const shownJummah = isoDateIsFriday(todayIso) ? jummahTimes : [];
   const stale = shownMosqueTimesStale(
     {
       jamat: mosque != null && mosqueInLocation ? todayJamat : null,
       hasJamatTimes: Object.values(jamatTimes).some(Boolean),
-      jummah: mosque != null && mosqueInLocation ? jummahTimes : [],
+      jummah: mosque != null && mosqueInLocation ? shownJummah : [],
     },
     now,
   );
@@ -294,7 +295,7 @@ export default function HomeScreen() {
               : t('home.theMosqueIsIn', { name: mosque?.name ?? t('common.theMosque') })
           }
           jamatTimes={jamatTimes}
-          jummah={jummahTimes}
+          jummah={shownJummah}
           jamatStale={stale.jamat}
           jummahStale={stale.jummah}
           onPressMosque={() => {
