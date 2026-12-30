@@ -27,7 +27,14 @@ export type NextPrayerHeroProps = {
   gregorianText: string;
   onPressDate?: () => void;
   onShare?: () => void;
+  mark?: HeroMark | null;
 };
+
+export type HeroMark = { prayed: boolean; label: string; onPress: () => void };
+
+const TOUCH_TARGET = 44;
+const SHARE_ICON_SIZE = 18;
+const MARK_ICON_SIZE = 20;
 
 export function NextPrayerHero({
   nextPrayer,
@@ -37,15 +44,18 @@ export function NextPrayerHero({
   gregorianText,
   onPressDate,
   onShare,
+  mark,
 }: NextPrayerHeroProps) {
   const theme = useTheme();
 
   return (
-    <Card rounded="xl" padding="xl" elevated>
+    <Card rounded="xl" padding="xl">
       {eidPrayer ? (
         <EidPrayerBlock prayer={eidPrayer} now={now} />
       ) : (
-        nextPrayer && <NextPrayerBlock nextPrayer={nextPrayer} now={now} onShare={onShare} />
+        nextPrayer && (
+          <NextPrayerBlock nextPrayer={nextPrayer} now={now} onShare={onShare} mark={mark} />
+        )
       )}
       <Pressable
         onPress={onPressDate}
@@ -82,10 +92,12 @@ function NextPrayerBlock({
   nextPrayer,
   now,
   onShare,
+  mark,
 }: {
   nextPrayer: NextPrayerResult;
   now: Date;
   onShare?: () => void;
+  mark?: HeroMark | null;
 }) {
   const theme = useTheme();
   const clock = useClock();
@@ -107,11 +119,11 @@ function NextPrayerBlock({
         {onShare && (
           <Pressable
             onPress={onShare}
-            hitSlop={hitSlop}
+            hitSlop={(TOUCH_TARGET - SHARE_ICON_SIZE) / 2}
             accessibilityRole="button"
             accessibilityLabel={t('prayer.share.action')}
             style={({ pressed }) => pressed && { opacity: opacity.pressed }}>
-            <Icon name="paper-plane-tilt" size={18} color={theme.colors.textMuted} style={mirrored} />
+            <Icon name="paper-plane-tilt" size={SHARE_ICON_SIZE} color={theme.colors.textMuted} style={mirrored} />
           </Pressable>
         )}
       </View>
@@ -135,11 +147,34 @@ function NextPrayerBlock({
           {clock(current ? current.time : nextPrayer.next.time)}
         </AppText>
       </View>
-      <AppText size="sm" weight="medium" tone="textSecondary" tabular>
-        {countdownLabel
-          ? t('prayer.in2', { countdownLabel, value: formatCountdown(remaining) })
-          : inCountdown(formatCountdown(remaining))}
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <AppText size="sm" weight="medium" tone="textSecondary" tabular style={{ flex: 1 }}>
+          {countdownLabel
+            ? t('prayer.in2', { countdownLabel, value: formatCountdown(remaining) })
+            : inCountdown(formatCountdown(remaining))}
+        </AppText>
+        {mark && (
+          <Pressable
+            onPress={mark.onPress}
+            hitSlop={(TOUCH_TARGET - MARK_ICON_SIZE) / 2}
+            accessibilityRole="button"
+            accessibilityLabel={`${mark.label}, ${mark.prayed ? t('prayer.prayed') : t('prayer.notPrayed')}`}
+            style={({ pressed }) => [
+              { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+              pressed && { opacity: opacity.pressed },
+            ]}>
+            <Icon
+              name={mark.prayed ? 'check-circle' : 'circle'}
+              weight={mark.prayed ? 'fill' : 'regular'}
+              size={MARK_ICON_SIZE}
+              color={mark.prayed ? theme.colors.primary : theme.colors.textMuted}
+            />
+            <AppText size="sm" weight="medium" tone={mark.prayed ? 'primary' : 'textSecondary'}>
+              {t('prayer.prayed')}
+            </AppText>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }

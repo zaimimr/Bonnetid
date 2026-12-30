@@ -16,11 +16,11 @@ export const PREVIOUS_DEFAULT_SHORTCUTS: FeatureId[] = ['jumuah', 'tasbih', 'dua
 export const HOME_BLOCK_IDS = [
   'next-prayer',
   'shortcuts',
-  'after-prayer',
   'announcement',
   'season',
   'night',
   'prayer-times',
+  'after-prayer',
   'fasting',
   'extra-times',
   'special-days',
@@ -109,6 +109,19 @@ export function setHomeBlockVisible(
   return layout.map((block) => (block.id === id ? { ...block, visible } : block));
 }
 
+export function keepAfterPrayerBelow(ids: HomeBlockId[]): HomeBlockId[] {
+  const card = ids.indexOf('after-prayer');
+  const times = ids.indexOf('prayer-times');
+  if (card < 0 || times < 0 || card > times) return ids;
+  const rest = ids.filter((id): boolean => id !== 'after-prayer');
+  rest.splice(rest.indexOf('prayer-times') + 1, 0, 'after-prayer');
+  return rest;
+}
+
+export function shownHomeBlocks(layout: HomeBlock[]): HomeBlockId[] {
+  return keepAfterPrayerBelow(layout.filter((block) => block.visible).map((block) => block.id));
+}
+
 export type MoveOffset = -1 | 1;
 
 export function moveSlot<T>(slots: T[], id: T, offset: MoveOffset): T[] {
@@ -121,9 +134,11 @@ export function moveSlot<T>(slots: T[], id: T, offset: MoveOffset): T[] {
 }
 
 export function moveHomeBlock(layout: HomeBlock[], id: HomeBlockId, offset: MoveOffset): HomeBlock[] {
-  const shown = layout.filter((block) => block.visible).map((block) => block.id);
-  const moved = moveSlot(shown, id, offset);
-  return moved === shown ? layout : orderHomeBlocks(layout, moved);
+  const shown = shownHomeBlocks(layout);
+  const pushesCard = id === 'prayer-times' && offset === 1 && shown[shown.indexOf(id) + 1] === 'after-prayer';
+  const stepped = moveSlot(shown, id, offset);
+  const moved = keepAfterPrayerBelow(pushesCard ? moveSlot(stepped, id, offset) : stepped);
+  return moved.join() === shown.join() ? layout : orderHomeBlocks(layout, moved);
 }
 
 export type Customization = {
@@ -139,7 +154,7 @@ export const DEFAULT_CUSTOMIZATION: Customization = {
 };
 
 function shownBlocks(layout: HomeBlock[]): string {
-  return layout.filter((block) => block.visible).map((block) => block.id).join(',');
+  return shownHomeBlocks(layout).join(',');
 }
 
 export function customizationChanges(before: Customization, after: Customization) {

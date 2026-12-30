@@ -115,5 +115,7 @@
   "notification": "Njoftim",
   "bellModeSound": "Tingull",
   "bellModeSilent": "Pa zë",
-  "rowHint": "Hap zgjedhjet për faljen dhe njoftimin"
+  "rowHint": "Hap zgjedhjet për faljen dhe njoftimin",
+  "notPrayed": "Nuk u fal",
+  "yesterdayLabel": "{{label}} dje"
 }

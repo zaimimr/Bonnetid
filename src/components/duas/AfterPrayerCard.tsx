@@ -14,5 +14,5 @@ export function AfterPrayerCard({ now, schedule }: { now: Date; schedule: Prayer
 
   if (!duasEnabled || !category) return null;
 
-  return <FeaturedCategoryCard category={category} />;
+  return <FeaturedCategoryCard category={category} compact />;
 }

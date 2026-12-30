@@ -10,7 +10,7 @@ import { usePrayerMark } from '@/hooks/usePrayerMark';
 import { useTheme } from '@/theme';
 import { osloTimeToLocalClock } from '@/lib/time';
 import { opacity, radius, spacing } from '@/theme/tokens';
-import { statusOf, type CarriedPrayer } from '@/lib/prayerLog';
+import { prayerRowMark } from '@/lib/prayerLog';
 import { lowSunPrayers, type NightKind } from '@/lib/lowSun';
 import type { JamatTimes, PrayerEntry, PrayerName } from '@/lib/prayerSchedule';
 import type { MosqueJummah } from '@/api/types';
@@ -39,7 +39,6 @@ export type PrayerTimesCardProps = {
   jamatStale?: boolean;
   jummahStale?: boolean;
   statusDate?: string;
-  carried?: CarriedPrayer | null;
   now?: Date;
   nightKind?: NightKind;
   onPressMosque?: () => void;
@@ -64,7 +63,6 @@ export function PrayerTimesCard({
   jamatStale = false,
   jummahStale = false,
   statusDate,
-  carried,
   now,
   nightKind = 'normal',
   onPressMosque,
@@ -102,12 +100,8 @@ export function PrayerTimesCard({
   const rowPadding = tight ? spacing.sm : spacing.md;
   const clock = useClock();
   const rows = schedule.map((entry) => {
-    const isCarried = carried != null && carried.name === entry.name;
-    const markDate = isCarried ? carried.isoDate : statusDate;
-    const status = markDate ? statusOf(log, markDate, entry.name) : null;
-    const started =
-      isCarried || (entry.isPrayer && (now ? entry.date.getTime() <= now.getTime() : false));
-    const markable = showStatus && started && markDate != null;
+    const mark = prayerRowMark(log, statusDate, entry, now);
+    const markable = showStatus && mark.markable;
     const bell =
       onOpenNotificationSettings != null && entry.isPrayer && entry.name !== 'fajr_endtime'
         ? {
@@ -121,10 +115,10 @@ export function PrayerTimesCard({
             onOpenSettings: onOpenNotificationSettings,
           }
         : undefined;
-    return { entry, prayed: showStatus && status === 'prayed', markable, markDate, bell };
+    return { entry, prayed: showStatus && mark.prayed, markable, bell };
   });
   const open = rows.find((row) => row.entry.name === openName);
-  const openMarkDate = open?.markable ? open.markDate : undefined;
+  const openMarkDate = open?.markable ? statusDate : undefined;
   const leadingSize = stacked ? glyphSize(LEADING_SIZE, scale) : LEADING_SIZE;
   const showBadge =
     stacked ||
@@ -169,7 +163,7 @@ export function PrayerTimesCard({
           isHighlighted ? NOW : null,
           clock(entry.time),
           hasJamat && jamatTime ? `${JAMAAT} ${clock(jamatTime)}` : null,
-          prayed ? t('prayer.prayed') : null,
+          prayed ? t('prayer.prayed') : markable ? t('prayer.notPrayed') : null,
         ]
           .filter(Boolean)
           .join(', ');

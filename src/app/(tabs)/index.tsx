@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Share, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import { NextPrayerHero } from '@/components/prayer/NextPrayerHero';
 import { IrnSourceLine } from '@/components/prayer/IrnSourceLine';
 import { JamatCheckedRow } from '@/components/prayer/JamatCheckedRow';
 import { ExtraTimesTodayCard } from '@/components/prayer/ExtraTimesTodayCard';
+import { PrayerRowSheet } from '@/components/prayer/PrayerRowSheet';
 import { PrayerTimesCard } from '@/components/prayer/PrayerTimesCard';
 import { nightKind } from '@/lib/lowSun';
 import { EventCard } from '@/components/calendar/EventCard';
@@ -44,7 +45,7 @@ import { useMosquePresence } from '@/hooks/useMosquePresence';
 import { useNow } from '@/hooks/useNow';
 import { useTimezoneNote } from '@/hooks/useTimezoneNote';
 import { useVerticalFold } from '@/hooks/useWindowGeometry';
-import { ASIDE_HOME_BLOCKS, type HomeBlockId } from '@/lib/customization';
+import { ASIDE_HOME_BLOCKS, shownHomeBlocks, type HomeBlockId } from '@/lib/customization';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { zoneFor } from '@/hooks/usePrayerMonth';
 import { useRefresh } from '@/hooks/useRefresh';
@@ -56,13 +57,17 @@ import { jummahSlotFor } from '@/lib/jummah';
 import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@/lib/prayerSchedule';
 import { buildPrayerShareText, prayerToShare } from '@/lib/prayerShare';
 import { track, trackError } from '@/lib/telemetry';
-import { carriedPrayer } from '@/lib/prayerLog';
+import { carriedPrayer, statusOf } from '@/lib/prayerLog';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
 import { useHomeEdit } from '@/store/homeEdit';
+import { usePrayerLog } from '@/store/prayerLog';
+import { usePrayerMark } from '@/hooks/usePrayerMark';
 import {
   useActiveLocation,
   useActiveMosque,
+  useExemptMode,
+  usePrayerTrackerEnabled,
   useSettings,
   useUnreadAnnouncement,
 } from '@/store/settings';
@@ -152,6 +157,16 @@ export default function HomeScreen() {
     now,
   );
 
+  const trackerEnabled = usePrayerTrackerEnabled();
+  const exempt = useExemptMode();
+  const prayerLog = usePrayerLog((state) => state.log);
+  const markPrayer = usePrayerMark();
+  const [carriedOpen, setCarriedOpen] = useState(false);
+  const carried =
+    trackerEnabled && !exempt ? carriedPrayer(nextPrayer?.current, todaySchedule, todayIso) : null;
+  const carriedPrayed = carried != null && statusOf(prayerLog, carried.isoDate, carried.name) === 'prayed';
+  const carriedLabel = carried ? t('prayer.yesterdayLabel', { label: carried.label }) : '';
+
   const sharing = useRef(false);
   const sharePrayer = async () => {
     if (!nextPrayer || sharing.current) return;
@@ -206,6 +221,11 @@ export default function HomeScreen() {
               router.push({ pathname: '/day/[date]', params: { date: todayIso } })
             }
             onShare={editing ? undefined : sharePrayer}
+            mark={
+              carried && !editing
+                ? { prayed: carriedPrayed, label: carriedLabel, onPress: () => setCarriedOpen(true) }
+                : null
+            }
           />
         )}
         <EidNearbyCard mosques={eidPrayers.nearby} />
@@ -291,7 +311,6 @@ export default function HomeScreen() {
                 }
           }
           statusDate={todayIso}
-          carried={carriedPrayer(nextPrayer?.current, todaySchedule, todayIso)}
           nightKind={calculated ? 'normal' : nightKind(location.lat, todayIso)}
           now={now}
         />
@@ -348,7 +367,7 @@ export default function HomeScreen() {
 
   const render = (ids: HomeBlockId[]) =>
     ids.map((id) => <Fragment key={id}>{blocks[id]}</Fragment>);
-  const shown = homeLayout.filter((block) => block.visible).map((block) => block.id);
+  const shown = shownHomeBlocks(homeLayout);
   const main = fold && !editing ? shown.filter((id) => !ASIDE_HOME_BLOCKS.includes(id)) : shown;
   const aside = fold && !editing ? shown.filter((id) => ASIDE_HOME_BLOCKS.includes(id)) : [];
 
@@ -399,6 +418,17 @@ export default function HomeScreen() {
             </View>
           </Animated.View>
         </GestureDetector>
+      )}
+      {carried && carriedOpen && (
+        <PrayerRowSheet
+          label={carriedLabel}
+          time={carried.time}
+          onClose={() => setCarriedOpen(false)}
+          prayed={{
+            value: carriedPrayed,
+            onChange: (value) => markPrayer(carried.isoDate, carried.name, value ? 'prayed' : null),
+          }}
+        />
       )}
     </Screen>
   );

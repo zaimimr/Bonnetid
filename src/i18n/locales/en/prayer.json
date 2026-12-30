@@ -115,5 +115,7 @@
   "notification": "Notification",
   "bellModeSound": "Sound",
   "bellModeSilent": "Silent",
-  "rowHint": "Opens options for prayed and notification"
+  "rowHint": "Opens options for prayed and notification",
+  "notPrayed": "Not prayed",
+  "yesterdayLabel": "Yesterday's {{label}}"
 }

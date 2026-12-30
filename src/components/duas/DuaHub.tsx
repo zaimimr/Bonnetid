@@ -29,17 +29,34 @@ import { useActiveLocation } from '@/store/settings';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 
-export function FeaturedCategoryCard({ category }: { category: DuaCategory }) {
+const FEATURED_HEIGHT = 132;
+const FEATURED_COMPACT_HEIGHT = 88;
+
+export function FeaturedCategoryCard({
+  category,
+  compact = false,
+}: {
+  category: DuaCategory;
+  compact?: boolean;
+}) {
   const router = useRouter();
-  const preview = duasIn(category.id)[0];
+  const preview = compact ? undefined : duasIn(category.id)[0];
+  const height = compact ? FEATURED_COMPACT_HEIGHT : FEATURED_HEIGHT;
   return (
     <Card
       rounded="xl"
-      elevated
+      elevated={!compact}
+      accessibilityLabel={`${t('duas.now')}, ${category.title}`}
       style={{ padding: 0, overflow: 'hidden' }}
       onPress={() => router.push({ pathname: '/duas', params: { category: category.id } })}>
-      <View style={{ height: 132, padding: spacing.lg, gap: spacing.xxs }}>
-        <DuaArt id={category.id} height={132} />
+      <View
+        style={{
+          minHeight: height,
+          padding: spacing.lg,
+          gap: spacing.xxs,
+          justifyContent: compact ? 'center' : 'flex-start',
+        }}>
+        <DuaArt id={category.id} height={height} />
         <AppText size="sm" tone="textMuted">
           {t('duas.now')}
         </AppText>

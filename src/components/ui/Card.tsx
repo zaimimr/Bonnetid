@@ -9,6 +9,7 @@ export type CardProps = PropsWithChildren<{
   padding?: SpacingToken;
   rounded?: RadiusToken;
   elevated?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }>;
 
@@ -18,6 +19,7 @@ export function Card({
   padding = 'lg',
   rounded = 'lg',
   elevated = false,
+  accessibilityLabel,
   style,
 }: CardProps) {
   const theme = useTheme();
@@ -42,7 +44,12 @@ export function Card({
 
   if (onPress) {
     return (
-      <PressableScale onPress={onPress} style={[base, shadow, style]}>
+      <PressableScale
+        onPress={onPress}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={[base, shadow, style]}>
         {children}
       </PressableScale>
     );

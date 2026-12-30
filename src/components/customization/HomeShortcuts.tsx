@@ -46,6 +46,7 @@ export function HomeShortcuts({ editing = false }: { editing?: boolean }) {
                 track('home_shortcut_opened', { feature: id });
                 router.push(feature.href);
               }}
+              accessibilityLabel={feature.title}
               style={TILE}>
               <Icon name={feature.icon} size={24} color={theme.colors.primary} />
               <AppText size="xs" weight="medium" align="center" numberOfLines={1}>

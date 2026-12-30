@@ -115,5 +115,7 @@
   "notification": "اطلاع",
   "bellModeSound": "آواز",
   "bellModeSilent": "خاموش",
-  "rowHint": "نماز کے نشان اور اطلاع کے اختیارات کھولتا ہے"
+  "rowHint": "نماز کے نشان اور اطلاع کے اختیارات کھولتا ہے",
+  "notPrayed": "ادا نہیں کی",
+  "yesterdayLabel": "گزشتہ کل کی {{label}}"
 }

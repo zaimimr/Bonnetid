@@ -115,5 +115,7 @@
   "notification": "Ogeysiis",
   "bellModeSound": "Cod",
   "bellModeSilent": "Aamusan",
-  "rowHint": "Wuxuu furaa doorashooyinka tukashada iyo ogeysiiska"
+  "rowHint": "Wuxuu furaa doorashooyinka tukashada iyo ogeysiiska",
+  "notPrayed": "Ma tukan",
+  "yesterdayLabel": "{{label}} shalay"
 }

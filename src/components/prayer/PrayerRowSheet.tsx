@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { AppText, SegmentedControl, Sheet, Toggle } from '@/components/ui';
+import { useClock } from '@/hooks/useClock';
 import { t } from '@/lib/i18n';
 import type { BellMode } from '@/lib/prayerBell';
 import { track } from '@/lib/telemetry';
@@ -9,12 +10,14 @@ import { spacing } from '@/theme/tokens';
 
 export type PrayerRowSheetProps = {
   label: string;
+  time?: string;
   onClose: () => void;
   prayed?: { value: boolean; onChange: (value: boolean) => void };
   bell?: { prayer: NotifiablePrayer; mode: BellMode; onOpenSettings: () => void };
 };
 
-export function PrayerRowSheet({ label, onClose, prayed, bell }: PrayerRowSheetProps) {
+export function PrayerRowSheet({ label, time, onClose, prayed, bell }: PrayerRowSheetProps) {
+  const clock = useClock();
   const notificationsEnabled = useSettings((state) => state.notificationsEnabled);
   const setPrayerBell = useSettings((state) => state.setPrayerBell);
 
@@ -38,6 +41,16 @@ export function PrayerRowSheet({ label, onClose, prayed, bell }: PrayerRowSheetP
   return (
     <Sheet visible onClose={onClose} title={label}>
       <View style={{ gap: spacing.lg }}>
+        {time && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <AppText weight="medium" style={{ flex: 1 }}>
+              {t('prayer.adhan')}
+            </AppText>
+            <AppText weight="semibold" tabular>
+              {clock(time)}
+            </AppText>
+          </View>
+        )}
         {prayed && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <AppText weight="medium" style={{ flex: 1 }}>

@@ -115,5 +115,7 @@
   "notification": "Varsel",
   "bellModeSound": "Lyd",
   "bellModeSilent": "Stille",
-  "rowHint": "Åpner valg for bedt og varsel"
+  "rowHint": "Åpner valg for bedt og varsel",
+  "notPrayed": "Ikke bedt",
+  "yesterdayLabel": "{{label}} i går"
 }

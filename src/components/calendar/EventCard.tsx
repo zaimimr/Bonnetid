@@ -5,7 +5,8 @@ import { AppText, Card, mirrored } from '@/components/ui';
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 import type { HijriDay } from '@/api/types';
-import { formatHijri, monthName } from '@/lib/hijri';
+import { formatGregorianLong, formatHijri, monthName } from '@/lib/hijri';
+import { specialDayTitle } from '@/lib/specialDay';
 
 export type EventCardProps = {
   event: HijriDay;
@@ -15,9 +16,14 @@ export type EventCardProps = {
 export function EventCard({ event, onPress }: EventCardProps) {
   const theme = useTheme();
   const date = new Date(event.gregorian_date);
+  const title = specialDayTitle(event.special_date_name ?? '', event.hijri_date);
+  const hijri = formatHijri(event.hijri_date, event.hijri_month_text);
 
   return (
-    <Card rounded="xl" onPress={onPress}>
+    <Card
+      rounded="xl"
+      onPress={onPress}
+      accessibilityLabel={[title, formatGregorianLong(date), hijri].join(', ')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <View
           style={{
@@ -37,10 +43,10 @@ export function EventCard({ event, onPress }: EventCardProps) {
         </View>
         <View style={{ flex: 1, gap: spacing.xxs }}>
           <AppText size="sm" weight="semibold" numberOfLines={2}>
-            {event.special_date_name}
+            {title}
           </AppText>
           <AppText size="xs" tone="textMuted">
-            {formatHijri(event.hijri_date, event.hijri_month_text)}
+            {hijri}
           </AppText>
         </View>
         {onPress && <Icon name="caret-right" size={18} color={theme.colors.textMuted} style={mirrored} />}

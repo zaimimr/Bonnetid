@@ -9,12 +9,15 @@ import {
   moveSlot,
   DEFAULT_TAB_SLOTS,
   HOME_BLOCK_IDS,
+  keepAfterPrayerBelow,
   normalizeHomeLayout,
   normalizeSlots,
   orderHomeBlocks,
   setHomeBlockVisible,
+  shownHomeBlocks,
   toggleSlot,
   upgradeDefault,
+  type HomeBlockId,
 } from './customization.ts';
 
 test('normalizeSlots drops unknown and duplicate ids and caps length', () => {
@@ -103,7 +106,7 @@ test('moveHomeBlock moves past hidden blocks to the next shown one', () => {
   const down = moveHomeBlock(layout, 'next-prayer', 1);
   assert.deepEqual(
     down.filter((block) => block.visible).map((block) => block.id).slice(0, 2),
-    ['after-prayer', 'next-prayer'],
+    ['announcement', 'next-prayer'],
   );
   assert.equal(down.length, HOME_BLOCK_IDS.length);
   assert.equal(down.find((block) => block.id === 'shortcuts')?.visible, false);
@@ -114,6 +117,48 @@ test('moveHomeBlock leaves the layout alone at the ends and for hidden blocks', 
   assert.equal(moveHomeBlock(layout, 'next-prayer', -1), layout);
   assert.equal(moveHomeBlock(layout, 'special-days', 1), layout);
   assert.equal(moveHomeBlock(layout, 'shortcuts', 1), layout);
+});
+
+test('the after-prayer card never sits above the prayer times', () => {
+  assert.deepEqual(keepAfterPrayerBelow(['next-prayer', 'after-prayer', 'night', 'prayer-times', 'fasting']), [
+    'next-prayer',
+    'night',
+    'prayer-times',
+    'after-prayer',
+    'fasting',
+  ]);
+  const below: HomeBlockId[] = ['prayer-times', 'fasting', 'after-prayer'];
+  assert.equal(keepAfterPrayerBelow(below), below);
+  const without: HomeBlockId[] = ['after-prayer', 'next-prayer'];
+  assert.equal(keepAfterPrayerBelow(without), without);
+
+  const saved = normalizeHomeLayout([
+    { id: 'next-prayer', visible: true },
+    { id: 'shortcuts', visible: true },
+    { id: 'after-prayer', visible: true },
+    { id: 'announcement', visible: true },
+    { id: 'season', visible: true },
+    { id: 'night', visible: true },
+    { id: 'prayer-times', visible: true },
+    { id: 'fasting', visible: true },
+    { id: 'extra-times', visible: false },
+    { id: 'special-days', visible: true },
+  ]);
+  assert.deepEqual(shownHomeBlocks(saved), shownHomeBlocks(DEFAULT_HOME_LAYOUT));
+  assert.equal(customizationChanges(DEFAULT_CUSTOMIZATION, { ...DEFAULT_CUSTOMIZATION, homeLayout: saved }).any, false);
+});
+
+test('moving the prayer times down takes the after-prayer card along', () => {
+  const down = shownHomeBlocks(moveHomeBlock(DEFAULT_HOME_LAYOUT, 'prayer-times', 1));
+  const at = down.indexOf('prayer-times');
+  assert.deepEqual(down.slice(at - 1, at + 2), ['fasting', 'prayer-times', 'after-prayer']);
+  assert.equal(moveHomeBlock(DEFAULT_HOME_LAYOUT, 'after-prayer', -1), DEFAULT_HOME_LAYOUT);
+  const up = shownHomeBlocks(moveHomeBlock(DEFAULT_HOME_LAYOUT, 'fasting', -1));
+  assert.deepEqual(up.slice(up.indexOf('prayer-times'), up.indexOf('prayer-times') + 3), [
+    'prayer-times',
+    'fasting',
+    'after-prayer',
+  ]);
 });
 
 test('customizationChanges reports which part changed', () => {
@@ -167,6 +212,6 @@ test('a block that is new to a saved layout lands after the block it follows by 
     { id: 'night', visible: false },
   ];
   const ids = normalizeHomeLayout(saved).map((block) => block.id);
-  assert.deepEqual(ids.slice(0, 4), ['special-days', 'prayer-times', 'fasting', 'extra-times']);
+  assert.deepEqual(ids.slice(0, 4), ['special-days', 'prayer-times', 'after-prayer', 'fasting']);
   assert.equal(normalizeHomeLayout(saved).find((block) => block.id === 'fasting')?.visible, true);
 });

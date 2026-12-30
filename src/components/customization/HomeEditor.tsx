@@ -14,10 +14,12 @@ import {
   DEFAULT_SHORTCUTS,
   DEFAULT_TAB_SLOTS,
   HOME_BLOCK_IDS,
+  keepAfterPrayerBelow,
   LOCKED_HOME_BLOCKS,
   moveHomeBlock,
   orderHomeBlocks,
   setHomeBlockVisible,
+  shownHomeBlocks,
   type HomeBlock,
   type HomeBlockId,
 } from '@/lib/customization';
@@ -54,7 +56,7 @@ export function HomeEditor({
   const setShortcuts = useSettings((state) => state.setShortcuts);
   const setTabSlots = useSettings((state) => state.setTabSlots);
   const save = useSaveHomeLayout();
-  const shown = homeLayout.filter((block) => block.visible).map((block) => block.id);
+  const shown = shownHomeBlocks(homeLayout);
   const isDefault = !customizationChanges(DEFAULT_CUSTOMIZATION, { homeLayout, shortcuts, tabSlots }).any;
 
   const reset = () => {
@@ -80,7 +82,7 @@ export function HomeEditor({
         customHandle
         hapticsEnabled
         scrollableRef={scrollRef}
-        onDragEnd={({ data }) => save(orderHomeBlocks(homeLayout, data), 'drag')}
+        onDragEnd={({ data }) => save(orderHomeBlocks(homeLayout, keepAfterPrayerBelow(data)), 'drag')}
         renderItem={({ item, index }) => (
           <EditableBlock
             label={HOME_BLOCKS[item].label}

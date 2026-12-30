@@ -115,5 +115,7 @@
   "notification": "الإشعار",
   "bellModeSound": "صوت",
   "bellModeSilent": "صامت",
-  "rowHint": "يفتح خيارات تسجيل الصلاة والتنبيه"
+  "rowHint": "يفتح خيارات تسجيل الصلاة والتنبيه",
+  "notPrayed": "لم أصلِّ",
+  "yesterdayLabel": "{{label}} أمس"
 }

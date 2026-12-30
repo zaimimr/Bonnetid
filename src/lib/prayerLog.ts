@@ -185,7 +185,7 @@ export function trackerRowTappable(state: TrackerRowState, exemptDay: boolean): 
   return !exemptDay && state !== 'upcoming';
 }
 
-export type CarriedPrayer = { name: PrayerName; isoDate: string };
+export type CarriedPrayer = { name: PrayerName; isoDate: string; label: string; time: string };
 
 export function carriedPrayer(
   current: PrayerEntry | null | undefined,
@@ -193,7 +193,25 @@ export function carriedPrayer(
   todayIso: string,
 ): CarriedPrayer | null {
   if (!current || todaySchedule.includes(current)) return null;
-  return { name: current.name, isoDate: shiftIsoDate(todayIso, -1) };
+  return {
+    name: current.name,
+    isoDate: shiftIsoDate(todayIso, -1),
+    label: current.label,
+    time: current.time,
+  };
+}
+
+export type PrayerRowMark = { prayed: boolean; markable: boolean };
+
+export function prayerRowMark(
+  log: PrayerLog,
+  isoDate: string | null | undefined,
+  entry: PrayerEntry,
+  now: Date | null | undefined,
+): PrayerRowMark {
+  if (!isoDate || !now) return { prayed: false, markable: false };
+  const started = entry.isPrayer && entry.date.getTime() <= now.getTime();
+  return { prayed: statusOf(log, isoDate, entry.name) === 'prayed', markable: started };
 }
 
 function shiftIsoDate(isoDate: string, days: number): string {

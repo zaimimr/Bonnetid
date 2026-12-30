@@ -115,5 +115,7 @@
   "notification": "Bildirim",
   "bellModeSound": "Ses",
   "bellModeSilent": "Sessiz",
-  "rowHint": "Kılındı işareti ve bildirim seçeneklerini açar"
+  "rowHint": "Kılındı işareti ve bildirim seçeneklerini açar",
+  "notPrayed": "Kılınmadı",
+  "yesterdayLabel": "Dünkü {{label}}"
 }
