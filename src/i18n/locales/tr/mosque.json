@@ -23,6 +23,8 @@
   "announcement": "Duyuru",
   "myMosque": "Camim",
   "jumuah2": "Cuma {{jummahLabel}}",
+  "jamaatTimes": "Cemaat {{times}}",
+  "jamaatToday": "Bugün cemaat",
   "calculatedMessage": {
     "browse": "Cami listesi yalnızca Norveç içindir. Görmek için Ayarlar'dan Norveç saatine geçin.",
     "pick": "Camiler Norveç'tedir. Cami seçmek için Ayarlar'dan Norveç saatine geçin."

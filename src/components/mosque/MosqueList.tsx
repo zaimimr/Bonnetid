@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, TextInput, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { t } from '@/lib/i18n';
@@ -14,9 +14,9 @@ import {
   type MosqueViewMode,
 } from '@/components/mosque/MosqueListControls';
 import { MosqueMap, type MosqueMapPin } from '@/components/mosque/MosqueMap';
-import { AppText, EmptyState, ErrorState, Screen, Skeleton } from '@/components/ui';
+import { AppText, EmptyState, ErrorState, Screen, SegmentedControl, Skeleton } from '@/components/ui';
+import { useClock, useClockStyle } from '@/hooks/useClock';
 import { useEidPeriod } from '@/hooks/useEidPeriod';
-import { useFontScale } from '@/hooks/useFontScale';
 import { useDevicePosition } from '@/hooks/useNearestLocation';
 import { usePlaces } from '@/hooks/usePlaces';
 import { useRefresh } from '@/hooks/useRefresh';
@@ -25,7 +25,11 @@ import { isJummahStale } from '@/lib/dataStaleness';
 import { distanceKm } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
 import { placeSearchText } from '@/lib/places';
-import { mosqueHasJamatForDate, mosqueJummahForDate } from '@/lib/prayerSchedule';
+import {
+  mosqueFixedJamatTimes,
+  mosqueHasJamatForDate,
+  mosqueJummahForDate,
+} from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
 import { osloDateKey } from '@/lib/time';
 import { useTheme } from '@/theme';
@@ -59,7 +63,9 @@ export function MosqueList({
   const router = useRouter();
   const theme = useTheme();
   const coords = useUserCoords();
-  const { isStacked } = useFontScale();
+  const clock = useClock();
+  const twelveHour = useClockStyle() === '12';
+  const listRef = useRef<FlatList<MosqueWithDistance>>(null);
   const { data: mosques, isLoading, isError, refetch } = useMosques();
   const { places, byIso, selected: place } = usePlaces();
   const setPlaceIso = usePlaceFilter((state) => state.setPlaceIso);
@@ -119,6 +125,15 @@ export function MosqueList({
     () => inPlace.filter((mosque) => mosqueJummahForDate(mosque, undefined, today).length > 0).length,
     [inPlace, today],
   );
+
+  const toTop = () => listRef.current?.scrollToOffset({ offset: 0, animated: false });
+
+  const jamaatLabel = (mosque: Mosque) => {
+    const times = twelveHour ? null : mosqueFixedJamatTimes(mosque, undefined, today);
+    return times
+      ? t('mosque.jamaatTimes', { times: times.map((time) => clock(time)).join(' · ') })
+      : t('mosque.jamaatToday');
+  };
 
   const openMosque = (orgNr: string) =>
     router.push({ pathname: '/mosque/[orgNr]', params: { orgNr } });
@@ -208,8 +223,14 @@ export function MosqueList({
 
   return (
     <Screen padded={false} edges={[]} maxWidth={view === 'map' ? null : undefined}>
-      <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+      <View style={{ paddingTop: spacing.md, paddingBottom: spacing.md, gap: spacing.sm }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            paddingHorizontal: spacing.lg,
+          }}>
           <View
             style={{
               flex: 1,
@@ -246,14 +267,28 @@ export function MosqueList({
           <ModeToggle view={view} onChange={setView} />
         </View>
 
-        <View
-          style={{
-            flexDirection: isStacked ? 'column' : 'row',
-            alignItems: isStacked ? 'stretch' : 'center',
-            flexWrap: isStacked ? 'nowrap' : 'wrap',
-            columnGap: spacing.sm,
-            rowGap: spacing.sm,
-            paddingBottom: spacing.md,
+        <SegmentedControl
+          value={sort}
+          options={[
+            { value: 'distance', label: t('mosque.nearestMe') },
+            { value: 'name', label: t('mosque.nameAZ') },
+          ]}
+          onChange={(next) => {
+            setSort(next);
+            toTop();
+          }}
+          style={{ marginHorizontal: spacing.lg }}
+        />
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{
+            alignItems: 'center',
+            gap: spacing.sm,
+            paddingHorizontal: spacing.lg,
           }}>
           <PlaceFilterButton
             place={place}
@@ -261,45 +296,27 @@ export function MosqueList({
             onPress={openPlacePicker}
             onClear={clearPlace}
           />
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              columnGap: spacing.sm,
-              rowGap: spacing.sm,
-            }}>
-            <SortChip
-              label={t('mosque.nearestMe')}
-              icon="navigation-arrow"
-              active={sort === 'distance'}
-              onPress={() => setSort('distance')}
-            />
-            <SortChip
-              label={t('mosque.nameAZ')}
-              icon="text-aa"
-              active={sort === 'name'}
-              onPress={() => setSort('name')}
-            />
-            <SortChip
-              label={t('mosque.jumuah')}
-              icon="minbar"
-              active={jumuahOnly}
-              onPress={() => {
-                track('mosque_jumuah_filter', { on: !jumuahOnly });
-                setJumuahOnly(!jumuahOnly);
-              }}
-            />
-            <SortChip
-              label={t('mosque.jamaat')}
-              icon="users-three"
-              active={jamaatOnly}
-              onPress={() => {
-                track('mosque_jamaat_filter', { on: !jamaatOnly });
-                setJamaatOnly(!jamaatOnly);
-              }}
-            />
-          </View>
-        </View>
+          <SortChip
+            label={t('mosque.jumuah')}
+            icon="minbar"
+            active={jumuahOnly}
+            onPress={() => {
+              track('mosque_jumuah_filter', { on: !jumuahOnly });
+              setJumuahOnly(!jumuahOnly);
+              toTop();
+            }}
+          />
+          <SortChip
+            label={t('mosque.jamaat')}
+            icon="users-three"
+            active={jamaatOnly}
+            onPress={() => {
+              track('mosque_jamaat_filter', { on: !jamaatOnly });
+              setJamaatOnly(!jamaatOnly);
+              toTop();
+            }}
+          />
+        </ScrollView>
       </View>
 
       {isLoading && (
@@ -314,6 +331,7 @@ export function MosqueList({
 
       {!isLoading && !isError && view === 'list' && (
         <FlatList
+          ref={listRef}
           data={visible}
           keyExtractor={(item) => item.mosque.org_nr}
           keyboardDismissMode="on-drag"
@@ -354,6 +372,7 @@ export function MosqueList({
                 item.mosque.jamat,
                 openedAt,
               )}
+              jamaatLabel={jamaatOnly ? jamaatLabel(item.mosque) : undefined}
               place={place ? undefined : (item.mosque.post?.city ?? undefined)}
               selected={item.mosque.org_nr === selectedOrgNr}
               accessory={picking ? (item.mosque.org_nr === selectedOrgNr ? 'check' : 'none') : 'chevron'}

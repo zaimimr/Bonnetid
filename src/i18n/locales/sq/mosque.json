@@ -23,6 +23,8 @@
   "announcement": "Njoftim",
   "myMosque": "Xhamia ime",
   "jumuah2": "Jumuah {{jummahLabel}}",
+  "jamaatTimes": "Xhemati {{times}}",
+  "jamaatToday": "Xhemati sot",
   "calculatedMessage": {
     "browse": "Lista e xhamive mbulon Norvegjinë. Kalo në kohën norvegjeze te Cilësimet për ta parë.",
     "pick": "Xhamitë janë në Norvegji. Kalo në kohën norvegjeze te Cilësimet për të zgjedhur një xhami."

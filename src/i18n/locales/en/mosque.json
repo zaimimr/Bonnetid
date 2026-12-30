@@ -23,6 +23,8 @@
   "announcement": "Announcement",
   "myMosque": "My mosque",
   "jumuah2": "Jumuah {{jummahLabel}}",
+  "jamaatTimes": "Jamaat {{times}}",
+  "jamaatToday": "Jamaat today",
   "calculatedMessage": {
     "browse": "The mosque list covers Norway. Switch to Norwegian time in Settings to see it.",
     "pick": "The mosques are in Norway. Switch to Norwegian time in Settings to choose a mosque."

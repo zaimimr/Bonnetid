@@ -18,6 +18,7 @@ export type MosqueCardProps = {
   jummah?: MosqueJummah[];
   showMissingJummah?: boolean;
   jummahStale?: boolean;
+  jamaatLabel?: string;
   place?: string;
   selected?: boolean;
   accessory?: 'chevron' | 'check' | 'none';
@@ -31,6 +32,7 @@ export function MosqueCard({
   jummah = [],
   showMissingJummah = false,
   jummahStale = false,
+  jamaatLabel,
   place,
   selected,
   accessory = 'chevron',
@@ -76,6 +78,7 @@ export function MosqueCard({
                 variant={jummahStale ? 'neutral' : 'primary'}
               /> : null}
             {jummahStale && <Badge label={t('mosque.maybeOutdated')} variant="neutral" />}
+            {jamaatLabel ? <Badge label={jamaatLabel} variant="primary" /> : null}
           </View>
           {missingJummah ? (
             <AppText size="xs" tone="textMuted" style={{ marginTop: spacing.xxs }}>

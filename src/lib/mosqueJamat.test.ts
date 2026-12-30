@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type { Mosque, MosqueJamat } from '../api/types.ts';
 import {
   jamatTimesForDate,
+  mosqueFixedJamatTimes,
   mosqueHasJamatForDate,
   mosqueJamatForDate,
   mosqueJummahForDate,
@@ -192,4 +193,29 @@ test('mosqueHasJamatForDate prefers the fetched period over the cached one', () 
   const stale = listed(lastWeek);
   assert.equal(mosqueHasJamatForDate(stale, [thisWeek], '2026-10-25'), true);
   assert.equal(mosqueHasJamatForDate(stale, [lastWeek], '2026-10-25'), false);
+});
+
+test('mosqueFixedJamatTimes lists the five times only when all are fixed and valid today', () => {
+  const full = {
+    ...emptyPeriod,
+    fajr: '07:30',
+    duhr: '13:00',
+    asr: '13:40',
+    maghrib: '15:26',
+    isha: '18:15',
+  };
+  assert.deepEqual(mosqueFixedJamatTimes(listed(full), undefined, '2026-10-25'), [
+    '07:30',
+    '13:00',
+    '13:40',
+    '15:26',
+    '18:15',
+  ]);
+  assert.equal(
+    mosqueFixedJamatTimes(listed({ ...full, maghrib: null, maghrib_offset: 5 }), undefined, '2026-10-25'),
+    null,
+  );
+  assert.equal(mosqueFixedJamatTimes(listed({ ...full, isha: '00:00' }), undefined, '2026-10-25'), null);
+  assert.equal(mosqueFixedJamatTimes(listed(lastWeek), undefined, '2026-10-25'), null);
+  assert.equal(mosqueFixedJamatTimes(undefined, undefined, '2026-10-25'), null);
 });

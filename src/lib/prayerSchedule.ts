@@ -183,6 +183,18 @@ export function mosqueHasJamatForDate(
   );
 }
 
+export function mosqueFixedJamatTimes(
+  mosque: Pick<Mosque, 'jamat'> | undefined,
+  periods: MosqueJamat[] | undefined,
+  isoDate: string,
+): string[] | null {
+  const period =
+    findJamatPeriod(periods, isoDate) ?? findJamatPeriod(mosque?.jamat ? [mosque.jamat] : [], isoDate);
+  if (!period) return null;
+  const times = JAMAT_PRAYERS.map((prayer) => period[prayer]?.slice(0, 5));
+  return times.every((time): time is string => Boolean(time) && time !== '00:00') ? times : null;
+}
+
 export function adhanTimesFromSchedule(entries: PrayerEntry[]): AdhanTimes {
   const times: AdhanTimes = {};
   for (const entry of entries) {
