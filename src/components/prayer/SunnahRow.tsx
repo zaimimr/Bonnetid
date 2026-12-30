@@ -1,11 +1,14 @@
 import { Pressable, View } from 'react-native';
-import { Icon } from '@/components/icons';
+import * as Haptics from 'expo-haptics';
 import { AppText } from '@/components/ui';
+import { PrayerCheck } from '@/components/prayer/PrayerStatusControl';
 import { t } from '@/lib/i18n';
 import { SUNNAH_KINDS, sunnahMarked, type SunnahKind } from '@/lib/sunnahLog';
 import { useSunnahLog } from '@/store/sunnahLog';
 import { useTheme } from '@/theme';
 import { opacity, radius, spacing } from '@/theme/tokens';
+
+const CHIP_MARK_SIZE = 20;
 
 function labelOf(kind: SunnahKind): string {
   switch (kind) {
@@ -31,10 +34,6 @@ export function SunnahRow({ isoDate }: { isoDate: string }) {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: spacing.sm,
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.md,
-        borderTopWidth: 1,
-        borderTopColor: theme.colors.border,
       }}>
       {SUNNAH_KINDS.map((kind) => {
         const marked = sunnahMarked(days, isoDate, kind);
@@ -42,7 +41,10 @@ export function SunnahRow({ isoDate }: { isoDate: string }) {
         return (
           <Pressable
             key={kind}
-            onPress={() => toggle(isoDate, kind)}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              toggle(isoDate, kind);
+            }}
             accessibilityRole="checkbox"
             accessibilityLabel={label}
             accessibilityState={{ checked: marked }}
@@ -51,18 +53,21 @@ export function SunnahRow({ isoDate }: { isoDate: string }) {
                 minHeight: 44,
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: spacing.xs,
-                paddingHorizontal: spacing.md,
+                gap: spacing.sm,
+                paddingStart: spacing.md,
+                paddingEnd: spacing.lg,
                 borderRadius: radius.full,
-                backgroundColor: marked ? theme.colors.primarySoft : theme.colors.surfaceSunken,
+                borderWidth: 1,
+                borderColor: marked ? theme.colors.primary : theme.colors.border,
+                backgroundColor: marked ? theme.colors.primarySoft : theme.colors.surface,
               },
               pressed && { opacity: opacity.pressed },
             ]}>
-            {marked && <Icon name="check" size={14} color={theme.colors.onPrimarySoft} />}
+            <PrayerCheck marked={marked} size={CHIP_MARK_SIZE} />
             <AppText
               size="sm"
-              weight="medium"
-              tone={marked ? 'onPrimarySoft' : 'textSecondary'}
+              weight={marked ? 'semibold' : 'medium'}
+              tone={marked ? 'textPrimary' : 'textSecondary'}
               maxFontSizeMultiplier={1.4}>
               {label}
             </AppText>

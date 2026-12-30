@@ -162,6 +162,26 @@ export function isDue(cell: WeekCell): boolean {
   return cell.started && cell.status !== 'prayed' && cell.status !== 'exempt';
 }
 
+export type TrackerRowState = 'prayed' | 'open' | 'exempt' | 'upcoming';
+
+export function exemptOn(exemptSince: string | null, isoDate: string): boolean {
+  return exemptSince !== null && isoDate >= exemptSince;
+}
+
+export function trackerRowState(
+  status: PrayerStatus | null,
+  started: boolean,
+  exemptDay: boolean,
+): TrackerRowState {
+  if (status === 'prayed') return 'prayed';
+  if (exemptDay || status === 'exempt') return 'exempt';
+  return started ? 'open' : 'upcoming';
+}
+
+export function trackerRowTappable(state: TrackerRowState, exemptDay: boolean): boolean {
+  return !exemptDay && state !== 'upcoming';
+}
+
 function shiftIsoDate(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);

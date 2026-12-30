@@ -1,80 +1,39 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Icon } from '@/components/icons';
-import { t } from '@/lib/i18n';
-import { AppText } from '@/components/ui';
 import { useTheme } from '@/theme';
-import { hitSlop, opacity, radius, spacing } from '@/theme/tokens';
+import { radius } from '@/theme/tokens';
 
-export const STATUS_MARK_SIZE = 20;
+export const STATUS_MARK_SIZE = 28;
+const RING_WIDTH = 2;
 
-export type PrayerStatusMarkProps = {
-  label: string;
-};
-
-export function PrayerStatusMark({ label }: PrayerStatusMarkProps) {
-  const theme = useTheme();
-
-  return (
-    <Icon
-      name="check-circle"
-      weight="fill"
-      size={STATUS_MARK_SIZE}
-      color={theme.colors.primary}
-      accessibilityLabel={t('prayer.isMarkedAsPrayed', { label })}
-    />
-  );
-}
-
-export type PrayerActionButtonProps = {
-  label: string;
+export type PrayerCheckProps = {
   marked: boolean;
-  onPress: () => void;
+  size?: number;
+  muted?: boolean;
 };
 
-export function PrayerActionButton({ label, marked, onPress }: PrayerActionButtonProps) {
+export function PrayerCheck({ marked, size = STATUS_MARK_SIZE, muted = false }: PrayerCheckProps) {
   const theme = useTheme();
 
+  if (marked) {
+    return <Icon name="check-circle" weight="fill" size={size} color={theme.colors.primary} />;
+  }
+
   return (
-    <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
-      <Pressable
-        onPress={onPress}
-        hitSlop={hitSlop}
-        accessibilityRole="button"
-        accessibilityLabel={
-          marked
-            ? t('prayer.removeTheMarkFor', { label })
-            : t('prayer.markAsPrayed', { label })
-        }
-        style={({ pressed }) => [
-          {
-            minHeight: 44,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: spacing.xs,
-            paddingHorizontal: spacing.lg,
-            borderRadius: radius.md,
-            backgroundColor: marked ? theme.colors.surface : theme.colors.primary,
-            borderWidth: marked ? 1 : 0,
-            borderColor: theme.colors.borderStrong,
-          },
-          pressed && { opacity: opacity.pressed },
-        ]}>
-        <Icon
-          name={marked ? 'arrow-u-up-left' : 'check'}
-          size={18}
-          color={marked ? theme.colors.textSecondary : theme.colors.onPrimary}
-        />
-        <AppText
-          size="sm"
-          weight="semibold"
-          color={marked ? theme.colors.textSecondary : theme.colors.onPrimary}
-          maxFontSizeMultiplier={1.4}>
-          {marked
-            ? t('prayer.undo')
-            : t('prayer.prayed')}
-        </AppText>
-      </Pressable>
+    <View
+      style={{
+        width: size,
+        height: size,
+        padding: size / 12,
+      }}>
+      <View
+        style={{
+          flex: 1,
+          borderRadius: radius.full,
+          borderWidth: RING_WIDTH,
+          borderColor: muted ? theme.colors.border : theme.colors.borderStrong,
+        }}
+      />
     </View>
   );
 }

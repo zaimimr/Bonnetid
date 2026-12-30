@@ -8,6 +8,7 @@ import { opacity, radius, spacing } from '@/theme/tokens';
 
 const WEEKDAY_LABELS = t('prayer.weekdayLabels', { returnObjects: true });
 const DOT_SIZE = 9;
+const EXEMPT_DASH_HEIGHT = 3;
 
 export type WeekOverviewProps = {
   columns: WeekColumn[];
@@ -90,6 +91,20 @@ function Dot({ cell }: { cell: WeekCell }) {
   const theme = useTheme();
   const prayed = cell.status === 'prayed';
   const due = isDue(cell);
+
+  if (cell.status === 'exempt') {
+    return (
+      <View style={{ width: DOT_SIZE, height: DOT_SIZE, justifyContent: 'center' }}>
+        <View
+          style={{
+            height: EXEMPT_DASH_HEIGHT,
+            borderRadius: radius.full,
+            backgroundColor: theme.colors.borderStrong,
+          }}
+        />
+      </View>
+    );
+  }
 
   return (
     <View

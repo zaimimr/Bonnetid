@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   exemptMarks,
+  exemptOn,
   isDue,
   isMarked,
   mergePrayerLogs,
   parsePrayerLog,
   prayerLogKey,
   statusOf,
+  trackerRowState,
+  trackerRowTappable,
   weekColumns,
   type PrayerLog,
 } from './prayerLog.ts';
@@ -96,4 +99,32 @@ test('an exempt prayer is not missed, not marked and survives the stored log', (
 
 test('a status this version does not know is dropped, not kept as a mark', () => {
   assert.deepEqual(parsePrayerLog('{"2027-01-05|fajr":{"status":"later","at":1}}'), {});
+});
+
+test('a tracker row is prayed, open, exempt or upcoming', () => {
+  assert.equal(trackerRowState('prayed', true, false), 'prayed');
+  assert.equal(trackerRowState(null, true, false), 'open');
+  assert.equal(trackerRowState('skipped', true, false), 'open');
+  assert.equal(trackerRowState(null, false, false), 'upcoming');
+  assert.equal(trackerRowState('exempt', true, false), 'exempt');
+  assert.equal(trackerRowState(null, true, true), 'exempt');
+  assert.equal(trackerRowState(null, false, true), 'exempt');
+  assert.equal(trackerRowState('prayed', true, true), 'prayed');
+});
+
+test('one tap marks every started prayer except while exempt mode covers the day', () => {
+  assert.equal(trackerRowTappable('open', false), true);
+  assert.equal(trackerRowTappable('prayed', false), true);
+  assert.equal(trackerRowTappable('exempt', false), true);
+  assert.equal(trackerRowTappable('upcoming', false), false);
+  assert.equal(trackerRowTappable('open', true), false);
+  assert.equal(trackerRowTappable('prayed', true), false);
+  assert.equal(trackerRowTappable('exempt', true), false);
+});
+
+test('exempt mode covers the day it started and every day after', () => {
+  assert.equal(exemptOn(null, '2027-01-06'), false);
+  assert.equal(exemptOn('2027-01-06', '2027-01-05'), false);
+  assert.equal(exemptOn('2027-01-06', '2027-01-06'), true);
+  assert.equal(exemptOn('2027-01-06', '2027-01-09'), true);
 });
