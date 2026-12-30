@@ -31,7 +31,7 @@ export function SunnahRow({ isoDate }: { isoDate: string }) {
 
   return (
     <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-      <AppText size="sm" weight="medium" tone="textMuted" style={{ paddingStart: spacing.lg }}>
+      <AppText size="sm" weight="medium" tone="textMuted">
         {t('settings.trackOtherPrayers')}
       </AppText>
       {CHIP_ROWS.map((kinds) => (

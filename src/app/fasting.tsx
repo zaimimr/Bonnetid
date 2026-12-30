@@ -12,6 +12,7 @@ import {
   SectionHeader,
   Sheet,
 } from '@/components/ui';
+import { FastedTodayDone } from '@/components/season/FastedTodayDone';
 import { RamadanFastGrid } from '@/components/season/RamadanFastGrid';
 import { useNow } from '@/hooks/useNow';
 import { useRamadanFasts } from '@/hooks/useRamadanFasts';
@@ -35,6 +36,12 @@ const COUNT_WIDTH = 44;
 const STEP_FONT_SCALE = 1.2;
 const REMOVE_HIT_SIZE = 44;
 const REMOVE_ICON_SIZE = 16;
+
+function useLatched(value: boolean): boolean {
+  const [latched, setLatched] = useState(value);
+  if (value && !latched) setLatched(true);
+  return latched || value;
+}
 
 function longDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number);
@@ -62,8 +69,10 @@ export default function FastingScreen() {
         ? t('tracker.yesterday')
         : longDate(isoDate);
   const ramadanDays = fasts.days.map((day) => day.isoDate);
-  const canMakeUpToday =
-    owed > 0 && !hasMadeUpOn(kaza, fasts.todayIso) && !ramadanDays.includes(fasts.todayIso);
+  const madeUpToday = hasMadeUpOn(kaza, fasts.todayIso);
+  const canMakeUpToday = owed > 0 && !madeUpToday && !ramadanDays.includes(fasts.todayIso);
+  const showMadeUp = useLatched(kaza.madeUp.length > 0 || owed > 0);
+  const showBar = useLatched(canMakeUpToday);
   const madeUpDates = [...kaza.madeUp].reverse();
   const addable = recentDays(kaza, fasts.todayIso).filter((day) => !ramadanDays.includes(day));
 
@@ -77,7 +86,7 @@ export default function FastingScreen() {
       {fasts.days.length > 0 && (
         <>
           <SectionHeader title={t('tracker.ramadanYear', { year: fasts.hijriYear })} />
-          <Card rounded="xl" padding="md">
+          <Card rounded="xl" padding="md" style={{ paddingHorizontal: spacing.xl }}>
             <RamadanFastGrid days={fasts.days} todayIso={fasts.todayIso} />
           </Card>
         </>
@@ -120,7 +129,7 @@ export default function FastingScreen() {
         </View>
       </Card>
 
-      {(madeUpDates.length > 0 || owed > 0) && (
+      {showMadeUp && (
         <>
           <SectionHeader title={t('tracker.madeUp')} />
           <Card padding="sm" rounded="xl">
@@ -156,14 +165,18 @@ export default function FastingScreen() {
               </Fragment>
             ))}
             {owed > 0 && madeUpDates.length > 0 && <Divider />}
-            {owed > 0 && (
-              <ListRow
-                title={t('tracker.addDay')}
-                leading={<Icon name="plus-circle" size={20} color={theme.colors.primary} />}
-                onPress={() => setAdding(true)}
-                chevron
-                style={ROW}
-              />
+            {(owed > 0 || madeUpDates.length === 0) && (
+              <View
+                accessibilityState={{ disabled: owed <= 0 }}
+                style={{ opacity: owed > 0 ? 1 : opacity.disabled }}>
+                <ListRow
+                  title={t('tracker.addDay')}
+                  leading={<Icon name="plus-circle" size={20} color={theme.colors.primary} />}
+                  onPress={owed > 0 ? () => setAdding(true) : undefined}
+                  chevron
+                  style={ROW}
+                />
+              </View>
             )}
           </Card>
         </>
@@ -184,7 +197,7 @@ export default function FastingScreen() {
         ))}
       </Sheet>
     </Screen>
-      {canMakeUpToday && (
+      {showBar && (
         <View
           style={{
             paddingHorizontal: spacing.lg,
@@ -194,11 +207,16 @@ export default function FastingScreen() {
             borderTopWidth: 1,
             borderTopColor: theme.colors.border,
           }}>
-          <Button
-            label={t('tracker.fastedToday')}
-            fullWidth
-            onPress={() => madeUp(fasts.todayIso)}
-          />
+          {madeUpToday ? (
+            <FastedTodayDone />
+          ) : (
+            <Button
+              label={t('tracker.fastedToday')}
+              fullWidth
+              disabled={!canMakeUpToday}
+              onPress={() => madeUp(fasts.todayIso)}
+            />
+          )}
         </View>
       )}
     </View>

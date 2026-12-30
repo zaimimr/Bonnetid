@@ -102,7 +102,7 @@ export function QiblaCompass({
   }));
 
   return (
-    <View style={{ alignItems: 'center', gap: spacing.xl }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-evenly', alignItems: 'center', gap: spacing.xl }}>
       <View style={{ width: compassSize, height: compassSize + 20, alignItems: 'center' }}>
         <Icon
           name="caret-down"

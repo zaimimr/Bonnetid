@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon } from '@/components/icons';
 import { AppText } from './AppText';
 import { mirrored } from './rtl';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, spacing } from '@/theme/tokens';
+
+export const RowLabelContext = createContext<string | undefined>(undefined);
 
 export type ListRowProps = {
   title: string;
@@ -28,7 +30,7 @@ export function ListRow({
   const theme = useTheme();
 
   const content = (
-    <>
+    <RowLabelContext.Provider value={title}>
       {leading && <View style={{ marginEnd: spacing.md }}>{leading}</View>}
       <View style={{ flex: 1, gap: spacing.xxs }}>
         <AppText weight="medium" numberOfLines={2}>
@@ -53,7 +55,7 @@ export function ListRow({
           style={[{ marginStart: spacing.sm }, mirrored]}
         />
       )}
-    </>
+    </RowLabelContext.Provider>
   );
 
   const rowStyle: ViewStyle = {

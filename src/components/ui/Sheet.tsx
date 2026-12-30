@@ -7,6 +7,8 @@ import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 import { t } from '@/lib/i18n';
 
+const CLOSE_BUTTON_SIZE = 44;
+
 export type SheetProps = {
   visible: boolean;
   onClose: () => void;
@@ -42,9 +44,18 @@ export function Sheet({ visible, onClose, title, children, footer, backdropClose
             maxHeight: '85%',
           }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.md }}>
-            <AppText size="xl" weight="bold" heading style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>
-              {title}
-            </AppText>
+            <View
+              style={{
+                flexGrow: 1,
+                flexShrink: 1,
+                flexBasis: 0,
+                minHeight: CLOSE_BUTTON_SIZE,
+                justifyContent: 'center',
+              }}>
+              <AppText size="xl" weight="bold" heading>
+                {title}
+              </AppText>
+            </View>
             <IconButton name="x" accessibilityLabel={t('common.close')} onPress={onClose} />
           </View>
           <ScrollView bounces={false} keyboardShouldPersistTaps="handled">

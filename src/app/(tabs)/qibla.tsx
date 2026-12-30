@@ -33,6 +33,8 @@ import { t } from '@/lib/i18n';
 
 type QiblaView = 'compass' | 'map' | '3d';
 
+const CENTERED = { flexGrow: 1, justifyContent: 'center' } as const;
+
 export default function QiblaScreen() {
   const [isFocused, setIsFocused] = useState(true);
   const coords = usePreciseCoords(isFocused);
@@ -84,16 +86,16 @@ export default function QiblaScreen() {
 
           {view === 'compass' && !permissionDenied && (
             <ScrollView
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: 'center',
-                paddingBottom: spacing.lg,
-              }}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.lg }}
               showsVerticalScrollIndicator={false}>
               {insideHaram ? (
-                <QiblaHaramNotice distanceKm={kaabaDistance} />
+                <View style={CENTERED}>
+                  <QiblaHaramNotice distanceKm={kaabaDistance} />
+                </View>
               ) : headingUnusable ? (
-                <RotateNotice bearing={bearing} />
+                <View style={CENTERED}>
+                  <RotateNotice bearing={bearing} />
+                </View>
               ) : (
                 <>
                   <QiblaCompass
@@ -124,7 +126,7 @@ export default function QiblaScreen() {
           )}
 
           {view === 'map' && (
-            <PostHogMaskView style={{ flex: 1 }}>
+            <PostHogMaskView style={{ flex: 1, marginBottom: spacing.lg }}>
               <QiblaMap
                 lat={coords.lat}
                 lon={coords.lon}

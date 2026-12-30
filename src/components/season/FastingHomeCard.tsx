@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Icon } from '@/components/icons';
 import { AppText, Button, Card, mirrored } from '@/components/ui';
+import { FastedTodayDone } from '@/components/season/FastedTodayDone';
 import { FastedTodayRow } from '@/components/season/FastedTodayRow';
 import { useRamadanFasts } from '@/hooks/useRamadanFasts';
 import { fastingCard } from '@/lib/fastKaza';
@@ -14,7 +15,6 @@ import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 
 const UNDO_MS = 6000;
-const ACTION_HEIGHT = 44;
 
 export function FastingHomeCard({ now }: { now: Date }) {
   const theme = useTheme();
@@ -42,6 +42,7 @@ export function FastingHomeCard({ now }: { now: Date }) {
     <Card
       rounded="xl"
       padding="lg"
+      accessibilityLabel={`${t('tracker.fasting')}, ${owedText}`}
       onPress={() => {
         track('fasting_card_opened', { ramadan: card.kind === 'ramadan' });
         router.push('/fasting');
@@ -89,19 +90,7 @@ export function FastingHomeCard({ now }: { now: Date }) {
               }}
             />
           ) : card.madeUpToday ? (
-            <View
-              style={{
-                minHeight: ACTION_HEIGHT,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: spacing.sm,
-              }}>
-              <Icon name="check-circle" weight="fill" size={18} color={theme.colors.primary} />
-              <AppText weight="medium" tone="textSecondary">
-                {t('tracker.fastedTodayDone')}
-              </AppText>
-            </View>
+            <FastedTodayDone />
           ) : (
             card.canMakeUpToday && (
               <Button

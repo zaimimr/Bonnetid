@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
-import { AppText, Button, Card, EmptyState, ErrorState, ListRow, Screen, Skeleton } from '@/components/ui';
+import { AppText, Card, EmptyState, ErrorState, ListRow, Screen, Skeleton } from '@/components/ui';
 import { TrackerPrayerRow } from '@/components/prayer/TrackerPrayerRow';
 import { SunnahRow } from '@/components/prayer/SunnahRow';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
@@ -35,6 +35,7 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { isRTL, t, tCount } from '@/lib/i18n';
 
 const MINUTE_MS = 60 * 1000;
+const EXEMPT_OFF_HIT_SLOP = { top: 14, bottom: 8, left: 16, right: 16 } as const;
 
 function parseIso(isoDate: string): Date {
   const [year, month, day] = isoDate.split('-').map(Number);
@@ -160,17 +161,20 @@ function TrackerScreen() {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: spacing.md,
-                    paddingStart: spacing.lg,
                   }}>
                   <AppText weight="semibold" tone="textSecondary" style={{ flex: 1 }}>
                     {t('settings.exemptFromPrayer')}
                   </AppText>
-                  <Button
-                    label={t('settings.turnOff')}
-                    variant="secondary"
-                    size="sm"
+                  <Pressable
                     onPress={() => setExemptSince(null)}
-                  />
+                    hitSlop={EXEMPT_OFF_HIT_SLOP}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('settings.exemptFromPrayer')}, ${t('settings.turnOff')}`}
+                    style={({ pressed }) => pressed && { opacity: opacity.pressed }}>
+                    <AppText weight="semibold" tone="primary">
+                      {t('settings.turnOff')}
+                    </AppText>
+                  </Pressable>
                 </View>
               )}
               {schedule.map((entry) => {
