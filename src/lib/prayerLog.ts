@@ -144,6 +144,7 @@ export function weekColumns(
   todaySchedule: PrayerEntry[],
   log: PrayerLog,
   now: Date,
+  exemptSince: string | null = null,
 ): WeekColumn[] {
   const time = now.getTime();
   return days.map((isoDate) => {
@@ -152,7 +153,9 @@ export function weekColumns(
     const cells = TRACKED_PRAYERS.map((prayer) => {
       const entry = isToday ? todaySchedule.find((item) => item.name === prayer) : undefined;
       const started = isFuture ? false : isToday ? entry != null && entry.date.getTime() <= time : true;
-      return { prayer, started, status: statusOf(log, isoDate, prayer) };
+      const status = statusOf(log, isoDate, prayer);
+      const exemptToday = isToday && exemptSince !== null && isoDate >= exemptSince;
+      return { prayer, started, status: status ?? (exemptToday ? 'exempt' : null) };
     });
     return { isoDate, isToday, isFuture, cells };
   });
@@ -180,6 +183,17 @@ export function trackerRowState(
 
 export function trackerRowTappable(state: TrackerRowState, exemptDay: boolean): boolean {
   return !exemptDay && state !== 'upcoming';
+}
+
+export type CarriedPrayer = { name: PrayerName; isoDate: string };
+
+export function carriedPrayer(
+  current: PrayerEntry | null | undefined,
+  todaySchedule: PrayerEntry[],
+  todayIso: string,
+): CarriedPrayer | null {
+  if (!current || todaySchedule.includes(current)) return null;
+  return { name: current.name, isoDate: shiftIsoDate(todayIso, -1) };
 }
 
 function shiftIsoDate(isoDate: string, days: number): string {

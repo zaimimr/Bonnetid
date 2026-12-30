@@ -56,6 +56,7 @@ import { jummahSlotFor } from '@/lib/jummah';
 import { adhanTimesFromSchedule, jamatTimesForDate, mosqueJamatForDate } from '@/lib/prayerSchedule';
 import { buildPrayerShareText, prayerToShare } from '@/lib/prayerShare';
 import { track, trackError } from '@/lib/telemetry';
+import { carriedPrayer } from '@/lib/prayerLog';
 import { isoDateIsFriday, isoDateIsJumuahEveOrDay, parseDayKey } from '@/lib/time';
 import { spacing } from '@/theme/tokens';
 import { useHomeEdit } from '@/store/homeEdit';
@@ -290,6 +291,7 @@ export default function HomeScreen() {
                 }
           }
           statusDate={todayIso}
+          carried={carriedPrayer(nextPrayer?.current, todaySchedule, todayIso)}
           nightKind={calculated ? 'normal' : nightKind(location.lat, todayIso)}
           now={now}
         />

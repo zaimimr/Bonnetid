@@ -31,6 +31,7 @@ export function PrayerCheck({ marked, size = STATUS_MARK_SIZE, muted = false }: 
           flex: 1,
           borderRadius: radius.full,
           borderWidth: RING_WIDTH,
+          borderStyle: muted ? 'dashed' : 'solid',
           borderColor: muted ? theme.colors.border : theme.colors.borderStrong,
         }}
       />

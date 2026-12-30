@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { t } from '@/lib/i18n';
-import { AppText, Badge, Card, Sheet, mirrored } from '@/components/ui';
+import { AppText, Badge, Card, Divider, Sheet, mirrored } from '@/components/ui';
 import { useClock, useClockStyle } from '@/hooks/useClock';
 import { useFontScale, scaleWidth } from '@/hooks/useFontScale';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -10,7 +10,7 @@ import { usePrayerMark } from '@/hooks/usePrayerMark';
 import { useTheme } from '@/theme';
 import { osloTimeToLocalClock } from '@/lib/time';
 import { opacity, radius, spacing } from '@/theme/tokens';
-import { statusOf } from '@/lib/prayerLog';
+import { statusOf, type CarriedPrayer } from '@/lib/prayerLog';
 import { lowSunPrayers, type NightKind } from '@/lib/lowSun';
 import type { JamatTimes, PrayerEntry, PrayerName } from '@/lib/prayerSchedule';
 import type { MosqueJummah } from '@/api/types';
@@ -39,6 +39,7 @@ export type PrayerTimesCardProps = {
   jamatStale?: boolean;
   jummahStale?: boolean;
   statusDate?: string;
+  carried?: CarriedPrayer | null;
   now?: Date;
   nightKind?: NightKind;
   onPressMosque?: () => void;
@@ -51,6 +52,7 @@ const LEADING_SIZE = 20;
 const CARD_MARGIN = 2 * spacing.lg + 2 * spacing.sm;
 const NAME_MIN_FONT_SCALE = 0.8;
 const TWELVE_HOUR_COLUMN_SAVING = 10;
+const DIVIDER_INSET = spacing.xs;
 
 export function PrayerTimesCard({
   schedule,
@@ -62,6 +64,7 @@ export function PrayerTimesCard({
   jamatStale = false,
   jummahStale = false,
   statusDate,
+  carried,
   now,
   nightKind = 'normal',
   onPressMosque,
@@ -99,9 +102,12 @@ export function PrayerTimesCard({
   const rowPadding = tight ? spacing.sm : spacing.md;
   const clock = useClock();
   const rows = schedule.map((entry) => {
-    const status = statusDate ? statusOf(log, statusDate, entry.name) : null;
-    const started = entry.isPrayer && (now ? entry.date.getTime() <= now.getTime() : false);
-    const markable = showStatus && started && statusDate != null;
+    const isCarried = carried != null && carried.name === entry.name;
+    const markDate = isCarried ? carried.isoDate : statusDate;
+    const status = markDate ? statusOf(log, markDate, entry.name) : null;
+    const started =
+      isCarried || (entry.isPrayer && (now ? entry.date.getTime() <= now.getTime() : false));
+    const markable = showStatus && started && markDate != null;
     const bell =
       onOpenNotificationSettings != null && entry.isPrayer && entry.name !== 'fajr_endtime'
         ? {
@@ -115,9 +121,10 @@ export function PrayerTimesCard({
             onOpenSettings: onOpenNotificationSettings,
           }
         : undefined;
-    return { entry, prayed: showStatus && status === 'prayed', markable, bell };
+    return { entry, prayed: showStatus && status === 'prayed', markable, markDate, bell };
   });
   const open = rows.find((row) => row.entry.name === openName);
+  const openMarkDate = open?.markable ? open.markDate : undefined;
   const leadingSize = stacked ? glyphSize(LEADING_SIZE, scale) : LEADING_SIZE;
   const showBadge =
     stacked ||
@@ -158,19 +165,11 @@ export function PrayerTimesCard({
         const tappable = markable || bell != null;
         const nameMuted = prayed || !entry.isPrayer;
         const spoken = [
-          markable && prayed ? t('prayer.markedAsPrayed', { label: entry.label }) : entry.label,
+          entry.label,
           isHighlighted ? NOW : null,
           clock(entry.time),
           hasJamat && jamatTime ? `${JAMAAT} ${clock(jamatTime)}` : null,
-          bell &&
-            t(
-              bell.mode === 'adhan'
-                ? 'prayer.bellAdhan'
-                : bell.mode === 'sound'
-                  ? 'prayer.bellSound'
-                  : 'prayer.bellSilent',
-              { label: entry.label },
-            ),
+          prayed ? t('prayer.prayed') : null,
         ]
           .filter(Boolean)
           .join(', ');
@@ -245,8 +244,6 @@ export function PrayerTimesCard({
             style={{
               borderRadius: radius.lg,
               backgroundColor: isHighlighted ? theme.colors.primarySoft : 'transparent',
-              borderBottomWidth: index === schedule.length - 1 || isHighlighted ? 0 : 1,
-              borderBottomColor: theme.colors.border,
             }}>
             <Pressable
               disabled={!tappable}
@@ -282,6 +279,7 @@ export function PrayerTimesCard({
                 </>
               )}
             </Pressable>
+            {index < schedule.length - 1 && !isHighlighted && <Divider inset={DIVIDER_INSET} />}
           </View>
         );
       })}
@@ -328,6 +326,7 @@ export function PrayerTimesCard({
         </View>
       )}
 
+      {(onFindJumuah || hasMosque || onSelectMosque) && <Divider inset={DIVIDER_INSET} />}
       {onFindJumuah && (
         <Pressable
           onPress={onFindJumuah}
@@ -339,8 +338,6 @@ export function PrayerTimesCard({
               gap: spacing.sm,
               paddingVertical: spacing.md,
               paddingHorizontal: spacing.md,
-              borderTopWidth: 1,
-              borderTopColor: theme.colors.border,
             },
             pressed && { opacity: opacity.pressed },
           ]}>
@@ -352,6 +349,7 @@ export function PrayerTimesCard({
         </Pressable>
       )}
 
+      {hasMosque && onFindJumuah && <Divider inset={DIVIDER_INSET} />}
       {hasMosque && (
         <Pressable
           onPress={onPressMosque}
@@ -362,8 +360,6 @@ export function PrayerTimesCard({
               gap: spacing.sm,
               paddingVertical: spacing.sm,
               paddingHorizontal: spacing.md,
-              borderTopWidth: 1,
-              borderTopColor: theme.colors.border,
             },
             pressed && { opacity: opacity.pressed },
           ]}>
@@ -377,6 +373,7 @@ export function PrayerTimesCard({
         </Pressable>
       )}
 
+      {!hasMosque && onSelectMosque && onFindJumuah && <Divider inset={DIVIDER_INSET} />}
       {!hasMosque && onSelectMosque && (
         <Pressable
           onPress={onSelectMosque}
@@ -387,8 +384,6 @@ export function PrayerTimesCard({
               gap: spacing.sm,
               paddingVertical: spacing.md,
               paddingHorizontal: spacing.md,
-              borderTopWidth: 1,
-              borderTopColor: theme.colors.border,
             },
             pressed && { opacity: opacity.pressed },
           ]}>
@@ -404,10 +399,11 @@ export function PrayerTimesCard({
           label={open.entry.label}
           onClose={() => setOpenName(null)}
           prayed={
-            open.markable && statusDate
+            openMarkDate
               ? {
                   value: open.prayed,
-                  onChange: (value) => markPrayer(statusDate, open.entry.name, value ? 'prayed' : null),
+                  onChange: (value) =>
+                    markPrayer(openMarkDate, open.entry.name, value ? 'prayed' : null),
                 }
               : undefined
           }

@@ -63,7 +63,7 @@ export function WeekOverview({ columns, selectedIso, onSelect }: WeekOverviewPro
               </AppText>
               <View style={{ gap: spacing.xs }}>
                 {column.cells.map((cell) => (
-                  <Dot key={cell.prayer} cell={cell} />
+                  <Dot key={cell.prayer} cell={cell} isToday={column.isToday} />
                 ))}
               </View>
             </Pressable>
@@ -79,6 +79,8 @@ function describe(column: WeekColumn): string {
     return t('prayer.notStarted');
   const prayed = column.cells.filter((cell) => cell.status === 'prayed').length;
   const started = column.cells.filter((cell) => cell.started);
+  if (column.cells.every((cell) => cell.status === 'exempt'))
+    return t('prayer.exempt');
   if (started.length === 0)
     return t('prayer.noPrayersYet');
   const counted = started.filter((cell) => cell.status !== 'exempt').length;
@@ -87,10 +89,11 @@ function describe(column: WeekColumn): string {
   return t('prayer.ofPrayed', { prayed, started: counted });
 }
 
-function Dot({ cell }: { cell: WeekCell }) {
+function Dot({ cell, isToday }: { cell: WeekCell; isToday: boolean }) {
   const theme = useTheme();
   const prayed = cell.status === 'prayed';
   const due = isDue(cell);
+  const ring = !prayed && (due || isToday);
 
   if (cell.status === 'exempt') {
     return (
@@ -114,10 +117,10 @@ function Dot({ cell }: { cell: WeekCell }) {
         borderRadius: radius.full,
         backgroundColor: prayed
           ? theme.colors.primary
-          : due
+          : ring
             ? 'transparent'
             : theme.colors.surfaceSunken,
-        borderWidth: due ? 1 : 0,
+        borderWidth: ring ? 1 : 0,
         borderColor: theme.colors.borderStrong,
       }}
     />

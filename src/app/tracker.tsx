@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/components/icons';
 import { AppText, Button, Card, EmptyState, ErrorState, ListRow, Screen, Skeleton } from '@/components/ui';
-import { STATUS_MARK_SIZE } from '@/components/prayer/PrayerStatusControl';
-import { EXEMPT_MARK_WIDTH, TrackerPrayerRow } from '@/components/prayer/TrackerPrayerRow';
+import { TrackerPrayerRow } from '@/components/prayer/TrackerPrayerRow';
 import { SunnahRow } from '@/components/prayer/SunnahRow';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
 import { useClock } from '@/hooks/useClock';
@@ -61,7 +60,6 @@ function TrackerScreen() {
   const sunnahEnabled = useSunnahLog((state) => state.enabled);
   const exemptSince = useExemptSince();
   const setExemptSince = useSettings((state) => state.setExemptSince);
-  const { fontScale } = useWindowDimensions();
   const clock = useClock();
   const { todaySchedule, isLoading, isError, refetch } = usePrayerDay(now);
   const { refreshing, onRefresh } = useRefresh();
@@ -86,15 +84,9 @@ function TrackerScreen() {
   }, [isToday, todaySchedule, row, selectedDate, asrMethod, zone]);
 
   const columns = useMemo(
-    () => weekColumns(weekDayKeys(selectedDate), todayIso, todaySchedule, log, at),
-    [selectedDate, todayIso, todaySchedule, log, at],
+    () => weekColumns(weekDayKeys(selectedDate), todayIso, todaySchedule, log, at, exemptSince),
+    [selectedDate, todayIso, todaySchedule, log, at, exemptSince],
   );
-
-  const hasExemptRow =
-    exemptDay || schedule.some((entry) => statusOf(log, selected, entry.name) === 'exempt');
-  const markWidth = hasExemptRow
-    ? Math.round(EXEMPT_MARK_WIDTH * Math.min(Math.max(fontScale, 1), 1.3))
-    : STATUS_MARK_SIZE;
 
   const dayLabel = isToday ? t('tracker.today') : formatGregorianLong(selectedDate);
   const loading = isLoading || (!isToday && month.isLoading);
@@ -123,7 +115,7 @@ function TrackerScreen() {
           columns={columns}
           selectedIso={selected}
           onSelect={(isoDate) => {
-                        setSelectedIso(isoDate);
+            setSelectedIso(isoDate);
           }}
         />
 
@@ -138,7 +130,7 @@ function TrackerScreen() {
             <DayArrow
               direction="back"
               onPress={() => {
-                                setSelectedIso(shiftIso(selected, -1));
+                setSelectedIso(shiftIso(selected, -1));
               }}
               disabled={false}
             />
@@ -148,7 +140,7 @@ function TrackerScreen() {
             <DayArrow
               direction="forward"
               onPress={() => {
-                                setSelectedIso(shiftIso(selected, 1));
+                setSelectedIso(shiftIso(selected, 1));
               }}
               disabled={isToday}
             />
@@ -169,7 +161,6 @@ function TrackerScreen() {
                     alignItems: 'center',
                     gap: spacing.md,
                     paddingStart: spacing.lg,
-                    minHeight: 44,
                   }}>
                   <AppText weight="semibold" tone="textSecondary" style={{ flex: 1 }}>
                     {t('settings.exemptFromPrayer')}
@@ -193,7 +184,6 @@ function TrackerScreen() {
                     time={clock(entry.time)}
                     state={state}
                     tappable={trackerRowTappable(state, exemptDay)}
-                    markWidth={markWidth}
                     onPress={() =>
                       markPrayer(selected, entry.name, state === 'prayed' ? null : 'prayed')
                     }

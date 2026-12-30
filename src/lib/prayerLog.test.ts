@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  carriedPrayer,
   exemptMarks,
   exemptOn,
   isDue,
@@ -14,7 +15,8 @@ import {
   weekColumns,
   type PrayerLog,
 } from './prayerLog.ts';
-import type { PrayerEntry } from './prayerSchedule';
+import { findNextPrayer, type PrayerEntry } from './prayerSchedule.ts';
+import { zonedDateKey } from './time.ts';
 
 const NOW = new Date('2027-01-06T13:00:00Z');
 
@@ -97,6 +99,22 @@ test('an exempt prayer is not missed, not marked and survives the stored log', (
   assert.ok(plain.cells.every(isDue));
 });
 
+test('today shows as exempt in the week before any prayer has started', () => {
+  const early = new Date(TODAY[0].date.getTime() - 60 * 60 * 1000);
+  const [yesterday, today] = weekColumns(
+    ['2027-01-05', '2027-01-06'],
+    '2027-01-06',
+    TODAY,
+    { '2027-01-06|fajr': { status: 'prayed', at: 1 } },
+    early,
+    '2027-01-06',
+  );
+  assert.deepEqual(yesterday.cells.map((cell) => cell.status), [null, null, null, null, null]);
+  assert.deepEqual(today.cells.map((cell) => cell.status), ['prayed', 'exempt', 'exempt', 'exempt', 'exempt']);
+  const off = weekColumns(['2027-01-06'], '2027-01-06', TODAY, {}, early)[0];
+  assert.ok(off.cells.every((cell) => cell.status === null));
+});
+
 test('a status this version does not know is dropped, not kept as a mark', () => {
   assert.deepEqual(parsePrayerLog('{"2027-01-05|fajr":{"status":"later","at":1}}'), {});
 });
@@ -127,4 +145,29 @@ test('exempt mode covers the day it started and every day after', () => {
   assert.equal(exemptOn('2027-01-06', '2027-01-05'), false);
   assert.equal(exemptOn('2027-01-06', '2027-01-06'), true);
   assert.equal(exemptOn('2027-01-06', '2027-01-09'), true);
+});
+
+test('after midnight the current Isha is marked on the previous Oslo day', () => {
+  const yesterday = [
+    entry('maghrib', '2026-12-29T14:24:00Z'),
+    { ...entry('isha', '2026-12-29T16:38:00Z'), end: { date: new Date('2026-12-30T05:52:00Z') } },
+  ] as PrayerEntry[];
+  const today = [
+    entry('fajr', '2026-12-30T05:52:00Z'),
+    entry('duhr', '2026-12-30T11:25:00Z'),
+    entry('isha', '2026-12-30T16:39:00Z'),
+  ];
+  const night = new Date('2026-12-29T23:30:00Z');
+  const todayIso = zonedDateKey(night, 'oslo');
+  assert.equal(todayIso, '2026-12-30');
+
+  const current = findNextPrayer(today, [], night, yesterday)?.current;
+  assert.deepEqual(carriedPrayer(current, today, todayIso), { name: 'isha', isoDate: '2026-12-29' });
+
+  const morning = new Date('2026-12-30T06:00:00Z');
+  const afterFajr = findNextPrayer(today, [], morning, yesterday)?.current;
+  assert.equal(afterFajr?.name, 'fajr');
+  assert.equal(carriedPrayer(afterFajr, today, zonedDateKey(morning, 'oslo')), null);
+  assert.equal(carriedPrayer(null, today, todayIso), null);
+  assert.deepEqual(carriedPrayer(yesterday[1], today, '2027-01-01'), { name: 'isha', isoDate: '2026-12-31' });
 });
