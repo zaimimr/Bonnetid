@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "Waiting for the compass. Move your phone in a figure-eight if the needle does not move.",
-  "theCompassIsInaccurate": "The compass is inaccurate. Move your phone in a figure-eight to calibrate it.",
+  "compassInaccurateTitle": "The compass is inaccurate",
+  "compassInaccurateBody": "Move the phone in a figure eight",
   "qibla": "Qibla",
   "toMakkah": "{{value}} to Makkah",
   "location": "Location",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "The system closed the map. The compass view still works.",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
-  "recenterMap": "Recenter the map with north up",
-  "turnLeft": "Turn left",
-  "turnRight": "Turn right"
+  "recenterMap": "Recenter the map with north up"
 }

@@ -50,7 +50,13 @@ function startSource(): () => void {
 
   const publish = (heading: number) => {
     const previous = current.heading;
-    if (previous != null && Math.abs(headingDelta(previous, heading)) < MIN_CHANGE_DEGREES) return;
+    if (
+      previous != null &&
+      accuracy === current.accuracy &&
+      Math.abs(headingDelta(previous, heading)) < MIN_CHANGE_DEGREES
+    ) {
+      return;
+    }
     emit({ heading, accuracy, permissionDenied: false, screenAligned: motionDriven });
   };
 

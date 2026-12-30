@@ -2,12 +2,14 @@ import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Icon, type IconName } from '@/components/icons';
+import { CompassAccuracyNotice } from '@/components/qibla/CompassAccuracyNotice';
 import { QiblaAr } from '@/components/qibla/QiblaAr';
 import { QiblaCompass } from '@/components/qibla/QiblaCompass';
 import { QiblaHaramNotice } from '@/components/qibla/QiblaHaramNotice';
 import { QiblaMap } from '@/components/qibla/QiblaMap';
 import { AppText, Card, EmptyState, Screen } from '@/components/ui';
 import { useCompassHeading } from '@/hooks/useCompassHeading';
+import { useCompassInaccurate } from '@/hooks/useCompassInaccurate';
 import { usePreciseCoords } from '@/hooks/usePreciseCoords';
 import { useFeature } from '@/hooks/useFeature';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -40,14 +42,7 @@ export default function QiblaScreen() {
     permissionDenied,
     screenAligned,
   } = useCompassHeading();
-  const lowAndroidAccuracy =
-    Platform.OS === 'android' && headingAccuracy != null && headingAccuracy <= 1;
-  const calibrationNote =
-    heading == null
-      ? t('qibla.waitingForTheCompass')
-      : lowAndroidAccuracy
-        ? t('qibla.theCompassIsInaccurate')
-        : null;
+  const compassInaccurate = useCompassInaccurate(headingAccuracy, heading != null);
   const { isLandscape } = useResponsive();
   const rotation = useScreenRotation();
   const screenHeading =
@@ -107,15 +102,17 @@ export default function QiblaScreen() {
                     uncertaintyDegrees={uncertainty}
                     accuracyM={coords.accuracyM}
                   />
-                  {calibrationNote && (
+                  {heading == null ? (
                     <AppText
                       size="sm"
                       tone="notice"
                       align="center"
                       style={{ marginTop: spacing.lg }}>
-                      {calibrationNote}
+                      {t('qibla.waitingForTheCompass')}
                     </AppText>
-                  )}
+                  ) : compassInaccurate ? (
+                    <CompassAccuracyNotice />
+                  ) : null}
                   {coords.source === 'settings' && (
                     <AppText
                       size="xs"

@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "Pusula bekleniyor. İbre hareket etmiyorsa telefonunuzu sekiz çizerek hareket ettirin.",
-  "theCompassIsInaccurate": "Pusula hassas değil. Kalibre etmek için telefonunuzu sekiz çizerek hareket ettirin.",
+  "compassInaccurateTitle": "Pusula hassas değil",
+  "compassInaccurateBody": "Telefonu sekiz çizerek hareket ettirin",
   "qibla": "Kıble",
   "toMakkah": "Mekke'ye {{value}}",
   "location": "Konum",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "Sistem haritayı kapattı. Pusula görünümü çalışmaya devam ediyor.",
   "zoomIn": "Yakınlaştır",
   "zoomOut": "Uzaklaştır",
-  "recenterMap": "Haritayı kuzey yukarıda olacak şekilde ortala",
-  "turnLeft": "Sola dönün",
-  "turnRight": "Sağa dönün"
+  "recenterMap": "Haritayı kuzey yukarıda olacak şekilde ortala"
 }

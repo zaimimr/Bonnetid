@@ -183,8 +183,9 @@ export function QiblaCompass({
                 kaabaStyle,
               ]}>
               <Icon
-                name="cube"
-                size={22}
+                name="kaaba"
+                weight="fill"
+                size={26}
                 color={isAligned ? theme.colors.onPrimary : theme.colors.onPrimarySoft}
               />
             </Animated.View>

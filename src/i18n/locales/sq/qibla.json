@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "Duke pritur busullën. Lëvize telefonin në formë tete nëse gjilpëra nuk lëviz.",
-  "theCompassIsInaccurate": "Busulla është e pasaktë. Lëvize telefonin në formë tete për ta kalibruar.",
+  "compassInaccurateTitle": "Busulla është e pasaktë",
+  "compassInaccurateBody": "Lëvize telefonin në formë tete",
   "qibla": "Kibla",
   "toMakkah": "{{value}} deri në Mekë",
   "location": "Vendndodhja",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "Sistemi e mbylli hartën. Pamja me busull punon ende.",
   "zoomIn": "Zmadho",
   "zoomOut": "Zvogëlo",
-  "recenterMap": "Qendërzo hartën me veriun lart",
-  "turnLeft": "Kthehu majtas",
-  "turnRight": "Kthehu djathtas"
+  "recenterMap": "Qendërzo hartën me veriun lart"
 }

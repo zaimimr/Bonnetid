@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "Waxaa la sugayaa jiheeyaha. Taleefanka ugu dhaqaaji qaabka siddeedda haddii irbaddu aysan dhaqaaqin.",
-  "theCompassIsInaccurate": "Jiheeyuhu sax ma aha. Taleefanka ugu dhaqaaji qaabka siddeedda si aad u saxdo.",
+  "compassInaccurateTitle": "Jiheeyuhu sax ma aha",
+  "compassInaccurateBody": "Taleefanka ugu dhaqaaji qaabka siddeedda",
   "qibla": "Qiblada",
   "toMakkah": "{{value}} ilaa Maka",
   "location": "Goob",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "Nidaamku wuu xiray khariidadda. Muuqaalka jiheeyuhu weli wuu shaqaynayaa.",
   "zoomIn": "Soo dhowee",
   "zoomOut": "Ka fogee",
-  "recenterMap": "Khariidadda dhexda keen, waqooyiga kor",
-  "turnLeft": "U leexo bidix",
-  "turnRight": "U leexo midig"
+  "recenterMap": "Khariidadda dhexda keen, waqooyiga kor"
 }

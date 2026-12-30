@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "Venter på kompasset. Beveg telefonen i en åttetallsbevegelse hvis nålen ikke flytter seg.",
-  "theCompassIsInaccurate": "Kompasset er unøyaktig. Beveg telefonen i en åttetallsbevegelse for å kalibrere det.",
+  "compassInaccurateTitle": "Kompasset er unøyaktig",
+  "compassInaccurateBody": "Beveg telefonen i et åttetall",
   "qibla": "Qibla",
   "toMakkah": "{{value}} til Mekka",
   "location": "Posisjon",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "Kartet ble avsluttet av systemet. Kompassvisningen virker fortsatt.",
   "zoomIn": "Zoom inn",
   "zoomOut": "Zoom ut",
-  "recenterMap": "Sentrer kartet med nord opp",
-  "turnLeft": "Snu til venstre",
-  "turnRight": "Snu til høyre"
+  "recenterMap": "Sentrer kartet med nord opp"
 }

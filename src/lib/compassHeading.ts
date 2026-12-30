@@ -69,3 +69,31 @@ export function markerScreenAngle(heading: number, bearing: number): number {
 export function turnDirection(heading: number, bearing: number): TurnDirection {
   return markerScreenAngle(heading, bearing) < 0 ? 'left' : 'right';
 }
+
+export const INACCURATE_AFTER_MS = 2000;
+export const ACCURATE_AFTER_MS = 1000;
+
+export type CompassAccuracyState = { inaccurate: boolean; pendingSince: number | null };
+
+export const STEADY_COMPASS_ACCURACY: CompassAccuracyState = { inaccurate: false, pendingSince: null };
+
+export function isLowCompassAccuracy(accuracy: number | null): boolean {
+  return accuracy == null || accuracy <= 1;
+}
+
+export function isCompassAccuracySettled(state: CompassAccuracyState, low: boolean): boolean {
+  return state.inaccurate === low && state.pendingSince == null;
+}
+
+export function trackCompassAccuracy(
+  state: CompassAccuracyState,
+  low: boolean,
+  nowMs: number,
+): CompassAccuracyState {
+  if (low === state.inaccurate) {
+    return state.pendingSince == null ? state : { inaccurate: state.inaccurate, pendingSince: null };
+  }
+  if (state.pendingSince == null) return { inaccurate: state.inaccurate, pendingSince: nowMs };
+  const delay = low ? INACCURATE_AFTER_MS : ACCURATE_AFTER_MS;
+  return nowMs - state.pendingSince >= delay ? { inaccurate: low, pendingSince: null } : state;
+}

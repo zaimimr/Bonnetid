@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "کمپاس کا انتظار ہے۔ اگر سوئی نہ ہلے تو فون کو 8 کی شکل میں گھمائیں۔",
-  "theCompassIsInaccurate": "کمپاس درست نہیں ہے۔ اسے کیلیبریٹ کرنے کے لیے فون کو 8 کی شکل میں گھمائیں۔",
+  "compassInaccurateTitle": "قطب نما درست نہیں ہے",
+  "compassInaccurateBody": "فون کو 8 کی شکل میں گھمائیں",
   "qibla": "قبلہ",
   "toMakkah": "مکہ تک {{value}}",
   "location": "مقام",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "سسٹم نے نقشہ بند کر دیا۔ قطب نما کا منظر اب بھی کام کرتا ہے۔",
   "zoomIn": "بڑا کریں",
   "zoomOut": "چھوٹا کریں",
-  "recenterMap": "نقشہ مرکز میں لائیں، شمال اوپر",
-  "turnLeft": "بائیں مڑیں",
-  "turnRight": "دائیں مڑیں"
+  "recenterMap": "نقشہ مرکز میں لائیں، شمال اوپر"
 }

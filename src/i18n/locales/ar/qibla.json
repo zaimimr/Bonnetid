@@ -1,6 +1,7 @@
 {
   "waitingForTheCompass": "في انتظار البوصلة. حرّك هاتفك على شكل الرقم 8 إذا لم تتحرك الإبرة.",
-  "theCompassIsInaccurate": "البوصلة غير دقيقة. حرّك هاتفك على شكل الرقم 8 لمعايرتها.",
+  "compassInaccurateTitle": "البوصلة غير دقيقة",
+  "compassInaccurateBody": "حرّك الهاتف على شكل الرقم 8",
   "qibla": "القبلة",
   "toMakkah": "{{value}} إلى مكة",
   "location": "الموقع",
@@ -47,7 +48,5 @@
   "theSystemClosedThe2": "أغلق النظام الخريطة. لا يزال عرض البوصلة يعمل.",
   "zoomIn": "تكبير",
   "zoomOut": "تصغير",
-  "recenterMap": "توسيط الخريطة مع الشمال للأعلى",
-  "turnLeft": "استدر إلى اليسار",
-  "turnRight": "استدر إلى اليمين"
+  "recenterMap": "توسيط الخريطة مع الشمال للأعلى"
 }
