@@ -43,6 +43,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      detachInactiveScreens={false}
       tabBar={(props) => <AppTabBar {...props} visible={visible} />}
       screenListeners={({ navigation }) => ({
         tabLongPress: () => {
