@@ -117,6 +117,12 @@ type SettingsState = {
   lastSeenWhatsNew: string | null;
   watchPromptSeen: boolean;
   markWatchPromptSeen: () => void;
+  lastSessionVersion: string | null;
+  setLastSessionVersion: (version: string) => void;
+  adhanOfferSeen: boolean;
+  markAdhanOfferSeen: () => void;
+  soundPickerUsed: boolean;
+  markSoundPickerUsed: () => void;
   setLastSeenWhatsNew: (version: string) => void;
   seenSurveys: string[];
   markSurveySeen: (id: string) => void;
@@ -242,6 +248,12 @@ export const useSettings = create<SettingsState>()(
       lastSeenWhatsNew: null,
       watchPromptSeen: false,
       markWatchPromptSeen: () => set({ watchPromptSeen: true }),
+      lastSessionVersion: null,
+      setLastSessionVersion: (lastSessionVersion) => set({ lastSessionVersion }),
+      adhanOfferSeen: false,
+      markAdhanOfferSeen: () => set({ adhanOfferSeen: true }),
+      soundPickerUsed: false,
+      markSoundPickerUsed: () => set({ soundPickerUsed: true }),
       setLastSeenWhatsNew: (lastSeenWhatsNew) => set({ lastSeenWhatsNew }),
       seenSurveys: [],
       markSurveySeen: (id) =>

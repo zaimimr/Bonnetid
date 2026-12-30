@@ -31,5 +31,11 @@
   "clockChange": "Timeskifte",
   "clockChangeTitle": "Timeskifte i natt",
   "clockChangeForward": "Klokken stilles en time frem i natt. Fra i morgen er bønnetidene omtrent en time senere på klokken.",
-  "clockChangeBack": "Klokken stilles en time tilbake i natt. Fra i morgen er bønnetidene omtrent en time tidligere på klokken."
+  "clockChangeBack": "Klokken stilles en time tilbake i natt. Fra i morgen er bønnetidene omtrent en time tidligere på klokken.",
+  "adhanOffer": {
+    "title": "Adhan som varsellyd?",
+    "use": "Bruk adhan",
+    "keep": "Behold lyden",
+    "choose": "Velg selv"
+  }
 }

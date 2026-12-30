@@ -31,5 +31,11 @@
   "clockChange": "Beddelka saacadda",
   "clockChangeTitle": "Saacaddu caawa way isbeddelaysaa",
   "clockChangeForward": "Saacadaha caawa hal saac ayaa hore loo wadayaa. Laga bilaabo berri, waqtiyada salaaddu qiyaastii hal saac ayay ka dambeeyaan saacadda.",
-  "clockChangeBack": "Saacadaha caawa hal saac ayaa dib loo celinayaa. Laga bilaabo berri, waqtiyada salaaddu qiyaastii hal saac ayay ka horreeyaan saacadda."
+  "clockChangeBack": "Saacadaha caawa hal saac ayaa dib loo celinayaa. Laga bilaabo berri, waqtiyada salaaddu qiyaastii hal saac ayay ka horreeyaan saacadda.",
+  "adhanOffer": {
+    "title": "Aadaanku ma noqdaa codka ogeysiiska?",
+    "use": "Isticmaal aadaanka",
+    "keep": "Codka hayso",
+    "choose": "Adigu dooro"
+  }
 }

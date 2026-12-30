@@ -1,4 +1,4 @@
-export const FEATURE_FLAGS = ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', 'prayer-tracker'] as const;
+export const FEATURE_FLAGS = ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', 'prayer-tracker', 'adhan-sound-offer'] as const;
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 

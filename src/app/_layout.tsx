@@ -33,6 +33,7 @@ import { FarewellHost } from '@/components/handoff/FarewellHost';
 import { WhatsNewHost } from '@/components/whatsNew/WhatsNewHost';
 import { SurveyHost } from '@/components/survey/SurveyHost';
 import { WatchAppHost } from '@/components/watch/WatchAppHost';
+import { AdhanOfferHost } from '@/components/notifications/AdhanOfferHost';
 import { useWidgetSync } from '@/hooks/useWidgetSync';
 import { useSavedMosqueName } from '@/hooks/useSavedMosqueName';
 import { useNow } from '@/hooks/useNow';
@@ -468,6 +469,7 @@ function RootNavigator() {
       <WhatsNewHost />
       <SurveyHost />
       <WatchAppHost />
+      <AdhanOfferHost />
     </NavigationThemeProvider>
   );
 }

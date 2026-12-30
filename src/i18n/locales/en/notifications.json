@@ -31,5 +31,11 @@
   "clockChange": "Clock change",
   "clockChangeTitle": "Clock change tonight",
   "clockChangeForward": "The clocks go forward one hour tonight. From tomorrow, prayer times are about one hour later on the clock.",
-  "clockChangeBack": "The clocks go back one hour tonight. From tomorrow, prayer times are about one hour earlier on the clock."
+  "clockChangeBack": "The clocks go back one hour tonight. From tomorrow, prayer times are about one hour earlier on the clock.",
+  "adhanOffer": {
+    "title": "Adhan as notification sound?",
+    "use": "Use adhan",
+    "keep": "Keep the sound",
+    "choose": "Choose yourself"
+  }
 }

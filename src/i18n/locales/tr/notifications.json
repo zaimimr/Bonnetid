@@ -31,5 +31,11 @@
   "clockChange": "Saat değişikliği",
   "clockChangeTitle": "Bu gece saatler değişiyor",
   "clockChangeForward": "Bu gece saatler bir saat ileri alınıyor. Yarından itibaren namaz vakitleri saate göre yaklaşık bir saat daha geç olacak.",
-  "clockChangeBack": "Bu gece saatler bir saat geri alınıyor. Yarından itibaren namaz vakitleri saate göre yaklaşık bir saat daha erken olacak."
+  "clockChangeBack": "Bu gece saatler bir saat geri alınıyor. Yarından itibaren namaz vakitleri saate göre yaklaşık bir saat daha erken olacak.",
+  "adhanOffer": {
+    "title": "Bildirim sesi ezan olsun mu?",
+    "use": "Ezanı kullan",
+    "keep": "Sesi koru",
+    "choose": "Kendin seç"
+  }
 }

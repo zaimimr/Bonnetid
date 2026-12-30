@@ -31,5 +31,11 @@
   "clockChange": "Ndërrimi i orës",
   "clockChangeTitle": "Ora ndërrohet sonte",
   "clockChangeForward": "Sonte ora shkon një orë përpara. Nga nesër, kohët e namazit janë rreth një orë më vonë sipas orës.",
-  "clockChangeBack": "Sonte ora kthehet një orë prapa. Nga nesër, kohët e namazit janë rreth një orë më herët sipas orës."
+  "clockChangeBack": "Sonte ora kthehet një orë prapa. Nga nesër, kohët e namazit janë rreth një orë më herët sipas orës.",
+  "adhanOffer": {
+    "title": "Ezani si tingull njoftimi?",
+    "use": "Përdor ezanin",
+    "keep": "Mbaje tingullin",
+    "choose": "Zgjidh vetë"
+  }
 }

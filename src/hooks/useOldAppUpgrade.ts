@@ -16,7 +16,12 @@ export function useOldAppUpgrade(): boolean | null {
         setUpgrade(result);
         if (!result) return;
         useSettings.getState().markUpgradeDetected();
-        track('old_app_upgrade', { prefill: readLegacyPrefill() != null });
+        const legacy = readLegacyPrefill();
+        track('old_app_upgrade', {
+          prefill: legacy != null,
+          sound: legacy?.notificationSound ?? 'none',
+          notifications: legacy?.notificationsEnabled ?? false,
+        });
         cancelOldAppNotifications().catch((error) => trackError(error, 'old_app_notifications'));
       },
       () => setUpgrade(false),

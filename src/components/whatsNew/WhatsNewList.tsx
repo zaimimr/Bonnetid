@@ -68,6 +68,7 @@ export function WhatsNewList({ entries, onNavigate }: WhatsNewListProps) {
     'mosque-donation': useFeature('mosque-donation'),
     'qibla-ar': useFeature('qibla-ar'),
     'prayer-tracker': useFeature('prayer-tracker'),
+    'adhan-sound-offer': useFeature('adhan-sound-offer'),
   } satisfies Record<FeatureFlag, boolean>;
   const isEnabled = (flag: FeatureFlag) => flags[flag];
 

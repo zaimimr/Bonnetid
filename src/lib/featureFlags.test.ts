@@ -24,7 +24,7 @@ test('true and variant strings enable', () => {
 });
 
 test('flag list matches PostHog keys', () => {
-  assert.deepEqual([...FEATURE_FLAGS], ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', 'prayer-tracker']);
+  assert.deepEqual([...FEATURE_FLAGS], ['duas', 'tasbih', 'mosque-donation', 'qibla-ar', 'prayer-tracker', 'adhan-sound-offer']);
 });
 
 test('flag result: not loaded or missing key means enabled, explicit off disables', () => {
