@@ -117,5 +117,6 @@
   },
   "notification": "Bildirim",
   "bellModeSound": "Ses",
-  "bellModeSilent": "Sessiz"
+  "bellModeSilent": "Sessiz",
+  "rowHint": "Kılındı işareti ve bildirim seçeneklerini açar"
 }

@@ -117,5 +117,6 @@
   },
   "notification": "الإشعار",
   "bellModeSound": "صوت",
-  "bellModeSilent": "صامت"
+  "bellModeSilent": "صامت",
+  "rowHint": "يفتح خيارات تسجيل الصلاة والتنبيه"
 }

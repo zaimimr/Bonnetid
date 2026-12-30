@@ -117,5 +117,6 @@
   },
   "notification": "اطلاع",
   "bellModeSound": "آواز",
-  "bellModeSilent": "خاموش"
+  "bellModeSilent": "خاموش",
+  "rowHint": "نماز کے نشان اور اطلاع کے اختیارات کھولتا ہے"
 }

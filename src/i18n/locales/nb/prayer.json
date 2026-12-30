@@ -117,5 +117,6 @@
   },
   "notification": "Varsel",
   "bellModeSound": "Lyd",
-  "bellModeSilent": "Stille"
+  "bellModeSilent": "Stille",
+  "rowHint": "Åpner valg for bedt og varsel"
 }

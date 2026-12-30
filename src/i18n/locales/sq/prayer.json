@@ -117,5 +117,6 @@
   },
   "notification": "Njoftim",
   "bellModeSound": "Tingull",
-  "bellModeSilent": "Pa zë"
+  "bellModeSilent": "Pa zë",
+  "rowHint": "Hap zgjedhjet për faljen dhe njoftimin"
 }

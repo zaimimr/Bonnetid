@@ -48,7 +48,6 @@ export type PrayerTimesCardProps = {
 };
 
 const LEADING_SIZE = 20;
-const STATUS_SIZE = 18;
 const CARD_MARGIN = 2 * spacing.lg + 2 * spacing.sm;
 const NAME_MIN_FONT_SCALE = 0.8;
 const TWELVE_HOUR_COLUMN_SAVING = 10;
@@ -119,9 +118,7 @@ export function PrayerTimesCard({
     return { entry, prayed: showStatus && status === 'prayed', markable, bell };
   });
   const open = rows.find((row) => row.entry.name === openName);
-  const hasStatusColumn = rows.some((row) => row.bell != null);
   const leadingSize = stacked ? glyphSize(LEADING_SIZE, scale) : LEADING_SIZE;
-  const statusSize = stacked ? glyphSize(STATUS_SIZE, scale) : STATUS_SIZE;
   const showBadge =
     stacked ||
     nowBadgeFits(
@@ -129,12 +126,7 @@ export function PrayerTimesCard({
         rowWidth: rowsWidth,
         rowPadding,
         gap: rowGap,
-        fixedWidths: [
-          leadingSize,
-          ...(hasStatusColumn ? [statusSize] : []),
-          columnWidth,
-          ...(hasJamat ? [columnWidth] : []),
-        ],
+        fixedWidths: [leadingSize, columnWidth, ...(hasJamat ? [columnWidth] : [])],
       }),
       rows.filter((row) => row.entry.isPrayer).map((row) => row.entry.label),
       NOW,
@@ -164,7 +156,6 @@ export function PrayerTimesCard({
         const isHighlighted = entry.name === highlightedName;
         const jamatTime = jamatTimes[entry.name];
         const tappable = markable || bell != null;
-        const bellOn = bell != null && bell.mode !== 'silent';
         const nameMuted = prayed || !entry.isPrayer;
         const spoken = [
           markable && prayed ? t('prayer.markedAsPrayed', { label: entry.label }) : entry.label,
@@ -248,24 +239,6 @@ export function PrayerTimesCard({
             {isHighlighted && showBadge && <Badge label={NOW} variant="primary" />}
           </View>
         );
-        const status = bell != null && (
-          <View
-            style={{
-              width: statusSize,
-              height: leadingSize,
-              alignItems: 'flex-end',
-              justifyContent: 'center',
-            }}>
-            {bellOn && (
-              <Icon
-                name={bell.mode === 'adhan' ? 'bell-simple-ringing' : 'bell-simple'}
-                size={statusSize}
-                color={theme.colors.textMuted}
-              />
-            )}
-          </View>
-        );
-
         return (
           <View
             key={entry.name}
@@ -280,6 +253,7 @@ export function PrayerTimesCard({
               onPress={() => setOpenName(entry.name)}
               accessibilityRole={tappable ? 'button' : undefined}
               accessibilityLabel={tappable ? spoken : undefined}
+              accessibilityHint={tappable ? t('prayer.rowHint') : undefined}
               style={({ pressed }) => [
                 {
                   flexDirection: stacked ? 'column' : 'row',
@@ -295,7 +269,6 @@ export function PrayerTimesCard({
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: rowGap }}>
                     {leading}
                     {name}
-                    {status}
                   </View>
                   <View style={{ paddingStart: leadingSize + rowGap }}>
                     <TimeCellRow>{times}</TimeCellRow>
@@ -305,7 +278,6 @@ export function PrayerTimesCard({
                 <>
                   {leading}
                   {name}
-                  {status}
                   {times}
                 </>
               )}

@@ -117,5 +117,6 @@
   },
   "notification": "Notification",
   "bellModeSound": "Sound",
-  "bellModeSilent": "Silent"
+  "bellModeSilent": "Silent",
+  "rowHint": "Opens options for prayed and notification"
 }
