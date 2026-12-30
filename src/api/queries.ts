@@ -22,7 +22,9 @@ import {
 } from './openFoodFacts';
 import { halalStaleTime, loadHalal, type HalalCache } from '@/lib/halal';
 import { approxGregorianStart, parseHijriDate, type HijriMonthCursor } from '@/lib/hijri';
-import type { HalalPlace, HalalProduct, HijriDay } from './types';
+import { findJamatPeriod } from '@/lib/prayerSchedule';
+import { osloDateKey } from '@/lib/time';
+import type { HalalPlace, HalalProduct, HijriDay, Mosque, MosqueJamat } from './types';
 
 const MOSQUE_CACHE_VERSION = 'jamat-updated-v1';
 
@@ -81,10 +83,47 @@ export function usePrayerTimesLoader() {
   );
 }
 
+function setCachedMosque(
+  queryClient: QueryClient,
+  orgNr: string,
+  update: (mosque: Mosque) => Mosque,
+  skipDetail = false,
+) {
+  const listKey = ['mosques', MOSQUE_CACHE_VERSION];
+  queryClient.setQueryData<Mosque[]>(
+    listKey,
+    (list) => list?.map((item) => (item.org_nr === orgNr ? update(item) : item)),
+    { updatedAt: queryClient.getQueryState(listKey)?.dataUpdatedAt },
+  );
+  if (skipDetail) return;
+  const detailKey = ['mosque', orgNr, MOSQUE_CACHE_VERSION];
+  queryClient.setQueryData<Mosque>(detailKey, (mosque) => mosque && update(mosque), {
+    updatedAt: queryClient.getQueryState(detailKey)?.dataUpdatedAt,
+  });
+}
+
 export function useMosques(options?: { enabled?: boolean }) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['mosques', MOSQUE_CACHE_VERSION],
-    queryFn: fetchMosques,
+    queryFn: async () => {
+      const mosques = await fetchMosques();
+      const today = osloDateKey();
+      for (const mosque of mosques) {
+        const detailKey = ['mosque', mosque.org_nr, MOSQUE_CACHE_VERSION];
+        if (queryClient.getQueryData(detailKey)) queryClient.setQueryData(detailKey, mosque);
+        const periodsKey = ['mosque-jamat-periods', mosque.org_nr];
+        const periods = queryClient.getQueryData<MosqueJamat[]>(periodsKey);
+        const cached = periods ? findJamatPeriod(periods, today) : null;
+        if (
+          periods &&
+          (cached?.start_date !== mosque.jamat?.start_date || cached?.updated_at !== mosque.jamat?.updated_at)
+        ) {
+          void queryClient.invalidateQueries({ queryKey: periodsKey });
+        }
+      }
+      return mosques;
+    },
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
     enabled: options?.enabled ?? true,
@@ -92,9 +131,14 @@ export function useMosques(options?: { enabled?: boolean }) {
 }
 
 export function useMosque(orgNr: string, options?: { enabled?: boolean }) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['mosque', orgNr, MOSQUE_CACHE_VERSION],
-    queryFn: () => fetchMosque(orgNr),
+    queryFn: async () => {
+      const mosque = await fetchMosque(orgNr);
+      setCachedMosque(queryClient, orgNr, () => mosque, true);
+      return mosque;
+    },
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
     enabled: options?.enabled ?? true,
@@ -102,9 +146,15 @@ export function useMosque(orgNr: string, options?: { enabled?: boolean }) {
 }
 
 export function useMosqueJamatPeriods(orgNr: string, options?: { enabled?: boolean }) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['mosque-jamat-periods', orgNr],
-    queryFn: () => fetchMosqueJamatPeriods(orgNr),
+    queryFn: async () => {
+      const periods = await fetchMosqueJamatPeriods(orgNr);
+      const jamat = findJamatPeriod(periods, osloDateKey());
+      setCachedMosque(queryClient, orgNr, (mosque) => ({ ...mosque, jamat }));
+      return periods;
+    },
     staleTime: 3 * DAY,
     gcTime: 30 * DAY,
     enabled: options?.enabled ?? true,
