@@ -5,6 +5,7 @@
   "asrIsCalculatedWith4": "Asr waxaa lagu xisaabiyaa Wusta",
   "adhan": "Aadaan",
   "jamaat": "Jamaaco",
+  "within": "{{distance}} gudahood",
   "jumuah": "Jumuah",
   "cancel": "Jooji",
   "supportTheMosque": "Taageer masaajidka",
@@ -60,6 +61,7 @@
   "chooseAsMyMosque2": "U dooro masaajidkayga",
   "noJumuahMosques": "Halkan ma jiraan masaajiddo leh waqtiyada Jumuah",
   "noJamaatMosques": "Halkan ma jiraan masaajiddo leh waqtiyada Jamaacada",
+  "noMosquesWithin": "Ma jiraan masaajiddo {{distance}} gudahood ah",
   "addToCalendar": "Ku dar kalandarka",
   "guide": {
     "title": "Hagaha booqdaha",

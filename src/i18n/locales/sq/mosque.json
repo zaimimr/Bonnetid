@@ -5,6 +5,7 @@
   "asrIsCalculatedWith4": "Asr llogaritet me Wusta",
   "adhan": "Ezani",
   "jamaat": "Xhemati",
+  "within": "Brenda {{distance}}",
   "jumuah": "Jumuah",
   "cancel": "Anulo",
   "supportTheMosque": "Përkrah xhaminë",
@@ -60,6 +61,7 @@
   "chooseAsMyMosque2": "Zgjidh si xhaminë time",
   "noJumuahMosques": "Këtu nuk ka xhami me kohë të Jumuah",
   "noJamaatMosques": "Këtu nuk ka xhami me kohë të Xhematit",
+  "noMosquesWithin": "Nuk ka xhami brenda {{distance}}",
   "addToCalendar": "Shto në kalendar",
   "guide": {
     "title": "Udhëzues për vizitorët",

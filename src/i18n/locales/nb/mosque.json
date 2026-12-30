@@ -5,6 +5,7 @@
   "asrIsCalculatedWith4": "Asr beregnes med Wusta",
   "adhan": "Adhan",
   "jamaat": "Jamaat",
+  "within": "Innen {{distance}}",
   "jumuah": "Jumuah",
   "cancel": "Avbryt",
   "supportTheMosque": "Støtt moskeen",
@@ -60,6 +61,7 @@
   "chooseAsMyMosque2": "Velg som min moské",
   "noJumuahMosques": "Ingen moskeer med Jumuah-tider her",
   "noJamaatMosques": "Ingen moskeer med Jamaat-tider her",
+  "noMosquesWithin": "Ingen moskeer innen {{distance}}",
   "addToCalendar": "Legg til i kalender",
   "guide": {
     "title": "Besøksguide",

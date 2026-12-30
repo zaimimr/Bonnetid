@@ -5,6 +5,7 @@
   "asrIsCalculatedWith4": "يُحسب العصر بطريقة الوسطى",
   "adhan": "الأذان",
   "jamaat": "الجماعة",
+  "within": "ضمن {{distance}}",
   "jumuah": "الجمعة",
   "cancel": "إلغاء",
   "supportTheMosque": "ادعم المسجد",
@@ -60,6 +61,7 @@
   "chooseAsMyMosque2": "اختيار كمسجدي",
   "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
   "noJamaatMosques": "لا توجد مساجد بأوقات الجماعة هنا",
+  "noMosquesWithin": "لا توجد مساجد ضمن {{distance}}",
   "addToCalendar": "أضف إلى التقويم",
   "guide": {
     "title": "دليل الزائر",

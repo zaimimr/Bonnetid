@@ -22,7 +22,7 @@ import { usePlaces } from '@/hooks/usePlaces';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useUserCoords } from '@/hooks/useUserCoords';
 import { isJummahStale } from '@/lib/dataStaleness';
-import { distanceKm } from '@/lib/geo';
+import { distanceKm, formatDistance, isNearby, NEARBY_KM } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
 import { placeSearchText } from '@/lib/places';
 import {
@@ -54,10 +54,12 @@ export function MosqueList({
   mode,
   initialJumuahOnly = false,
   initialJamaatOnly = false,
+  initialNearbyOnly = false,
 }: {
   mode: MosqueListMode;
   initialJumuahOnly?: boolean;
   initialJamaatOnly?: boolean;
+  initialNearbyOnly?: boolean;
 }) {
   const picking = mode === 'pick';
   const router = useRouter();
@@ -74,6 +76,9 @@ export function MosqueList({
   const [query, setQuery] = useState('');
   const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly);
   const [jamaatOnly, setJamaatOnly] = useState(initialJamaatOnly);
+  const [nearbyOnly, setNearbyOnly] = useState(initialNearbyOnly);
+  const positionKnown = coords.source === 'gps';
+  const nearbyActive = nearbyOnly && positionKnown;
   const [openedAt] = useState(() => new Date());
   const today = osloDateKey(openedAt);
   const { refreshing, onRefresh } = useRefresh({ mosqueList: true });
@@ -101,7 +106,8 @@ export function MosqueList({
             ? distanceKm(coords.lat, coords.lon, Number(mosque.lat), Number(mosque.lon))
             : null,
       }))
-      .filter(({ mosque }) => {
+      .filter(({ mosque, distance }) => {
+        if (nearbyActive && !isNearby(distance, positionKnown)) return false;
         if (jumuahOnly && mosqueJummahForDate(mosque, undefined, today).length === 0) return false;
         if (jamaatOnly && !mosqueHasJamatForDate(mosque, undefined, today)) return false;
         if (!normalized) return true;
@@ -119,7 +125,7 @@ export function MosqueList({
     const mine = sorted.findIndex((item) => item.mosque.org_nr === selectedOrgNr);
     if (mine <= 0) return sorted;
     return [sorted[mine], ...sorted.slice(0, mine), ...sorted.slice(mine + 1)];
-  }, [inPlace, byIso, query, jumuahOnly, jamaatOnly, today, sort, coords.lat, coords.lon, selectedOrgNr]);
+  }, [inPlace, byIso, query, jumuahOnly, jamaatOnly, nearbyActive, positionKnown, today, sort, coords.lat, coords.lon, selectedOrgNr]);
 
   const withJummah = useMemo(
     () => inPlace.filter((mosque) => mosqueJummahForDate(mosque, undefined, today).length > 0).length,
@@ -205,6 +211,8 @@ export function MosqueList({
     ? t('mosque.noJumuahMosques')
     : jamaatOnly && !search
     ? t('mosque.noJamaatMosques')
+    : nearbyActive && !search
+    ? t('mosque.noMosquesWithin', { distance: formatDistance(NEARBY_KM) })
     : place
     ? search
       ? t('mosque.noMosquesInMatch', { name: place.name, search })
@@ -316,6 +324,18 @@ export function MosqueList({
               toTop();
             }}
           />
+          {positionKnown && (
+            <SortChip
+              label={t('mosque.within', { distance: formatDistance(NEARBY_KM) })}
+              icon="map-pin"
+              active={nearbyOnly}
+              onPress={() => {
+                track('mosque_nearby_filter', { on: !nearbyOnly });
+                setNearbyOnly(!nearbyOnly);
+                toTop();
+              }}
+            />
+          )}
         </ScrollView>
       </View>
 

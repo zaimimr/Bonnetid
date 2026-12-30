@@ -5,6 +5,7 @@
   "asrIsCalculatedWith4": "İkindi, Wusta yöntemine göre hesaplanır",
   "adhan": "Ezan",
   "jamaat": "Cemaat",
+  "within": "{{distance}} içinde",
   "jumuah": "Cuma",
   "cancel": "Vazgeç",
   "supportTheMosque": "Camiye destek ol",
@@ -60,6 +61,7 @@
   "chooseAsMyMosque2": "Camim olarak seç",
   "noJumuahMosques": "Burada Cuma vakti olan cami yok",
   "noJamaatMosques": "Burada cemaat vakti olan cami yok",
+  "noMosquesWithin": "{{distance}} içinde cami yok",
   "addToCalendar": "Takvime ekle",
   "guide": {
     "title": "Ziyaretçi rehberi",

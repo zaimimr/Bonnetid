@@ -5,6 +5,7 @@
   "asrIsCalculatedWith4": "Asr is calculated with Wusta",
   "adhan": "Adhan",
   "jamaat": "Jamaat",
+  "within": "Within {{distance}}",
   "jumuah": "Jumuah",
   "cancel": "Cancel",
   "supportTheMosque": "Support the mosque",
@@ -60,6 +61,7 @@
   "chooseAsMyMosque2": "Choose as my mosque",
   "noJumuahMosques": "No mosques with Jumuah times here",
   "noJamaatMosques": "No mosques with Jamaat times here",
+  "noMosquesWithin": "No mosques within {{distance}}",
   "addToCalendar": "Add to calendar",
   "guide": {
     "title": "Visitor guide",

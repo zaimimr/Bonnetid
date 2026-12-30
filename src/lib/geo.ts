@@ -170,6 +170,16 @@ export function formatAccuracy(metres: number): string {
   return `${(metres / 1000).toFixed(1)} km`;
 }
 
+export const NEARBY_KM = 10;
+
+export function isNearby(
+  distance: number | null,
+  positionKnown: boolean,
+  limitKm: number = NEARBY_KM,
+): boolean {
+  return positionKnown && distance != null && distance <= limitKm;
+}
+
 export function formatDistance(km: number): string {
   if (km < 1) return `${Math.round(km * 1000)} m`;
   if (km < 10) return `${km.toFixed(1)} km`;
