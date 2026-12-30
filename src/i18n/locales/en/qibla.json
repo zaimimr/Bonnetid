@@ -48,5 +48,7 @@
   "theSystemClosedThe2": "The system closed the map. The compass view still works.",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
-  "recenterMap": "Recenter the map with north up"
+  "recenterMap": "Recenter the map with north up",
+  "rotateLeft": "Rotate the map left",
+  "rotateRight": "Rotate the map right"
 }

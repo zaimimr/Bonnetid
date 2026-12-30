@@ -187,6 +187,12 @@ export const ROTATE_SCRIPT = `
       map.setZoom(Math.round(map.getZoom()) + steps);
     };
 
+    window.rotateMapBy = function (degrees) {
+      if (gesture) return;
+      rotation += degrees;
+      applyRotation(true);
+    };
+
     window.recenterMap = function () {
       if (gesture) return;
       rotation = shortTurn(rotation);

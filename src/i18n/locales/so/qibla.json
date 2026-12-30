@@ -48,5 +48,7 @@
   "theSystemClosedThe2": "Nidaamku wuu xiray khariidadda. Muuqaalka jiheeyuhu weli wuu shaqaynayaa.",
   "zoomIn": "Soo dhowee",
   "zoomOut": "Ka fogee",
-  "recenterMap": "Khariidadda dhexda keen, waqooyiga kor"
+  "recenterMap": "Khariidadda dhexda keen, waqooyiga kor",
+  "rotateLeft": "Khariidadda u wareeji bidix",
+  "rotateRight": "Khariidadda u wareeji midig"
 }

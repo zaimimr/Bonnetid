@@ -48,5 +48,7 @@
   "theSystemClosedThe2": "Sistem haritayı kapattı. Pusula görünümü çalışmaya devam ediyor.",
   "zoomIn": "Yakınlaştır",
   "zoomOut": "Uzaklaştır",
-  "recenterMap": "Haritayı kuzey yukarıda olacak şekilde ortala"
+  "recenterMap": "Haritayı kuzey yukarıda olacak şekilde ortala",
+  "rotateLeft": "Haritayı sola döndür",
+  "rotateRight": "Haritayı sağa döndür"
 }

@@ -54,9 +54,12 @@ const KAABA_MARKER_RADIUS = 5;
 const KAABA_MARKER_BORDER = 3;
 const QIBLA_LINE_WIDTH = 3;
 const CAMERA_ANIMATION_MS = 250;
+const ROTATE_STEP_DEGREES = 15;
+const MIRRORED = { transform: [{ scaleX: -1 }] };
 
 type MapControls = {
   zoomBy: (steps: 1 | -1) => void;
+  rotateBy: (degrees: number) => void;
   recenter: () => void;
 };
 
@@ -113,26 +116,45 @@ export function QiblaMap({
           position: 'absolute',
           top: spacing.md,
           right: spacing.md,
+          flexDirection: 'row',
+          alignItems: 'flex-start',
           gap: spacing.sm,
         }}>
-        <IconButton
-          name="plus-circle"
-          accessibilityLabel={t('qibla.zoomIn')}
-          onPress={() => controlsRef.current?.zoomBy(1)}
-          style={controlStyle}
-        />
-        <IconButton
-          name="minus-circle"
-          accessibilityLabel={t('qibla.zoomOut')}
-          onPress={() => controlsRef.current?.zoomBy(-1)}
-          style={controlStyle}
-        />
-        <IconButton
-          name="navigation-arrow"
-          accessibilityLabel={t('qibla.recenterMap')}
-          onPress={() => controlsRef.current?.recenter()}
-          style={controlStyle}
-        />
+        <View style={{ gap: spacing.sm }}>
+          <IconButton
+            name="arrow-clockwise"
+            accessibilityLabel={t('qibla.rotateLeft')}
+            onPress={() => controlsRef.current?.rotateBy(-ROTATE_STEP_DEGREES)}
+            style={controlStyle}
+            iconStyle={MIRRORED}
+          />
+          <IconButton
+            name="arrow-clockwise"
+            accessibilityLabel={t('qibla.rotateRight')}
+            onPress={() => controlsRef.current?.rotateBy(ROTATE_STEP_DEGREES)}
+            style={controlStyle}
+          />
+        </View>
+        <View style={{ gap: spacing.sm }}>
+          <IconButton
+            name="plus-circle"
+            accessibilityLabel={t('qibla.zoomIn')}
+            onPress={() => controlsRef.current?.zoomBy(1)}
+            style={controlStyle}
+          />
+          <IconButton
+            name="minus-circle"
+            accessibilityLabel={t('qibla.zoomOut')}
+            onPress={() => controlsRef.current?.zoomBy(-1)}
+            style={controlStyle}
+          />
+          <IconButton
+            name="navigation-arrow"
+            accessibilityLabel={t('qibla.recenterMap')}
+            onPress={() => controlsRef.current?.recenter()}
+            style={controlStyle}
+          />
+        </View>
       </View>
 
       <View
@@ -172,6 +194,7 @@ function NativeQiblaMap({
   const theme = useTheme();
   const mapRef = useRef<NativeMapView>(null);
   const homeAltitude = useRef<number | null>(null);
+  const rotateTarget = useRef<{ heading: number; until: number } | null>(null);
   const cone =
     heading != null
       ? facingConePoints(lat, lon, heading, coneLengthKm(distanceToKaabaKm))
@@ -195,7 +218,23 @@ function NativeQiblaMap({
           })
           .catch(() => {});
       },
+      rotateBy: (degrees) => {
+        const map = mapRef.current;
+        if (!map) return;
+        map
+          .getCamera()
+          .then((camera) => {
+            const now = Date.now();
+            const pending = rotateTarget.current;
+            const from = pending && pending.until > now ? pending.heading : camera.heading;
+            const heading = from - degrees;
+            rotateTarget.current = { heading, until: now + CAMERA_ANIMATION_MS };
+            map.animateCamera({ heading }, { duration: CAMERA_ANIMATION_MS });
+          })
+          .catch(() => {});
+      },
       recenter: () => {
+        rotateTarget.current = null;
         mapRef.current?.animateCamera(
           {
             center: { latitude: lat, longitude: lon },
@@ -410,6 +449,8 @@ function OsmQiblaMap({
     controlsRef,
     () => ({
       zoomBy: (steps) => mapRef.current?.run(`window.zoomMapBy && window.zoomMapBy(${steps});`),
+      rotateBy: (degrees) =>
+        mapRef.current?.run(`window.rotateMapBy && window.rotateMapBy(${degrees});`),
       recenter: () => mapRef.current?.run('window.recenterMap && window.recenterMap();'),
     }),
     [],

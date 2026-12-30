@@ -13,6 +13,7 @@ export type IconButtonProps = {
   onPress: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  iconStyle?: StyleProp<ViewStyle>;
 };
 
 export function IconButton({
@@ -21,6 +22,7 @@ export function IconButton({
   onPress,
   disabled = false,
   style,
+  iconStyle,
 }: IconButtonProps) {
   const theme = useTheme();
   return (
@@ -46,7 +48,7 @@ export function IconButton({
         },
         style,
       ]}>
-      <Icon name={name} size={ICON_SIZE} color={theme.colors.textPrimary} />
+      <Icon name={name} size={ICON_SIZE} color={theme.colors.textPrimary} style={iconStyle} />
     </PressableScale>
   );
 }

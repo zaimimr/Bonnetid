@@ -48,5 +48,7 @@
   "theSystemClosedThe2": "Kartet ble avsluttet av systemet. Kompassvisningen virker fortsatt.",
   "zoomIn": "Zoom inn",
   "zoomOut": "Zoom ut",
-  "recenterMap": "Sentrer kartet med nord opp"
+  "recenterMap": "Sentrer kartet med nord opp",
+  "rotateLeft": "Roter kartet mot venstre",
+  "rotateRight": "Roter kartet mot høyre"
 }

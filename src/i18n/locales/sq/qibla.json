@@ -48,5 +48,7 @@
   "theSystemClosedThe2": "Sistemi e mbylli hartën. Pamja me busull punon ende.",
   "zoomIn": "Zmadho",
   "zoomOut": "Zvogëlo",
-  "recenterMap": "Qendërzo hartën me veriun lart"
+  "recenterMap": "Qendërzo hartën me veriun lart",
+  "rotateLeft": "Rrotullo hartën majtas",
+  "rotateRight": "Rrotullo hartën djathtas"
 }
