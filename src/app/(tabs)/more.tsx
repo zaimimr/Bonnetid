@@ -121,20 +121,23 @@ export default function MoreScreen() {
         ))}
       </View>
 
+      {deathNotices && (
+        <Card padding="sm" rounded="xl" style={{ marginTop: spacing.sm }}>
+          <ListRow
+            title={t('more.deathNotices.title')}
+            leading={<Icon name="star-and-crescent" size={20} color={theme.colors.primary} />}
+            chevron
+            onPress={() => {
+              track('more_feature_opened', { feature: 'death-notices' });
+              router.push('/death-notices');
+            }}
+            style={ROW}
+          />
+        </Card>
+      )}
+
       <View style={{ flexGrow: 1, minHeight: spacing.xl }} />
       <Card padding="sm" rounded="xl">
-        {deathNotices && (
-          <>
-            <ListRow
-              title={t('more.deathNotices.title')}
-              leading={<Icon name="star-and-crescent" size={20} color={theme.colors.primary} />}
-              chevron
-              onPress={() => router.push('/death-notices')}
-              style={ROW}
-            />
-            <Divider />
-          </>
-        )}
         <ListRow
           title={t('more.explore')}
           leading={<Icon name="compass" size={20} color={theme.colors.primary} />}
@@ -159,9 +162,18 @@ export default function MoreScreen() {
           onPress={() => router.push('/whats-new')}
           style={ROW}
         />
-        {LINKS.map((link) => (
+      </Card>
+      <Card padding="sm" rounded="xl" style={{ marginTop: spacing.md }}>
+        <AppText
+          size="sm"
+          weight="semibold"
+          tone="textMuted"
+          style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xs }}>
+          {t('more.links')}
+        </AppText>
+        {LINKS.map((link, index) => (
           <View key={link.id}>
-            <Divider />
+            {index > 0 && <Divider />}
             <ListRow
               title={link.title}
               leading={<Icon name={link.icon} size={20} color={theme.colors.primary} />}
