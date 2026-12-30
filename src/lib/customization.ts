@@ -21,6 +21,7 @@ export const HOME_BLOCK_IDS = [
   'season',
   'night',
   'prayer-times',
+  'fasting',
   'extra-times',
   'special-days',
 ] as const;
@@ -75,9 +76,13 @@ export function normalizeHomeLayout(layout: unknown): HomeBlock[] {
     const visible = LOCKED_HOME_BLOCKS.includes(id) || (block as HomeBlock).visible !== false;
     result.push({ id, visible });
   }
-  for (const id of HOME_BLOCK_IDS) {
-    if (!seen.has(id)) result.push({ id, visible: !DEFAULT_HIDDEN_HOME_BLOCKS.includes(id) });
-  }
+  HOME_BLOCK_IDS.forEach((id, index) => {
+    if (seen.has(id)) return;
+    const block = { id, visible: !DEFAULT_HIDDEN_HOME_BLOCKS.includes(id) };
+    const before = result.findIndex((placed) => placed.id === HOME_BLOCK_IDS[index - 1]);
+    if (before < 0) result.push(block);
+    else result.splice(before + 1, 0, block);
+  });
   return result;
 }
 

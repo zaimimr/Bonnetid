@@ -141,6 +141,29 @@ export function ramadanFastDays(
   }));
 }
 
+export type FastingCard =
+  | { kind: 'hidden' }
+  | { kind: 'owed'; owed: number; canMakeUpToday: boolean }
+  | { kind: 'ramadan'; answer: FastAnswer; fasted: number; owed: number };
+
+export function fastingCard(
+  kaza: FastKaza,
+  ramadan: { isRamadan: boolean; days: RamadanFastDay[] },
+  todayIso: string,
+  undoPending: boolean = false,
+): FastingCard {
+  const owed = owedFasts(kaza);
+  if (ramadan.isRamadan) {
+    const answer = fastAnswer(kaza, todayIso);
+    const earlier = ramadan.days.filter(
+      (day) => day.isoDate < todayIso && day.state === 'fasted',
+    ).length;
+    return { kind: 'ramadan', answer, fasted: earlier + (answer === 'fasted' ? 1 : 0), owed };
+  }
+  if (owed === 0 && !undoPending) return { kind: 'hidden' };
+  return { kind: 'owed', owed, canMakeUpToday: owed > 0 && !hasMadeUpOn(kaza, todayIso) };
+}
+
 export function recentRamadanYear(hijri: { year: number; month: number }): number {
   return hijri.month >= RAMADAN ? hijri.year : hijri.year - 1;
 }

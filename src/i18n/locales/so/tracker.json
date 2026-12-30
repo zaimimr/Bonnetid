@@ -31,5 +31,7 @@
   "fastDayMadeUp": "Maalinta {{day}}, la qalleeyay",
   "fastingBody": "La soco maalmaha soonka ee la qallaynayo.",
   "tapDaysNotFasted": "Taabo maalmaha aadan soomin",
-  "yesterday": "Shalay"
+  "yesterday": "Shalay",
+  "daysFasted_one": "{{count}} maalin la soomay",
+  "daysFasted_other": "{{count}} maalmood la soomay"
 }

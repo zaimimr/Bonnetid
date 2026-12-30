@@ -31,5 +31,7 @@
   "fastDayMadeUp": "Dag {{day}}, tatt igjen",
   "fastingBody": "Hold oversikt over fastedager du skal ta igjen.",
   "tapDaysNotFasted": "Trykk på dagene du ikke fastet",
-  "yesterday": "I går"
+  "yesterday": "I går",
+  "daysFasted_one": "{{count}} dag fastet",
+  "daysFasted_other": "{{count}} dager fastet"
 }

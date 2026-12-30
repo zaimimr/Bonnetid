@@ -19,6 +19,7 @@ import { EidNearbyCard } from '@/components/eid/EidNearbyCard';
 import { HomeTipCard } from '@/components/explore/HomeTipCard';
 import { NotificationCheckCard } from '@/components/notifications/NotificationCheckCard';
 import { EidLeaveCard } from '@/components/season/EidLeaveCard';
+import { FastingHomeCard } from '@/components/season/FastingHomeCard';
 import { SeasonCard } from '@/components/season/SeasonCard';
 import { NightCard } from '@/components/season/NightCard';
 import { HomeEditor, HomeEditorHeader } from '@/components/customization/HomeEditor';
@@ -296,6 +297,7 @@ export default function HomeScreen() {
         {!calculated && <IrnSourceLine style={{ marginTop: spacing.md }} />}
       </View>
     ),
+    fasting: <FastingHomeCard now={now} />,
     'extra-times': (
       <ExtraTimesTodayCard
         day={todayRow}

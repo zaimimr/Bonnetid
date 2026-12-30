@@ -8,6 +8,7 @@ import {
   dayAndMonth,
   earlierLeft,
   fastAnswer,
+  fastingCard,
   foldEarlierRamadans,
   madeUpDays,
   owedFasts,
@@ -266,4 +267,49 @@ test('stored data is read defensively', () => {
   );
   assert.equal(parseFastKaza({ earlier: 5000 }).earlier, MAX_EARLIER_FASTS);
   assert.equal(parseFastKaza({ owed: 5000 }).earlier, MAX_EARLIER_FASTS);
+});
+
+test('outside Ramadan the home card shows only while days are owed or an undo is pending', () => {
+  const none = { isRamadan: false, days: [] };
+  assert.deepEqual(fastingCard(EMPTY_FAST_KAZA, none, '2027-04-10'), { kind: 'hidden' });
+
+  const owing: FastKaza = { ...EMPTY_FAST_KAZA, earlier: 3 };
+  assert.deepEqual(fastingCard(owing, none, '2027-04-10'), {
+    kind: 'owed',
+    owed: 3,
+    canMakeUpToday: true,
+  });
+
+  const today = recordMadeUp(owing, '2027-04-10');
+  assert.deepEqual(fastingCard(today, none, '2027-04-10'), {
+    kind: 'owed',
+    owed: 2,
+    canMakeUpToday: false,
+  });
+
+  const last = recordMadeUp({ ...EMPTY_FAST_KAZA, earlier: 1 }, '2027-04-10');
+  assert.deepEqual(fastingCard(last, none, '2027-04-10'), { kind: 'hidden' });
+  assert.deepEqual(fastingCard(last, none, '2027-04-10', true), {
+    kind: 'owed',
+    owed: 0,
+    canMakeUpToday: false,
+  });
+});
+
+test('during Ramadan the home card asks about today and counts the days fasted so far', () => {
+  const days = ramadan('2027-02-08', 30);
+  const todayIso = '2027-02-12';
+  const card = (kaza: FastKaza) =>
+    fastingCard(kaza, { isRamadan: true, days: ramadanFastDays(kaza, days, todayIso) }, todayIso);
+
+  assert.deepEqual(card(EMPTY_FAST_KAZA), { kind: 'ramadan', answer: null, fasted: 4, owed: 0 });
+
+  const missed = setFastDay(EMPTY_FAST_KAZA, '2027-02-09', false);
+  assert.deepEqual(card(missed), { kind: 'ramadan', answer: null, fasted: 3, owed: 1 });
+
+  const yes = setFastDay(missed, todayIso, true);
+  assert.deepEqual(card(yes), { kind: 'ramadan', answer: 'fasted', fasted: 4, owed: 1 });
+
+  const no = setFastDay(missed, todayIso, false);
+  assert.deepEqual(card(no), { kind: 'ramadan', answer: 'notFasted', fasted: 3, owed: 2 });
 });

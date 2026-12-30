@@ -31,5 +31,7 @@
   "fastDayMadeUp": "{{day}}. gün, kaza edildi",
   "fastingBody": "Kaza edilecek oruç günlerini takip edin.",
   "tapDaysNotFasted": "Oruç tutmadığın günlere dokun",
-  "yesterday": "Dün"
+  "yesterday": "Dün",
+  "daysFasted_one": "{{count}} gün oruç tutuldu",
+  "daysFasted_other": "{{count}} gün oruç tutuldu"
 }

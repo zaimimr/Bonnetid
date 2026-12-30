@@ -2,7 +2,6 @@ import { View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { AppText, Card } from '@/components/ui';
 import { DuaLink } from '@/components/duas/DuaLink';
-import { FastedTodayRow } from '@/components/season/FastedTodayRow';
 import { SeasonCountdownCard } from '@/components/season/SeasonCountdownCard';
 import { useClock } from '@/hooks/useClock';
 import { useFontScale } from '@/hooks/useFontScale';
@@ -70,7 +69,7 @@ function FastingDayCard({
 }: FastingDayCardProps) {
   const theme = useTheme();
   const { isStacked } = useFontScale();
-  const fasts = useRamadanFasts(now);
+  useRamadanFasts(now);
 
   const countdown = ramadanCountdown(
     now,
@@ -159,10 +158,6 @@ function FastingDayCard({
           {t('season.in', { label: countdown.label, value: formatDurationShort(countdown.target.getTime() - now.getTime()) })}
         </AppText>
       )}
-
-      <View style={{ marginTop: spacing.md }}>
-        <FastedTodayRow todayIso={fasts.todayIso} />
-      </View>
 
       <DuaLink duaId={DUA_LINKS.iftar} label={t('season.duaAtIftar')} />
     </Card>

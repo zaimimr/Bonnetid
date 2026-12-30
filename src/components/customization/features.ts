@@ -90,6 +90,7 @@ export const HOME_BLOCKS: Record<HomeBlockId, { label: string; icon: IconName }>
   season: { label: t('customize.block.season'), icon: 'lantern' },
   night: { label: t('customize.block.night'), icon: 'moon-stars' },
   'prayer-times': { label: t('customize.block.prayerTimes'), icon: 'clock' },
+  fasting: { label: t('tracker.fasting'), icon: 'lantern' },
   'extra-times': { label: t('customize.block.extraTimes'), icon: 'hourglass' },
   'special-days': { label: t('customize.block.specialDays'), icon: 'star-and-crescent' },
 };

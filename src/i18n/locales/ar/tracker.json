@@ -33,5 +33,9 @@
   "fastDayMadeUp": "اليوم {{day}}، تم قضاؤه",
   "fastingBody": "تابع أيام الصيام التي عليك قضاؤها.",
   "tapDaysNotFasted": "اضغط على الأيام التي لم تصمها",
-  "yesterday": "أمس"
+  "yesterday": "أمس",
+  "daysFasted_one": "صمت يومًا واحدًا",
+  "daysFasted_two": "صمت يومين",
+  "daysFasted_few": "صمت {{count}} أيام",
+  "daysFasted_other": "صمت {{count}} يومًا"
 }

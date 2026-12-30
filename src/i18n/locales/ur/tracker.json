@@ -31,5 +31,7 @@
   "fastDayMadeUp": "دن {{day}}، قضا ہو گیا",
   "fastingBody": "قضا روزوں کا حساب رکھیں۔",
   "tapDaysNotFasted": "جن دنوں روزہ نہیں رکھا ان پر ٹیپ کریں",
-  "yesterday": "گزشتہ کل"
+  "yesterday": "گزشتہ کل",
+  "daysFasted_one": "{{count}} روزہ رکھا",
+  "daysFasted_other": "{{count}} روزے رکھے"
 }

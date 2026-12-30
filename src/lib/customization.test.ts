@@ -33,17 +33,21 @@ test('toggleSlot adds until max and removes', () => {
   assert.deepEqual(toggleSlot(['calendar', 'qibla', 'duas'], 'tasbih', 3), ['calendar', 'qibla', 'duas']);
 });
 
-test('normalizeHomeLayout keeps order, appends missing blocks, forces locked visible', () => {
+test('normalizeHomeLayout keeps the saved order, adds missing blocks, forces locked visible', () => {
   const layout = normalizeHomeLayout([
     { id: 'prayer-times', visible: false },
     { id: 'night', visible: false },
     { id: 'bogus', visible: true },
     { id: 'night', visible: true },
   ]);
-  assert.deepEqual(layout.slice(0, 2), [
-    { id: 'prayer-times', visible: true },
-    { id: 'night', visible: false },
-  ]);
+  assert.deepEqual(
+    layout.filter((block) => block.id === 'prayer-times' || block.id === 'night'),
+    [
+      { id: 'prayer-times', visible: true },
+      { id: 'night', visible: false },
+    ],
+  );
+  assert.deepEqual(layout[0], { id: 'prayer-times', visible: true });
   assert.equal(layout.length, HOME_BLOCK_IDS.length);
   assert.deepEqual(normalizeHomeLayout(null).map((block) => block.id), [...HOME_BLOCK_IDS]);
 });
@@ -153,4 +157,16 @@ test('extra times is off by default and switches on like the other cards', () =>
   const shown = addHomeBlock(DEFAULT_HOME_LAYOUT, 'extra-times');
   assert.deepEqual(shown.at(-1), { id: 'extra-times', visible: true });
   assert.deepEqual(hidden(normalizeHomeLayout(shown)), []);
+});
+
+test('a block that is new to a saved layout lands after the block it follows by default', () => {
+  const saved = [
+    { id: 'special-days', visible: true },
+    { id: 'prayer-times', visible: true },
+    { id: 'next-prayer', visible: true },
+    { id: 'night', visible: false },
+  ];
+  const ids = normalizeHomeLayout(saved).map((block) => block.id);
+  assert.deepEqual(ids.slice(0, 4), ['special-days', 'prayer-times', 'fasting', 'extra-times']);
+  assert.equal(normalizeHomeLayout(saved).find((block) => block.id === 'fasting')?.visible, true);
 });

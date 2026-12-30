@@ -31,5 +31,7 @@
   "fastDayMadeUp": "Dita {{day}}, kompensuar",
   "fastingBody": "Mbaj shënim ditët e agjërimit për t'u kompensuar.",
   "tapDaysNotFasted": "Prek ditët që nuk agjërove",
-  "yesterday": "Dje"
+  "yesterday": "Dje",
+  "daysFasted_one": "{{count}} ditë agjëruar",
+  "daysFasted_other": "{{count}} ditë agjëruar"
 }

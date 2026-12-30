@@ -31,5 +31,7 @@
   "fastDayMadeUp": "Day {{day}}, made up",
   "fastingBody": "Keep track of fasting days to make up.",
   "tapDaysNotFasted": "Tap the days you did not fast",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "daysFasted_one": "{{count}} day fasted",
+  "daysFasted_other": "{{count}} days fasted"
 }
