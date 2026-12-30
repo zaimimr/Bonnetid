@@ -200,7 +200,7 @@ function TrackerScreen() {
                   />
                 );
               })}
-              {sunnahEnabled && !exemptDay && <SunnahRow isoDate={selected} />}
+              {sunnahEnabled && <SunnahRow isoDate={selected} />}
             </View>
           )}
         </View>
