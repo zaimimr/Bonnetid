@@ -167,6 +167,7 @@ export function HalalList({ segment, control }: { segment: HalalListSegment; con
           value={query}
           onChangeText={(text) => setQueries((current) => ({ ...current, [segment]: text }))}
           placeholder={showingPlaces ? t('halal.searchPlaces') : t('halal.searchProducts')}
+          accessibilityLabel={showingPlaces ? t('halal.searchPlaces') : t('halal.searchProducts')}
           autoCorrect={false}
           clearButtonMode="while-editing"
           returnKeyType="search"

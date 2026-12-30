@@ -165,6 +165,10 @@ export default function HomeScreen() {
   const carried =
     trackerEnabled && !exempt ? carriedPrayer(nextPrayer?.current, todaySchedule, todayIso) : null;
   const carriedPrayed = carried != null && statusOf(prayerLog, carried.isoDate, carried.name) === 'prayed';
+  const current = trackerEnabled && !exempt ? nextPrayer?.current : null;
+  const currentPrayed =
+    current != null &&
+    statusOf(prayerLog, carried?.isoDate ?? todayIso, current.name) === 'prayed';
   const carriedLabel = carried ? t('prayer.yesterdayLabel', { label: carried.label }) : '';
 
   const sharing = useRef(false);
@@ -233,7 +237,9 @@ export default function HomeScreen() {
       </>
     ),
     shortcuts: <HomeShortcuts editing={editing} />,
-    'after-prayer': <AfterPrayerCard now={now} schedule={todaySchedule} />,
+    'after-prayer': (
+      <AfterPrayerCard now={now} schedule={todaySchedule} currentPrayed={currentPrayed} />
+    ),
     announcement: mosque && myAnnouncement && (
       <Card
         rounded="xl"

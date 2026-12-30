@@ -235,6 +235,9 @@ function ViewSwitcher({
           <Pressable
             key={option.value}
             onPress={() => onChange(option.value)}
+            accessibilityRole="button"
+            accessibilityLabel={option.label}
+            accessibilityState={{ selected: isActive }}
             style={({ pressed }) => [
               {
                 flex: 1,

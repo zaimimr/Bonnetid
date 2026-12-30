@@ -46,9 +46,9 @@ export function SunnahRow({ isoDate }: { isoDate: string }) {
                   Haptics.selectionAsync().catch(() => {});
                   toggle(isoDate, kind);
                 }}
-                accessibilityRole="checkbox"
+                accessibilityRole="button"
                 accessibilityLabel={label}
-                accessibilityState={{ checked: marked }}
+                accessibilityState={{ selected: marked }}
                 style={({ pressed }) => [
                   {
                     flex: 1,

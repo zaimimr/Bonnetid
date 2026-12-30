@@ -386,7 +386,11 @@ export function MosqueList({
                 item.mosque.jamat,
                 openedAt,
               )}
-              jamaatLabel={jamaatOnly ? t('mosque.jamaatToday') : undefined}
+              jamaatLabel={
+                mosqueHasJamatForDate(item.mosque, undefined, today)
+                  ? t('mosque.jamaatToday')
+                  : undefined
+              }
               place={place ? undefined : (item.mosque.post?.city ?? undefined)}
               selected={item.mosque.org_nr === selectedOrgNr}
               accessory={picking ? (item.mosque.org_nr === selectedOrgNr ? 'check' : 'none') : 'chevron'}
