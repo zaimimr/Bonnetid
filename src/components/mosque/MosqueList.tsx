@@ -25,7 +25,7 @@ import { isJummahStale } from '@/lib/dataStaleness';
 import { distanceKm } from '@/lib/geo';
 import { jummahMissingForPlace } from '@/lib/jummahCopy';
 import { placeSearchText } from '@/lib/places';
-import { mosqueJummahForDate } from '@/lib/prayerSchedule';
+import { mosqueHasJamatForDate, mosqueJummahForDate } from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
 import { osloDateKey } from '@/lib/time';
 import { useTheme } from '@/theme';
@@ -49,9 +49,11 @@ const CALCULATED_MESSAGE: Record<MosqueListMode, string> = t('mosque.calculatedM
 export function MosqueList({
   mode,
   initialJumuahOnly = false,
+  initialJamaatOnly = false,
 }: {
   mode: MosqueListMode;
   initialJumuahOnly?: boolean;
+  initialJamaatOnly?: boolean;
 }) {
   const picking = mode === 'pick';
   const router = useRouter();
@@ -65,6 +67,7 @@ export function MosqueList({
   const [sort, setSort] = useState<SortMode>('distance');
   const [query, setQuery] = useState('');
   const [jumuahOnly, setJumuahOnly] = useState(initialJumuahOnly);
+  const [jamaatOnly, setJamaatOnly] = useState(initialJamaatOnly);
   const [openedAt] = useState(() => new Date());
   const today = osloDateKey(openedAt);
   const { refreshing, onRefresh } = useRefresh({ mosqueList: true });
@@ -94,6 +97,7 @@ export function MosqueList({
       }))
       .filter(({ mosque }) => {
         if (jumuahOnly && mosqueJummahForDate(mosque, undefined, today).length === 0) return false;
+        if (jamaatOnly && !mosqueHasJamatForDate(mosque, undefined, today)) return false;
         if (!normalized) return true;
         if (mosque.name.toLowerCase().includes(normalized)) return true;
         if (mosque.post?.city.toLowerCase().includes(normalized)) return true;
@@ -109,7 +113,7 @@ export function MosqueList({
     const mine = sorted.findIndex((item) => item.mosque.org_nr === selectedOrgNr);
     if (mine <= 0) return sorted;
     return [sorted[mine], ...sorted.slice(0, mine), ...sorted.slice(mine + 1)];
-  }, [inPlace, byIso, query, jumuahOnly, today, sort, coords.lat, coords.lon, selectedOrgNr]);
+  }, [inPlace, byIso, query, jumuahOnly, jamaatOnly, today, sort, coords.lat, coords.lon, selectedOrgNr]);
 
   const withJummah = useMemo(
     () => inPlace.filter((mosque) => mosqueJummahForDate(mosque, undefined, today).length > 0).length,
@@ -184,6 +188,8 @@ export function MosqueList({
   const search = query.trim();
   const emptyMessage = jumuahOnly && !search
     ? t('mosque.noJumuahMosques')
+    : jamaatOnly && !search
+    ? t('mosque.noJamaatMosques')
     : place
     ? search
       ? t('mosque.noMosquesInMatch', { name: place.name, search })
@@ -281,6 +287,15 @@ export function MosqueList({
               onPress={() => {
                 track('mosque_jumuah_filter', { on: !jumuahOnly });
                 setJumuahOnly(!jumuahOnly);
+              }}
+            />
+            <SortChip
+              label={t('mosque.jamaat')}
+              icon="users-three"
+              active={jamaatOnly}
+              onPress={() => {
+                track('mosque_jamaat_filter', { on: !jamaatOnly });
+                setJamaatOnly(!jamaatOnly);
               }}
             />
           </View>

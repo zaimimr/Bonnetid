@@ -57,6 +57,7 @@
   "chooseAsMyMosque": "{{mosqueName}} camim olsun",
   "chooseAsMyMosque2": "Camim olarak seç",
   "noJumuahMosques": "Burada Cuma vakti olan cami yok",
+  "noJamaatMosques": "Burada cemaat vakti olan cami yok",
   "addToCalendar": "Takvime ekle",
   "guide": {
     "title": "Ziyaretçi rehberi",

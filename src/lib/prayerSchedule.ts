@@ -168,6 +168,21 @@ export function mosqueJummahForDate(
   return period?.jummah ?? [];
 }
 
+const JAMAT_PRAYERS = ['fajr', 'duhr', 'asr', 'maghrib', 'isha'] as const;
+
+export function mosqueHasJamatForDate(
+  mosque: Pick<Mosque, 'jamat'> | undefined,
+  periods: MosqueJamat[] | undefined,
+  isoDate: string,
+): boolean {
+  const period =
+    findJamatPeriod(periods, isoDate) ?? findJamatPeriod(mosque?.jamat ? [mosque.jamat] : [], isoDate);
+  if (!period) return false;
+  return JAMAT_PRAYERS.some(
+    (prayer) => Boolean(period[prayer]) || period[`${prayer}_offset`] != null,
+  );
+}
+
 export function adhanTimesFromSchedule(entries: PrayerEntry[]): AdhanTimes {
   const times: AdhanTimes = {};
   for (const entry of entries) {

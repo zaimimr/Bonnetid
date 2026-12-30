@@ -57,6 +57,7 @@
   "chooseAsMyMosque": "Zgjidh {{mosqueName}} si xhaminë time",
   "chooseAsMyMosque2": "Zgjidh si xhaminë time",
   "noJumuahMosques": "Këtu nuk ka xhami me kohë të Jumuah",
+  "noJamaatMosques": "Këtu nuk ka xhami me kohë të Xhematit",
   "addToCalendar": "Shto në kalendar",
   "guide": {
     "title": "Udhëzues për vizitorët",

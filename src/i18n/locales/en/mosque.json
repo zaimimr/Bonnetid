@@ -57,6 +57,7 @@
   "chooseAsMyMosque": "Choose {{mosqueName}} as my mosque",
   "chooseAsMyMosque2": "Choose as my mosque",
   "noJumuahMosques": "No mosques with Jumuah times here",
+  "noJamaatMosques": "No mosques with Jamaat times here",
   "addToCalendar": "Add to calendar",
   "guide": {
     "title": "Visitor guide",

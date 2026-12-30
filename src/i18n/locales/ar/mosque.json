@@ -57,6 +57,7 @@
   "chooseAsMyMosque": "اختيار {{mosqueName}} مسجدًا لي",
   "chooseAsMyMosque2": "اختيار كمسجدي",
   "noJumuahMosques": "لا توجد مساجد بأوقات صلاة الجمعة هنا",
+  "noJamaatMosques": "لا توجد مساجد بأوقات الجماعة هنا",
   "addToCalendar": "أضف إلى التقويم",
   "guide": {
     "title": "دليل الزائر",

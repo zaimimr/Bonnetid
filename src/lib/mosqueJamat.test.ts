@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Mosque, MosqueJamat } from '../api/types.ts';
-import { jamatTimesForDate, mosqueJamatForDate, mosqueJummahForDate } from './prayerSchedule.ts';
+import {
+  jamatTimesForDate,
+  mosqueHasJamatForDate,
+  mosqueJamatForDate,
+  mosqueJummahForDate,
+} from './prayerSchedule.ts';
 import { osloTimeToLocalClock } from './time.ts';
 
 function period(start: string, end: string, duhr: string, jummah: string[] = []): MosqueJamat {
@@ -134,4 +139,57 @@ test('hiding Jumuah leaves the jamat times of the cached period alone', () => {
   const { jamat, jummah } = mosqueJamatForDate(cached, undefined, '2026-10-25');
   assert.equal(jamat?.duhr, '14:30');
   assert.deepEqual(jummah, []);
+});
+
+function listed(jamat: MosqueJamat): Mosque {
+  return { jamat } as unknown as Mosque;
+}
+
+const emptyPeriod: MosqueJamat = {
+  ...period('2026-10-20', '2026-10-30', '13:30', ['13:30']),
+  fajr: null,
+  duhr: null,
+};
+
+test('mosqueHasJamatForDate is true inside a period with a jamat time', () => {
+  const mosque = listed(period('2026-10-20', '2026-10-30', '13:30'));
+  assert.equal(mosqueHasJamatForDate(mosque, undefined, '2026-10-20'), true);
+  assert.equal(mosqueHasJamatForDate(mosque, undefined, '2026-10-25'), true);
+  assert.equal(mosqueHasJamatForDate(mosque, undefined, '2026-10-30'), true);
+});
+
+test('mosqueHasJamatForDate is false when the period ended yesterday', () => {
+  const mosque = listed(period('2026-10-16', '2026-10-24', '14:30'));
+  assert.equal(mosqueHasJamatForDate(mosque, undefined, '2026-10-25'), false);
+});
+
+test('mosqueHasJamatForDate is false when the period starts tomorrow', () => {
+  const mosque = listed(period('2026-10-26', '2026-10-30', '14:30'));
+  assert.equal(mosqueHasJamatForDate(mosque, undefined, '2026-10-25'), false);
+});
+
+test('mosqueHasJamatForDate is false when every time and offset is empty', () => {
+  assert.equal(mosqueHasJamatForDate(listed(emptyPeriod), undefined, '2026-10-25'), false);
+});
+
+test('mosqueHasJamatForDate counts offsets alone, zero included', () => {
+  assert.equal(
+    mosqueHasJamatForDate(listed({ ...emptyPeriod, maghrib_offset: 5 }), undefined, '2026-10-25'),
+    true,
+  );
+  assert.equal(
+    mosqueHasJamatForDate(listed({ ...emptyPeriod, maghrib_offset: 0 }), undefined, '2026-10-25'),
+    true,
+  );
+});
+
+test('mosqueHasJamatForDate is false without a mosque or a period', () => {
+  assert.equal(mosqueHasJamatForDate(undefined, undefined, '2026-10-25'), false);
+  assert.equal(mosqueHasJamatForDate({ jamat: null }, undefined, '2026-10-25'), false);
+});
+
+test('mosqueHasJamatForDate prefers the fetched period over the cached one', () => {
+  const stale = listed(lastWeek);
+  assert.equal(mosqueHasJamatForDate(stale, [thisWeek], '2026-10-25'), true);
+  assert.equal(mosqueHasJamatForDate(stale, [lastWeek], '2026-10-25'), false);
 });
