@@ -14,6 +14,7 @@ import { useTheme } from '@/theme';
 import { spacing } from '@/theme/tokens';
 
 const UNDO_MS = 6000;
+const ACTION_HEIGHT = 44;
 
 export function FastingHomeCard({ now }: { now: Date }) {
   const theme = useTheme();
@@ -31,7 +32,7 @@ export function FastingHomeCard({ now }: { now: Date }) {
   }, [undoIso]);
 
   const undoPending = undoIso === fasts.todayIso;
-  const card = fastingCard(kaza, fasts, fasts.todayIso, undoPending);
+  const card = fastingCard(kaza, fasts, fasts.todayIso);
   if (card.kind === 'hidden') return null;
 
   const owedText =
@@ -87,6 +88,20 @@ export function FastingHomeCard({ now }: { now: Date }) {
                 setUndoIso(null);
               }}
             />
+          ) : card.madeUpToday ? (
+            <View
+              style={{
+                minHeight: ACTION_HEIGHT,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: spacing.sm,
+              }}>
+              <Icon name="check-circle" weight="fill" size={18} color={theme.colors.primary} />
+              <AppText weight="medium" tone="textSecondary">
+                {t('tracker.fastedTodayDone')}
+              </AppText>
+            </View>
           ) : (
             card.canMakeUpToday && (
               <Button

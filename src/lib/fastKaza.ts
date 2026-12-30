@@ -143,14 +143,13 @@ export function ramadanFastDays(
 
 export type FastingCard =
   | { kind: 'hidden' }
-  | { kind: 'owed'; owed: number; canMakeUpToday: boolean }
+  | { kind: 'owed'; owed: number; canMakeUpToday: boolean; madeUpToday: boolean }
   | { kind: 'ramadan'; answer: FastAnswer; fasted: number; owed: number };
 
 export function fastingCard(
   kaza: FastKaza,
   ramadan: { isRamadan: boolean; days: RamadanFastDay[] },
   todayIso: string,
-  undoPending: boolean = false,
 ): FastingCard {
   const owed = owedFasts(kaza);
   if (ramadan.isRamadan) {
@@ -160,8 +159,9 @@ export function fastingCard(
     ).length;
     return { kind: 'ramadan', answer, fasted: earlier + (answer === 'fasted' ? 1 : 0), owed };
   }
-  if (owed === 0 && !undoPending) return { kind: 'hidden' };
-  return { kind: 'owed', owed, canMakeUpToday: owed > 0 && !hasMadeUpOn(kaza, todayIso) };
+  const madeUpToday = hasMadeUpOn(kaza, todayIso);
+  if (owed === 0 && !madeUpToday) return { kind: 'hidden' };
+  return { kind: 'owed', owed, canMakeUpToday: owed > 0 && !madeUpToday, madeUpToday };
 }
 
 export function recentRamadanYear(hijri: { year: number; month: number }): number {

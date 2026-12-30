@@ -278,6 +278,7 @@ test('outside Ramadan the home card shows only while days are owed or an undo is
     kind: 'owed',
     owed: 3,
     canMakeUpToday: true,
+    madeUpToday: false,
   });
 
   const today = recordMadeUp(owing, '2027-04-10');
@@ -285,15 +286,23 @@ test('outside Ramadan the home card shows only while days are owed or an undo is
     kind: 'owed',
     owed: 2,
     canMakeUpToday: false,
+    madeUpToday: true,
+  });
+  assert.deepEqual(fastingCard(today, none, '2027-04-11'), {
+    kind: 'owed',
+    owed: 2,
+    canMakeUpToday: true,
+    madeUpToday: false,
   });
 
   const last = recordMadeUp({ ...EMPTY_FAST_KAZA, earlier: 1 }, '2027-04-10');
-  assert.deepEqual(fastingCard(last, none, '2027-04-10'), { kind: 'hidden' });
-  assert.deepEqual(fastingCard(last, none, '2027-04-10', true), {
+  assert.deepEqual(fastingCard(last, none, '2027-04-10'), {
     kind: 'owed',
     owed: 0,
     canMakeUpToday: false,
+    madeUpToday: true,
   });
+  assert.deepEqual(fastingCard(last, none, '2027-04-11'), { kind: 'hidden' });
 });
 
 test('during Ramadan the home card asks about today and counts the days fasted so far', () => {

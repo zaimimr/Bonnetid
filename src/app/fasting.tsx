@@ -83,6 +83,43 @@ export default function FastingScreen() {
         </>
       )}
 
+      <SectionHeader title={t('tracker.earlierYears')} />
+      <Card padding="sm" rounded="xl">
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+          }}>
+          <AppText weight="medium" style={{ flex: 1 }}>
+            {t('tracker.daysLabel')}
+          </AppText>
+          <StepButton
+            glyph="−"
+            accessibilityLabel={t('tracker.oneFewer')}
+            disabled={earlier <= 0}
+            onPress={() => stepEarlier(-1)}
+          />
+          <AppText
+            size="lg"
+            weight="semibold"
+            tabular
+            align="center"
+            maxFontSizeMultiplier={STEP_FONT_SCALE}
+            style={{ minWidth: COUNT_WIDTH }}>
+            {earlier}
+          </AppText>
+          <StepButton
+            glyph="+"
+            accessibilityLabel={t('tracker.oneMore')}
+            disabled={kaza.earlier >= MAX_EARLIER_FASTS}
+            onPress={() => stepEarlier(1)}
+          />
+        </View>
+      </Card>
+
       {(madeUpDates.length > 0 || owed > 0) && (
         <>
           <SectionHeader title={t('tracker.madeUp')} />
@@ -131,43 +168,6 @@ export default function FastingScreen() {
           </Card>
         </>
       )}
-
-      <SectionHeader title={t('tracker.earlierYears')} />
-      <Card padding="sm" rounded="xl">
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.sm,
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.sm,
-          }}>
-          <AppText weight="medium" style={{ flex: 1 }}>
-            {t('tracker.daysLabel')}
-          </AppText>
-          <StepButton
-            glyph="−"
-            accessibilityLabel={t('tracker.oneFewer')}
-            disabled={earlier <= 0}
-            onPress={() => stepEarlier(-1)}
-          />
-          <AppText
-            size="lg"
-            weight="semibold"
-            tabular
-            align="center"
-            maxFontSizeMultiplier={STEP_FONT_SCALE}
-            style={{ minWidth: COUNT_WIDTH }}>
-            {earlier}
-          </AppText>
-          <StepButton
-            glyph="+"
-            accessibilityLabel={t('tracker.oneMore')}
-            disabled={kaza.earlier >= MAX_EARLIER_FASTS}
-            onPress={() => stepEarlier(1)}
-          />
-        </View>
-      </Card>
 
       <Sheet visible={adding} onClose={() => setAdding(false)} title={t('tracker.addDay')}>
         {addable.map((isoDate, index) => (

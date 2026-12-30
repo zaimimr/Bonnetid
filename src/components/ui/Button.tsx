@@ -67,6 +67,9 @@ export function Button({
     <PressableScale
       onPress={onPress}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       scaleTo={pressScale.control}
       style={[container, (disabled || loading) && { opacity: opacity.disabled }, style]}>
       {loading && <ActivityIndicator size="small" color={labelColors[variant]} />}
