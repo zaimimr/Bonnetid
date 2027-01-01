@@ -267,3 +267,27 @@ export function pauseInfo(pauses: number): TaraweehPause {
 export function minutesUntil(now: Date, target: Date): number {
   return Math.max(0, Math.ceil((target.getTime() - now.getTime()) / MINUTE));
 }
+
+export const FIXED_POSITIONS = ['off', 'side', 'bottom'] as const;
+export type FixedPosition = (typeof FIXED_POSITIONS)[number];
+export const FIXED_SIDE_WIDTH = 360;
+export const FIXED_BOTTOM_HEIGHT = 150;
+
+export type FixedConfig = { fixed: FixedPosition; fixedText: string; fixedHide: readonly ScreenId[] };
+export type Donation = { number: string | null; url: string | null };
+export type FixedField = {
+  position: Exclude<FixedPosition, 'off'>;
+  vipps: { number: string; url: string | null } | null;
+  text: string | null;
+};
+
+export function fixedFieldOf(screen: ScreenId, config: FixedConfig, { number, url }: Donation): FixedField | null {
+  const text = config.fixedText.trim() || null;
+  if (config.fixed === 'off' || config.fixedHide.includes(screen) || (!number && !text)) return null;
+  return { position: config.fixed, vipps: number ? { number, url } : null, text };
+}
+
+export function fixedLayout(position: FixedField['position']): { width: number; height: number; scale: number } {
+  const scale = position === 'side' ? (1920 - FIXED_SIDE_WIDTH) / 1920 : (1080 - FIXED_BOTTOM_HEIGHT) / 1080;
+  return { width: Math.round(1920 / (position === 'side' ? 1 : scale)), height: Math.round(1080 / (position === 'side' ? scale : 1)), scale };
+}

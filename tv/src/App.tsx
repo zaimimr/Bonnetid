@@ -11,14 +11,14 @@ import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { useKeepAwake } from 'expo-keep-awake';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, useTVEventHandler, useWindowDimensions, View } from 'react-native';
+import { Framed } from './Framed';
 import { T } from './kit';
 import { useRemoteSync } from './remote';
-import { SCREENS } from './screens';
-import { rotationOf, screenOptionsOf, useTaraweeh, useTvSettings } from './settings';
+import { rotationOf, useTaraweeh, useTvSettings } from './settings';
 import { Setup } from './Setup';
-import { brandColors, ink } from './theme';
+import { ink } from './theme';
 import { DUA_SHOW_MINUTES, pickScreen } from './tvModel';
 import { useTvData } from './useTvData';
 
@@ -75,18 +75,15 @@ function Board({ orgNr, now }: { orgNr: string; now: Date }) {
   const settings = useTvSettings();
   const taraweeh = useTaraweeh();
   const { data, error } = useTvData(orgNr, now);
-  const brand = useMemo(() => brandColors(settings.brand), [settings.brand]);
   if (!data) return <Message title={error ? 'Fikk ikke hentet bønnetidene' : 'Henter bønnetider'} sub={error ? 'Prøver igjen snart' : undefined} />;
   const duaUntil = taraweeh.duaUntil ? new Date(taraweeh.duaUntil) : null;
   const screen = settings.preview ?? pickScreen({ ...data.state, now, duaUntil }, rotationOf(settings));
-  const Screen = SCREENS[screen];
   return (
-    <Screen
+    <Framed
+      screen={screen}
       now={now}
       mosque={data.mosque}
       state={{ ...data.state, now, duaUntil }}
-      brand={brand}
-      {...screenOptionsOf(settings)}
       pauses={taraweeh.night === data.nightKey ? taraweeh.pauses : 1}
     />
   );

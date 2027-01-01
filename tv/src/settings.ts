@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { BRAND_OPTIONS } from './theme';
-import type { BaseScreen, Rotation, ScreenId } from './tvModel';
+import type { BaseScreen, FixedPosition, Rotation, ScreenId } from './tvModel';
 
 export const ART_OPTIONS = ['mosque', 'kaaba', 'lantern', 'moon', 'none'] as const;
 export type ArtChoice = (typeof ART_OPTIONS)[number];
@@ -46,6 +46,9 @@ export type TvSettings = {
   translation: boolean;
   texture: boolean;
   hall: string;
+  fixed: FixedPosition;
+  fixedText: string;
+  fixedHide: ScreenId[];
   preview: ScreenId | null;
   pairId: string | null;
   pairSecret: string | null;
@@ -69,6 +72,9 @@ export const useTvSettings = create<TvSettings>()(
       translation: true,
       texture: true,
       hall: HALL_OPTIONS[1],
+      fixed: 'off',
+      fixedText: '',
+      fixedHide: [],
       preview: null,
       pairId: null,
       pairSecret: null,

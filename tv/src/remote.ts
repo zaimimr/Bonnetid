@@ -5,7 +5,7 @@ export const REMOTE_URL = 'https://bonnetid-tv.zaim-imran.workers.dev';
 const POLL_MS = 10_000;
 const SAVE_DELAY_MS = 3_000;
 const TOAST_MS = 6_000;
-const SYNCED = ['orgNr', 'configured', 'rotation', 'seconds', 'iqamahLead', 'hide', 'dim', 'brand', 'art', 'duaFont', 'translation', 'texture', 'hall'] as const;
+const SYNCED = ['orgNr', 'configured', 'rotation', 'seconds', 'iqamahLead', 'hide', 'dim', 'brand', 'art', 'duaFont', 'translation', 'texture', 'hall', 'fixed', 'fixedText', 'fixedHide'] as const;
 
 type Synced = Pick<TvSettings, (typeof SYNCED)[number]>;
 type Remote = { config: Partial<Synced> | null; source: 'tv' | 'phone'; updated: number };
@@ -54,14 +54,21 @@ export function useRemoteSync(): boolean {
     let saveTimer: ReturnType<typeof setTimeout> | null = null;
     let toastTimer: ReturnType<typeof setTimeout> | null = null;
     let alive = true;
+    let filled = false;
     last.current = JSON.stringify(syncedOf(useTvSettings.getState()));
 
     const poll = async () => {
       try {
         const remote = await post<Remote>('/api/load', auth);
         const state = useTvSettings.getState();
-        if (!alive || !remote.config || remote.updated <= state.pairUpdated) return;
-        const merged = syncedOf({ ...syncedOf(state), ...remote.config });
+        if (!alive || !remote.config) return;
+        const { config } = remote;
+        if (!filled && SYNCED.some((key) => !(key in config))) {
+          filled = true;
+          saveTimer = setTimeout(save, SAVE_DELAY_MS);
+        }
+        if (remote.updated <= state.pairUpdated) return;
+        const merged = syncedOf({ ...syncedOf(state), ...config });
         const json = JSON.stringify(merged);
         last.current = json;
         const changed = json !== JSON.stringify(syncedOf(state));

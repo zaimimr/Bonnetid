@@ -3,6 +3,9 @@ import { renderScreen } from './screens.js';
 const BASES = ['main', 'lobby', 'plakat', 'rad', 'app'];
 const AUTO = ['iqamah', 'jumuah', 'dua', 'hvile'];
 const NAMES = { main: 'Bønnesal', lobby: 'Inngang', plakat: 'Reklameskjerm', rad: 'Sal 2', app: 'Last ned appen', iqamah: 'Iqamah', jumuah: 'Jumuah', dua: 'Taraweeh-dua', hvile: 'Natt' };
+const FIXED_SCREENS = [...BASES, 'iqamah', 'jumuah', 'ramadan', 'taraweeh', 'dua', 'hvile', 'eid'];
+const FIXED_NAMES = { ...NAMES, ramadan: 'Ramadan iftar', taraweeh: 'Ramadan taraweeh', eid: 'Eid-morgen' };
+const FIXED = [['off', 'Av'], ['side', 'Høyre side'], ['bottom', 'Nederst']];
 const WHEN = { iqamah: 'Før hver iqamah', jumuah: 'Fredager', dua: 'I ramadan', hvile: 'Fra Isha til Fajr' };
 const DEFAULTS = {
   rotation: ['main'],
@@ -16,6 +19,9 @@ const DEFAULTS = {
   translation: true,
   texture: true,
   hall: 'Kvinneavdelingen',
+  fixed: 'off',
+  fixedText: '',
+  fixedHide: [],
 };
 const SECONDS = [10, 20, 30, 60];
 const BRANDS = [['#0C6B52', 'Grønn'], ['#1F4E8C', 'Blå'], ['#7A2E3B', 'Vinrød'], ['#4A3F8C', 'Lilla']];
@@ -103,7 +109,7 @@ function ctx() {
   const mosque = currentMosque();
   return {
     now: new Date(),
-    mosque: state.live?.mosque ?? { name: mosque?.name ?? 'Moskeen', announcement: null, vippsNumber: null },
+    mosque: state.live?.mosque ?? { name: mosque?.name ?? 'Moskeen', announcement: null, vippsNumber: null, vippsUrl: null },
     day: state.live?.day ?? null,
     config: {
       brand: c.brand,
@@ -115,6 +121,9 @@ function ctx() {
       translation: c.translation,
       dim: c.dim,
       iqamahLead: c.iqamahLead,
+      fixed: c.fixed,
+      fixedText: c.fixedText,
+      fixedHide: c.fixedHide,
     },
   };
 }
@@ -145,13 +154,16 @@ async function save() {
   }
   renderStatus();
 }
-function change(patch) {
+function store(patch) {
   state.config = { ...state.config, ...patch };
   state.note = '';
   dirty = true;
   state.save = 'saving';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 500);
+}
+function change(patch) {
+  store(patch);
   render();
 }
 
@@ -297,6 +309,19 @@ function globalHtml() {
       <div class="list">${switchHtml('data-flag="texture"', !!c.texture, 'Mønster i bakgrunnen')}</div>
     </section>`;
 }
+function fixedHtml() {
+  const c = cfg();
+  if (!state.config.fixed) return '';
+  return `
+    <section class="panel" aria-labelledby="fixed-title">
+      <header class="panel-head"><h2 id="fixed-title">Fast felt</h2></header>
+      ${chipsHtml('fixed', 'Plassering', FIXED)}
+      ${c.fixed === 'off' ? '' : `<label class="field"><span class="field-label">Egen tekst</span><input class="text-input" type="text" data-text="fixedText" maxlength="80" value="${esc(c.fixedText)}" autocomplete="off" enterkeyhint="done"></label>
+      <div class="field"><span class="field-label">Vises på</span><div class="list">
+        ${FIXED_SCREENS.map((screen) => switchHtml(`data-fixed="${screen}"`, !c.fixedHide.includes(screen), FIXED_NAMES[screen])).join('')}
+      </div></div>`}
+    </section>`;
+}
 function headHtml() {
   const m = currentMosque();
   const name = state.live?.mosque?.name ?? m?.name ?? '';
@@ -316,6 +341,7 @@ function render() {
   if (!state.config) return;
   if (!state.config.orgNr) return renderPicker(app, true);
   const key = focusKey();
+  const typing = document.activeElement?.matches?.('[data-text]') ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const strip = $('.strip-wrap');
   const scroll = strip?.scrollLeft ?? 0;
   app.innerHTML = `
@@ -326,11 +352,14 @@ function render() {
         <div class="strip-wrap">${stripHtml()}</div>
         ${panelHtml()}
         ${globalHtml()}
+        ${fixedHtml()}
       </div>
     </div>`;
   observeFrames(app);
   $('.strip-wrap').scrollLeft = scroll;
-  if (key) app.querySelector(key)?.focus({ preventScroll: true });
+  const focused = key ? app.querySelector(key) : null;
+  focused?.focus({ preventScroll: true });
+  if (typing) focused?.setSelectionRange(...typing);
 }
 
 function hitsFor(query) {
@@ -437,6 +466,10 @@ document.addEventListener('click', (event) => {
     if (hide.has(b.dataset.hide)) hide.delete(b.dataset.hide);
     else hide.add(b.dataset.hide);
     change({ hide: [...hide] });
+  } else if (b.dataset.fixed) {
+    const { fixedHide } = cfg();
+    const screen = b.dataset.fixed;
+    change({ fixedHide: fixedHide.includes(screen) ? fixedHide.filter((item) => item !== screen) : [...fixedHide, screen] });
   } else if (b.dataset.flag) change({ [b.dataset.flag]: !cfg()[b.dataset.flag] });
   else if (b.dataset.chip) {
     const key = b.dataset.chip;
@@ -445,6 +478,14 @@ document.addEventListener('click', (event) => {
     change({ seconds: Number(b.dataset.seconds) });
     if (state.playing) tick();
   } else if (b.dataset.brand) change({ brand: b.dataset.brand });
+});
+app.addEventListener('input', (event) => {
+  const key = event.target.dataset.text;
+  if (!key) return;
+  store({ [key]: event.target.value });
+  renderStage();
+  $('.strip-wrap').innerHTML = stripHtml();
+  observeFrames($('.strip-wrap'));
 });
 full.addEventListener('close', () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

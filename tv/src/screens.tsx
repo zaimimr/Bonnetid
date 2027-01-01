@@ -65,7 +65,7 @@ const find = (day: TvDay | null, name: string) => day?.prayers.find((p) => p.nam
 const prayersOf = (day: TvDay) => day.prayers.filter((p) => p.isPrayer);
 const shown = (prayer: TvPrayer) => prayer.iqamah ?? prayer.azan;
 
-function vippsOf(mosque: Mosque) {
+export function vippsOf(mosque: Mosque) {
   const number = mosque.vipps_number?.trim() || null;
   return { number, url: vippsUrlFrom(mosque.vipps_url) };
 }
@@ -901,8 +901,8 @@ export const SCREEN_NAMES: Record<ScreenId, string> = {
 
 const s = StyleSheet.create({
   tv: {
-    width: 1920,
-    height: 1080,
+    width: '100%',
+    height: '100%',
     backgroundColor: ink.page,
     paddingTop: 52,
     paddingHorizontal: 80,
@@ -910,7 +910,7 @@ const s = StyleSheet.create({
     gap: 32,
     overflow: 'hidden',
   },
-  full: { width: 1920, height: 1080, overflow: 'hidden' },
+  full: { width: '100%', height: '100%', overflow: 'hidden' },
   white: { color: ink.white },
   bold: { fontWeight: '700' },
   center: { justifyContent: 'center' },

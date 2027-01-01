@@ -1,5 +1,5 @@
 const IRN_APP_ID = 'no.irn.prayertimes';
-const IRN_TVOS_VERSION = '3.0.0';
+const IRN_TVOS_VERSION = '3.1.0';
 
 module.exports = ({ config }) => {
   const [major, minor, patch] = config.version.split('.').map(Number);

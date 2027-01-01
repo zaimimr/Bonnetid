@@ -1,21 +1,21 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TVEventControl, useTVEventHandler, View } from 'react-native';
+import { Framed } from './Framed';
 import { Qr, T } from './kit';
 import { newPair, pairUrl } from './remote';
-import { SCREEN_NAMES, SCREENS } from './screens';
+import { SCREEN_NAMES } from './screens';
 import {
   ART_OPTIONS,
   DUA_FONTS,
   HALL_OPTIONS,
   IQAMAH_LEADS,
   rotationOf,
-  screenOptionsOf,
   useTaraweeh,
   useTvSettings,
   type HideKey,
 } from './settings';
-import { BRAND_OPTIONS, brandColors, ink } from './theme';
-import { ROTATION_SECONDS, rotationScreen, rotationSlot, type BaseScreen, type ScreenId } from './tvModel';
+import { BRAND_OPTIONS, ink } from './theme';
+import { FIXED_POSITIONS, ROTATION_SECONDS, rotationScreen, rotationSlot, type BaseScreen, type ScreenId } from './tvModel';
 import { useMosqueList, useTvData } from './useTvData';
 
 type Choice = { name: string; help?: string; swatch?: string; font?: string };
@@ -73,6 +73,7 @@ const PLACES: { name: string; help: string; rotation: BaseScreen[]; seconds?: nu
 const SECONDS_SUB: Record<number, string> = { 10: 'Raskt', 20: 'Anbefalt', 30: 'Rolig', 60: 'Svært rolig' };
 const BRAND_NAMES = ['Grønn', 'Blå', 'Vinrød', 'Lilla'];
 const ART_NAMES = ['Moské', 'Kaaba', 'Lykt', 'Måne og stjerner', 'Ingen tegning'];
+const FIXED_NAMES = ['Av', 'Høyre side', 'Nederst'];
 const FONT_NAMES = ['Amiri', 'Scheherazade', 'Naskh', 'Kufi', 'Ruqaa', 'Nastaliq'];
 const WIZARD_STEP: Record<string, number> = {
   'w-city': 1,
@@ -83,6 +84,7 @@ const WIZARD_STEP: Record<string, number> = {
   'w-color': 5,
   'w-done': 6,
 };
+const FIXED_SCREENS = Object.keys(SCREEN_NAMES) as ScreenId[];
 const SCALE = 0.5;
 const HINT = '▲ ▼ flytter. OK velger. Tilbake-knappen går ett steg tilbake. Alt lagres med en gang.';
 
@@ -124,22 +126,10 @@ function Row({ item, focused, onFocus }: { item: Item; focused: boolean; onFocus
 }
 
 function ScreenView({ screen, orgNr, now }: { screen: ScreenId; orgNr: string | null; now: Date }) {
-  const settings = useTvSettings();
   const pauses = useTaraweeh((state) => state.pauses);
   const { data } = useTvData(orgNr, now);
-  const brand = useMemo(() => brandColors(settings.brand), [settings.brand]);
   if (!data) return null;
-  const Screen = SCREENS[screen];
-  return (
-    <Screen
-      now={now}
-      mosque={data.mosque}
-      state={{ ...data.state, now, duaUntil: null }}
-      brand={brand}
-      {...screenOptionsOf(settings)}
-      pauses={Math.max(1, pauses)}
-    />
-  );
+  return <Framed screen={screen} now={now} mosque={data.mosque} state={{ ...data.state, now, duaUntil: null }} pauses={Math.max(1, pauses)} />;
 }
 
 function FullPreview({ screen, now, onClose }: { screen: ScreenId; now: Date; onClose: () => void }) {
@@ -763,6 +753,23 @@ export function Setup({ now, onClose }: { now: Date; onClose: () => void }) {
             ),
           ],
         };
+      case 'fixed':
+        return {
+          title: 'Fast felt',
+          items: [
+            choice('fixed', 'Plassering', 'Vipps og egen tekst som alltid står på skjermen.', settings.rotation[0], FIXED_POSITIONS, FIXED_NAMES, settings.fixed, (fixed) =>
+              set({ fixed }),
+            ),
+            ...(settings.fixed === 'off'
+              ? []
+              : FIXED_SCREENS.map((id, index) => ({
+                  ...visibility(id, SCREEN_NAMES[id], '', id, !settings.fixedHide.includes(id), (on) =>
+                    set({ fixedHide: on ? settings.fixedHide.filter((item) => item !== id) : [...settings.fixedHide, id] }),
+                  ),
+                  heading: index === 0 ? 'Vises på' : undefined,
+                }))),
+          ],
+        };
       case 'city':
         return cityPage('Moské', 'mosque');
       case 'mosque':
@@ -790,6 +797,7 @@ export function Setup({ now, onClose }: { now: Date; onClose: () => void }) {
             press: () => go('rotation'),
           },
           { key: 'look', label: 'Farge', value: BRAND_NAMES[brandIndex], swatch: settings.brand, press: () => go('look') },
+          { key: 'fixed', label: 'Fast felt', value: FIXED_NAMES[FIXED_POSITIONS.indexOf(settings.fixed)], press: () => go('fixed') },
           {
             key: 'code',
             label: 'Mobilkode',
@@ -847,7 +855,7 @@ const s = StyleSheet.create({
   onDarkMuted: { color: ink.track },
   menuTitle: { fontSize: 64, fontWeight: '800', color: ink.text, marginBottom: 16 },
   tiles: { gap: 16 },
-  tile: { height: 150, paddingHorizontal: 36, justifyContent: 'center', gap: 6, borderRadius: 24, backgroundColor: ink.card, borderWidth: 2, borderColor: ink.line },
+  tile: { height: 130, paddingHorizontal: 36, justifyContent: 'center', gap: 6, borderRadius: 24, backgroundColor: ink.card, borderWidth: 2, borderColor: ink.line },
   tileFocused: { backgroundColor: ink.text, borderColor: ink.text },
   tileLabel: { fontSize: 28, fontWeight: '600', color: ink.muted },
   tileValueRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },

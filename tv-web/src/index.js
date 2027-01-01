@@ -1,4 +1,5 @@
 const BASES = ['main', 'lobby', 'plakat', 'rad', 'app'];
+const SCREEN_IDS = [...BASES, 'iqamah', 'jumuah', 'ramadan', 'taraweeh', 'dua', 'hvile', 'eid'];
 const HIDE_KEYS = [
   'main.fajrEnd',
   'main.timeline',
@@ -22,6 +23,7 @@ const CHOICES = {
   art: ['mosque', 'kaaba', 'lantern', 'moon', 'none'],
   duaFont: ['Amiri', 'ScheherazadeNew', 'NotoNaskhArabic', 'ReemKufi', 'ArefRuqaa', 'NotoNastaliqUrdu'],
   hall: ['Hovedsalen', 'Kvinneavdelingen', 'Sal 2', 'Ungdomssalen', 'Kafeen'],
+  fixed: ['off', 'side', 'bottom'],
 };
 const FLAGS = ['configured', 'dim', 'translation', 'texture'];
 const ID = /^[a-z0-9]{12}$/;
@@ -48,6 +50,8 @@ function clean(input) {
     if (rotation.length > 0) out.rotation = rotation;
   }
   if (Array.isArray(input.hide)) out.hide = [...new Set(input.hide.filter((key) => HIDE_KEYS.includes(key)))];
+  if (typeof input.fixedText === 'string') out.fixedText = input.fixedText.slice(0, 80);
+  if (Array.isArray(input.fixedHide)) out.fixedHide = [...new Set(input.fixedHide.filter((id) => SCREEN_IDS.includes(id)))];
   for (const [key, options] of Object.entries(CHOICES)) {
     if (options.includes(input[key])) out[key] = input[key];
   }
@@ -97,7 +101,7 @@ async function preview(env, orgNr) {
   const date = osloDate();
   const [mosque] = await irn(
     env,
-    `mosque_t?select=reg_navn,org_name2,announcement,vipps_nr,location_postnumber(location_iso),mosque_jamatperiode(start_date,end_date,fajr,dhuhr,asr,maghrib,isha,fajr_offset,dhuhr_offset,asr_offset,maghrib_offset,isha_offset,mosque_jummah(jummah)),mosque_jummah(jummah)&organisasjonsnummer=eq.${orgNr}`,
+    `mosque_t?select=reg_navn,org_name2,announcement,vipps_nr,vipps_nr_url,location_postnumber(location_iso),mosque_jamatperiode(start_date,end_date,fajr,dhuhr,asr,maghrib,isha,fajr_offset,dhuhr_offset,asr_offset,maghrib_offset,isha_offset,mosque_jummah(jummah)),mosque_jummah(jummah)&organisasjonsnummer=eq.${orgNr}`,
   );
   if (!mosque) return null;
   const iso = mosque.location_postnumber?.location_iso;
@@ -122,8 +126,14 @@ async function preview(env, orgNr) {
     : null;
   const jumuah = hhmm((period?.mosque_jummah?.[0] ?? mosque.mosque_jummah?.[0])?.jummah);
   const h = hijri[0];
+  const vippsUrl = mosque.vipps_nr_url?.trim() || null;
   return {
-    mosque: { name: mosqueName(mosque), announcement: mosque.announcement?.trim() || null, vippsNumber: mosque.vipps_nr?.trim() || null },
+    mosque: {
+      name: mosqueName(mosque),
+      announcement: mosque.announcement?.trim() || null,
+      vippsNumber: mosque.vipps_nr?.trim() || null,
+      vippsUrl: vippsUrl && /^(https|vipps|mobilepay):\/\//i.test(vippsUrl) ? vippsUrl : null,
+    },
     day: prayers?.length
       ? { prayers, jumuah, hijri: h ? { day: h.hijri_date_day, month: h.hijri_date_month, year: h.hijri_date_year } : null }
       : null,
@@ -135,7 +145,7 @@ async function api(request, env, path) {
     const orgNr = new URL(request.url).searchParams.get('org');
     if (!/^\d{6,15}$/.test(orgNr ?? '')) return json({ error: 'bad-request' }, 400);
     const cache = caches.default;
-    const key = new Request(`${new URL(request.url).origin}/api/preview?org=${orgNr}&d=${osloDate()}`);
+    const key = new Request(`${new URL(request.url).origin}/api/preview?org=${orgNr}&d=${osloDate()}&v=2`);
     const hit = await cache.match(key);
     if (hit) return hit;
     let body;

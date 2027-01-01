@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Mosque, MosqueJamat, PrayerDay } from '../../src/api/types.ts';
 import { osloWallClockToDate } from '../../src/lib/time.ts';
-import { buildTvDay, jummahInstants, nowAndNext, pickScreen, rotationScreen, type BaseScreen, type TvState } from './tvModel.ts';
+import { buildTvDay, fixedFieldOf, fixedLayout, jummahInstants, nowAndNext, pickScreen, rotationScreen, type BaseScreen, type ScreenId, type TvState } from './tvModel.ts';
 
 const only = (screen: BaseScreen) => ({ screens: [screen], seconds: 20 });
 
@@ -167,4 +167,38 @@ test('iqamah lead follows the mosque setting', () => {
   const rotation = { screens: ['main'] as BaseScreen[], seconds: 20, iqamahLead: 5 };
   assert.equal(pickScreen(state('13:51'), rotation), 'main');
   assert.equal(pickScreen(state('13:56'), rotation), 'iqamah');
+});
+
+const donation = { number: '12345', url: 'https://qr.vipps.no/28/2/01/031/12345' };
+const fixedConfig = { fixed: 'side' as const, fixedText: '', fixedHide: [] as ScreenId[] };
+
+test('the fixed field shows Vipps and the trimmed text', () => {
+  assert.deepEqual(fixedFieldOf('main', { ...fixedConfig, fixedText: ' Dugnad lørdag ' }, donation), {
+    position: 'side',
+    vipps: donation,
+    text: 'Dugnad lørdag',
+  });
+});
+
+test('the fixed field is not drawn when it is off, hidden on the screen or empty', () => {
+  assert.equal(fixedFieldOf('main', { ...fixedConfig, fixed: 'off' }, donation), null);
+  assert.equal(fixedFieldOf('hvile', { ...fixedConfig, fixedHide: ['hvile'] }, donation), null);
+  assert.notEqual(fixedFieldOf('main', { ...fixedConfig, fixedHide: ['hvile'] }, donation), null);
+  assert.equal(fixedFieldOf('main', { ...fixedConfig, fixedText: '   ' }, { number: null, url: null }), null);
+});
+
+test('the fixed field works with only a text or only a Vipps number', () => {
+  assert.deepEqual(fixedFieldOf('main', { ...fixedConfig, fixed: 'bottom', fixedText: 'Hei' }, { number: null, url: null }), {
+    position: 'bottom',
+    vipps: null,
+    text: 'Hei',
+  });
+  assert.deepEqual(fixedFieldOf('main', fixedConfig, { number: '12345', url: null })?.vipps, { number: '12345', url: null });
+});
+
+test('the screen beside the fixed field fills the rest of the stage', () => {
+  const side = fixedLayout('side');
+  assert.deepEqual([side.width, side.height, side.scale], [1920, 1329, 0.8125]);
+  const bottom = fixedLayout('bottom');
+  assert.deepEqual([bottom.width, bottom.height, bottom.scale], [2230, 1080, 930 / 1080]);
 });

@@ -57,7 +57,7 @@ only shows once the store lookup says version 2 of the IRN app is live (`useNewA
 `scripts/retire-old-ios-listing.mjs` (launchd, daily) removed the old listing from sale on 23 Dec 2026 and keeps it off sale.
 On Android the IRN build reads the same payload from the old app's exported `HandoffProvider` (`modules/prayer-widget`), and each side
 checks the other's package and Play signing certificate (`HandoffPeer`) before anything is read or marked.
-The tvOS app on IRN's listing is built from `tv/` with `APP_VARIANT=irn` and has its own version (3.0.0).
+The tvOS app on IRN's listing is built from `tv/` with `APP_VARIANT=irn` and has its own version (`IRN_TVOS_VERSION` in `tv/app.config.js`).
 
 ## Commands
 

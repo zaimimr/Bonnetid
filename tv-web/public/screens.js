@@ -416,7 +416,7 @@ function qr(value, size) {
 const t = (cls, html, style = '') => `<p class="${cls}"${style ? ` style="${style}"` : ''}>${html}</p>`;
 const b = (color, html) => `<b style="color:${color}">${html}</b>`;
 
-function header(c, { line, clock, dark, logoStyle = '', logoColor, nameStyle = '', lineStyle = '', clockStyle = '', logoSize = 96, nameSize = 44, clockSize = 112, avail = 1760 }) {
+function header(c, { line, clock, dark, logoStyle = '', logoColor, nameStyle = '', lineStyle = '', clockStyle = '', logoSize = 96, nameSize = 44, clockSize = 112, avail = c.width - 160 }) {
   const clockWidth = clock ? textWidth(clock, clockSize, 300, clockSize * -0.03) + 48 : 0;
   const nameAvail = avail - logoSize - 24 - clockWidth;
   const nameFit = fitted({ text: c.name, size: nameSize, line: nameSize + 6, weight: 700, spacing: -0.4, avail: nameAvail, lines: 1 });
@@ -518,7 +518,7 @@ function renderMain(c) {
   const heroCard = `<div class="card hero">${label(hero.icon, hero.label, brand)}${t('main-name', esc(hero.name), `color:${brand.b}`)}${t('main-line', esc(hero.line))}${hero.pill ? pill(hero.pill, brand, { cls: 'auto-top' }) : ''}</div>`;
   const rows = `<div class="card rows-card">${prayerRows(prayers, current?.name ?? null, brand)}</div>`;
   const tl = showTimeline ? `<div class="card tl-card">${timeline(prayersOf(m.today), m.now, brand)}</div>` : '';
-  const annAvail = showTimeline ? 600 - 76 - 60 - 24 : 1760 - 76 - 60 - 24;
+  const annAvail = showTimeline ? 600 - 76 - 60 - 24 : c.width - 160 - 76 - 60 - 24;
   const ann = note
     ? `<div class="ann${showTimeline ? '' : ' grow'}">${glyph('megaphone', 60, INK.gold600)}<div class="shrink">${t('ann-title', esc(note.title), fitted({ text: note.title, size: 28, line: 36, weight: 700, avail: annAvail, lines: 3 }))}${note.sub ? t('ann-sub', esc(note.sub)) : ''}</div></div>`
     : '';
@@ -561,7 +561,7 @@ function renderPlakat(c) {
     : vipps
       ? { kick: 'Støtt moskeen', icon: 'heart', title: 'Gi med Vipps' }
       : { kick: 'Velkommen', icon: 'star-and-crescent', title: c.name };
-  const plWidth = 1920 - 192 - (vipps ? 520 + 72 : 0);
+  const plWidth = c.width - 192 - (vipps ? 520 + 72 : 0);
   const left = `<div class="pl"><div class="br"><div class="br-logo">${t('br-logo-t', esc(initialsOf(c.name)), `color:${brand.b}`)}</div>${t('br-name', esc(c.name), fitted({ text: c.name, size: 34, weight: 700, avail: plWidth - 92, lines: 1 }))}</div><div class="kick">${glyph(poster.icon, 44, brand.s)}${t('kick-t', poster.kick, `color:${brand.s}`)}</div>${t('pt1', esc(poster.title), fitted({ text: poster.title, size: 136, line: 134, weight: 800, spacing: -4.8, avail: plWidth, lines: 4 }))}</div>`;
   const qb = vipps ? `<div class="qb">${qr(vipps, 320)}${t('qb-title', 'Vipps')}${t('qb-n', esc(vipps), `color:${brand.b}`)}</div>` : '';
   const po = `<div class="po" style="background:${brand.b}">${c.texture ? pattern(INK.white, 0.14, 140, 'po-pat') : ''}${left}${qb}</div>`;
@@ -572,7 +572,7 @@ function renderPlakat(c) {
 function renderApp(c) {
   const m = buildModel(c, c.now);
   const brand = c.brand;
-  const plWidth = 1920 - 192 - 520 - 72;
+  const plWidth = c.width - 192 - 520 - 72;
   const left = `<div class="pl"><div class="br"><div class="br-logo">${t('br-logo-t', esc(initialsOf(c.name)), `color:${brand.b}`)}</div>${t('br-name', esc(c.name), fitted({ text: c.name, size: 34, weight: 700, avail: plWidth - 92, lines: 1 }))}</div><div class="kick">${glyph('star-and-crescent', 44, brand.s)}${t('kick-t', 'Gratis app', `color:${brand.s}`)}</div>${t('pt1', 'Bønnetid på mobilen', fitted({ text: 'Bønnetid på mobilen', size: 136, line: 134, weight: 800, spacing: -4.8, avail: plWidth, lines: 3 }))}${t('pl-sub', 'Uten reklame og uten innlogging', `color:${brand.s}`)}</div>`;
   const qb = `<div class="qb">${qr(APP_URL, 360)}${t('qb-title', 'Skann med kameraet')}</div>`;
   const po = `<div class="po" style="background:${brand.b}">${c.texture ? pattern(INK.white, 0.14, 140, 'po-pat') : ''}${left}${qb}</div>`;
@@ -749,7 +749,7 @@ function renderHvile(c) {
     logoStyle: `background:${INK.night800};border:2px solid ${INK.night700}`,
     logoColor: INK.mist300,
     nameStyle: `color:${INK.mist300}`,
-    avail: 1712,
+    avail: c.width - 208,
   });
   const lft = `<div class="lft">${label('moon', `Nå · ${ishaLabel}`, brand, { color: INK.mist500, iconColor: brand.m })}${t('hvile-clock', clockOf(now))}${next ? t('hvile-next', esc(`${next.label} ${inText(now, next.azan)}`)) : ''}${next ? t('hvile-sub', esc(`${ishaLabel} varer til ${next.label} kl. ${clockOf(next.azan)}${next.iqamah ? ` · iqamah ${clockOf(next.iqamah)}` : ''}`)) : ''}</div>`;
   const nowRow = isha
@@ -801,10 +801,39 @@ function contextOf(ctx) {
     dim: config.dim === true,
     iqamahLead: [5, 10, 15].includes(config.iqamahLead) ? config.iqamahLead : 10,
     shows: (key) => !hide.includes(key),
+    width: 1920,
   };
+}
+
+const DARK = ['dua', 'hvile'];
+
+function fixedFieldOf(id, config, mosque) {
+  const number = String(mosque.vippsNumber ?? '').trim() || null;
+  const text = String(config.fixedText ?? '').trim() || null;
+  if (!['side', 'bottom'].includes(config.fixed) || (config.fixedHide ?? []).includes(id) || (!number && !text)) return null;
+  return { position: config.fixed, vipps: number ? { number, url: mosque.vippsUrl ?? null } : null, text };
+}
+
+function fixedHtml({ position, vipps, text }, c, dark, dim) {
+  const side = position === 'side';
+  const ink = dark ? `color:${INK.mist100}` : '';
+  const vippsPart = vipps
+    ? `<div class="fx-vipps">${side ? glyph('heart', 56, dark ? INK.gold400 : c.brand.b) + t('fx-title', 'Støtt moskeen', ink) : ''}${vipps.url ? qr(vipps.url, side ? 288 : 126) : ''}<div class="fx-number">${t('fx-label', side ? 'Vipps' : 'Støtt moskeen med Vipps', dark ? `color:${INK.mist500}` : '')}${t('fx-n', esc(vipps.number), `color:${dark ? c.brand.m : c.brand.b}`)}</div></div>`
+    : '';
+  const size = text ? Math.max(24, Math.min(40, Math.floor(540 / Math.max(...text.split(/\s+/).map((word) => word.length))))) : 40;
+  const fit = side ? `font-size:${size}px;line-height:${size * 1.3}px` : text ? fitted({ text, size: 40, line: 50, weight: 700, avail: vipps ? 1000 : 1760, lines: 2 }) : '';
+  return `<div class="tv fx${dark ? ' fx-dark' : ''}">${vippsPart}${vipps && text ? '<div class="fx-rule"></div>' : ''}${text ? t('fx-text', esc(text), `${fit};${ink}`) : ''}${dim ? '<div class="dim"></div>' : ''}</div>`;
 }
 
 export function renderScreen(id, ctx) {
   const render = RENDER[id] ?? RENDER.main;
-  return render(contextOf(ctx));
+  const c = contextOf(ctx);
+  const field = fixedFieldOf(id, ctx?.config ?? {}, ctx?.mosque ?? {});
+  if (!field) return render(c);
+  const side = field.position === 'side';
+  const scale = side ? 1560 / 1920 : 930 / 1080;
+  const width = side ? 1920 : Math.round(1920 / scale);
+  const height = side ? Math.round(1080 / scale) : 1080;
+  const screen = render({ ...c, width, vipps: field.vipps ? null : c.vipps });
+  return `<div class="framed ${field.position}"><div class="framed-screen"><div style="--w:${width}px;--h:${height}px;transform:scale(${scale});transform-origin:0 0">${screen}</div></div>${fixedHtml(field, c, DARK.includes(id), c.dim && id === 'hvile')}</div>`;
 }
