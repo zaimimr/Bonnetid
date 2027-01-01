@@ -12,7 +12,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useFonts } from 'expo-font';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, useTVEventHandler, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useTVEventHandler, useWindowDimensions, View } from 'react-native';
 import { Framed } from './Framed';
 import { T } from './kit';
 import { useRemoteSync } from './remote';
@@ -89,6 +89,15 @@ function Board({ orgNr, now }: { orgNr: string; now: Date }) {
   );
 }
 
+function RemoteFocus({ children }: { children: ReactNode }) {
+  if (Platform.OS !== 'android') return children;
+  return (
+    <Pressable hasTVPreferredFocus style={s.root}>
+      {children}
+    </Pressable>
+  );
+}
+
 function Root() {
   useKeepAwake();
   const now = useClock();
@@ -116,7 +125,7 @@ function Root() {
   if (!hydrated) return <Message title="Bønnetid" />;
   return (
     <View style={s.root}>
-      {setup || !configured || !orgNr ? <Setup now={now} onClose={() => setSetup(false)} /> : <Board orgNr={orgNr} now={now} />}
+      {setup || !configured || !orgNr ? <Setup now={now} onClose={() => setSetup(false)} /> : <RemoteFocus><Board orgNr={orgNr} now={now} /></RemoteFocus>}
       {synced ? (
         <View style={s.toast}>
           <T style={s.toastText}>Oppdatert fra mobilen</T>
