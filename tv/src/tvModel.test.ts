@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Mosque, MosqueJamat, PrayerDay } from '../../src/api/types.ts';
 import { osloWallClockToDate } from '../../src/lib/time.ts';
-import { buildTvDay, fixedFieldOf, fixedLayout, jummahInstants, nowAndNext, pickScreen, rotationScreen, type BaseScreen, type ScreenId, type TvState } from './tvModel.ts';
+import { buildTvDay, fixedFieldOf, fixedLayout, jummahInstants, nowAndNext, pagesOf, pickScreen, rotationScreen, spreadLabels, type BaseScreen, type ScreenId, type TvState } from './tvModel.ts';
 
 const only = (screen: BaseScreen) => ({ screens: [screen], seconds: 20 });
 
@@ -201,4 +201,28 @@ test('the screen beside the fixed field fills the rest of the stage', () => {
   assert.deepEqual([side.width, side.height, side.scale], [1920, 1329, 0.8125]);
   const bottom = fixedLayout('bottom');
   assert.deepEqual([bottom.width, bottom.height, bottom.scale], [2230, 1080, 930 / 1080]);
+});
+
+test('a text that fits stays on one page', () => {
+  assert.deepEqual(pagesOf('Hei på deg', ['Hei ', 'på deg'], 3), ['Hei på deg']);
+});
+
+test('a long text is split evenly between rows without losing anything', () => {
+  const text = 'en to tre fire\nfem seks sju';
+  assert.deepEqual(pagesOf(text, ['en to ', 'tre fire\n', 'fem seks ', 'sju'], 3), ['en to tre fire', 'fem seks sju']);
+  assert.deepEqual(pagesOf(text, ['en to', 'tre fire', 'fem seks', 'sju'], 1), ['en to', 'tre fire', 'fem seks', 'sju']);
+  const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  const pages = pagesOf(seven.join(' '), seven, 3);
+  assert.equal(pages.join(' '), seven.join(' '));
+  assert.ok(pages.every((page) => page.split(' ').length <= 3));
+});
+
+test('timeline labels that are too close move apart and the others stay', () => {
+  const placed = spreadLabels([0, 300, 380, 600], 100);
+  assert.deepEqual(placed, [0, 290, 390, 600]);
+});
+
+test('a page ends at a natural break when the next page has room', () => {
+  const text = 'Første kl 12:30   Andre bønn kl 13:30. Velkommen';
+  assert.deepEqual(pagesOf(text, ['Første kl ', '12:30   Andre ', 'bønn kl 13:30. ', 'Velkommen'], 3), ['Første kl 12:30', 'Andre bønn kl 13:30. Velkommen']);
 });

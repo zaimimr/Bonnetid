@@ -1,4 +1,4 @@
-import { renderScreen } from './screens.js';
+import { renderScreen, showPages } from './screens.js';
 
 const BASES = ['main', 'lobby', 'plakat', 'rad', 'app'];
 const AUTO = ['iqamah', 'jumuah', 'dua', 'hvile'];
@@ -496,6 +496,7 @@ document.addEventListener('fullscreenchange', () => {
 setInterval(() => {
   if (!state.playing) renderStage();
 }, 30000);
+setInterval(() => showPages(document), 1000);
 
 function empty(title, text) {
   app.innerHTML = `<div class="empty"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>`;

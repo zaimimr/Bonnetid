@@ -291,3 +291,41 @@ export function fixedLayout(position: FixedField['position']): { width: number; 
   const scale = position === 'side' ? (1920 - FIXED_SIDE_WIDTH) / 1920 : (1080 - FIXED_BOTTOM_HEIGHT) / 1080;
   return { width: Math.round(1920 / (position === 'side' ? 1 : scale)), height: Math.round(1080 / (position === 'side' ? scale : 1)), scale };
 }
+
+const NATURAL_BREAK = /[.!?)] +(?=\p{Lu})|\n| {2,}/gu;
+
+export function pagesOf(text: string, rows: readonly string[], lines: number): string[] {
+  if (rows.length <= lines) return [text];
+  const starts: number[] = [];
+  let from = 0;
+  for (const row of rows) {
+    const words = row.trim();
+    const start = Math.max(from, text.indexOf(words, from));
+    starts.push(start);
+    from = start + words.length;
+  }
+  const count = Math.ceil(rows.length / lines);
+  const rowAt = (page: number) => Math.round((page * rows.length) / count);
+  const cuts = [0];
+  for (let page = 1; page < count; page += 1) {
+    const row = rowAt(page);
+    const cut = starts[row];
+    const roomForMore = rowAt(page + 1) - row < lines;
+    const natural = [...text.slice(starts[row - 1], cut).matchAll(NATURAL_BREAK)].pop();
+    cuts.push(roomForMore && natural ? starts[row - 1] + natural.index + natural[0].length : cut);
+  }
+  return cuts.map((cut, page) => text.slice(cut, cuts[page + 1]).trim());
+}
+
+export function spreadLabels(positions: readonly number[], gap: number): number[] {
+  const placed = [...positions];
+  for (let round = 0; round < 100; round += 1) {
+    for (let i = 1; i < placed.length; i += 1) {
+      const push = (gap - (placed[i] - placed[i - 1])) / 2;
+      if (push <= 0) continue;
+      placed[i - 1] -= push;
+      placed[i] += push;
+    }
+  }
+  return placed;
+}

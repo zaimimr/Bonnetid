@@ -1,11 +1,11 @@
 import QRCode from 'qrcode';
-import { useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Animated, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Path, Pattern as SvgPattern, Rect } from 'react-native-svg';
 import { ICON_PATHS, type TvIconName } from './iconPaths';
 import type { ArtChoice } from './settings';
 import { ink, initialsOf, num, type Brand } from './theme';
-import type { TvPrayer } from './tvModel';
+import { pagesOf, spreadLabels, type TvPrayer } from './tvModel';
 
 export type GlyphName = TvIconName | 'sunrise' | 'sunset';
 
@@ -157,6 +157,56 @@ export function T({ style, children, lines }: { style?: StyleProp<TextStyle>; ch
   );
 }
 
+const PAGE_MS = 8000;
+const FADE_MS = 400;
+const reached = new Map<string, number>();
+
+export function Paged({ text, style, lines, minScale = 1 }: { text: string; style: TextStyle; lines: number; minScale?: number }) {
+  const [measured, setMeasured] = useState<{ text: string; rows: string[] }>({ text: '', rows: [] });
+  const key = `${style.fontSize} ${text}`;
+  const [page, setPage] = useState(() => reached.get(key) ?? 0);
+  const [opacity] = useState(() => new Animated.Value(1));
+  const pages = measured.text === text ? pagesOf(text, measured.rows, lines) : [text];
+  const count = pages.length;
+  const lineHeight = style.lineHeight ? Math.round(style.lineHeight * minScale) : undefined;
+  const pageStyle = [styles.text, style, { fontSize: (style.fontSize ?? 0) * minScale, lineHeight, letterSpacing: (style.letterSpacing ?? 0) * minScale }];
+  useEffect(() => {
+    if (count < 2) return;
+    const id = setInterval(() => {
+      Animated.timing(opacity, { toValue: 0, duration: FADE_MS, useNativeDriver: true }).start(({ finished }) => {
+        if (!finished) return;
+        const next = (reached.get(key) ?? 0) + 1;
+        reached.set(key, next);
+        setPage(next);
+        Animated.timing(opacity, { toValue: 1, duration: FADE_MS, useNativeDriver: true }).start();
+      });
+    }, PAGE_MS);
+    return () => {
+      clearInterval(id);
+      opacity.stopAnimation();
+      opacity.setValue(1);
+    };
+  }, [count, key, opacity]);
+  return (
+    <View>
+      <View style={styles.measure} pointerEvents="none" aria-hidden>
+        <Text style={pageStyle} onTextLayout={(event) => setMeasured({ text, rows: event.nativeEvent.lines.map((line) => line.text) })}>
+          {text}
+        </Text>
+      </View>
+      {count > 1 ? (
+        <Animated.View style={{ opacity, minHeight: lineHeight ? lineHeight * lines : undefined }}>
+          <Text style={pageStyle}>{pages[page % count]}</Text>
+        </Animated.View>
+      ) : (
+        <T style={style} lines={lines}>
+          {text}
+        </T>
+      )}
+    </View>
+  );
+}
+
 export function Header({
   brand,
   name,
@@ -277,6 +327,8 @@ export function PrayerRows({ prayers, current, brand }: { prayers: TvPrayer[]; c
   );
 }
 
+const LABEL_GAP = 104;
+
 export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Date; brand: Brand }) {
   const [width, setWidth] = useState(0);
   const first = prayers[0]?.azan.getTime() ?? now.getTime();
@@ -285,13 +337,14 @@ export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Da
   const hi = last + 70 * 60_000;
   const at = (time: number) => Math.min(Math.max((time - lo) / (hi - lo), 0), 1) * width;
   const nowX = at(now.getTime());
+  const labels = spreadLabels(prayers.map((prayer) => at(prayer.azan.getTime())), LABEL_GAP);
   return (
     <View style={styles.tl} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       <View style={styles.tlt}>
         <View style={[styles.tlf, { width: nowX, backgroundColor: brand.b }]} />
       </View>
       {width > 0
-        ? prayers.map((prayer) => {
+        ? prayers.map((prayer, index) => {
             const x = at(prayer.azan.getTime());
             const passed = x <= nowX;
             return (
@@ -299,7 +352,7 @@ export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Da
                 <View
                   style={[styles.tlm, { left: x - 12 }, passed && { borderColor: brand.b, backgroundColor: brand.b }]}
                 />
-                <View style={[styles.tlx, { left: x - 110 }]}>
+                <View style={[styles.tlx, { left: labels[index] - 110 }]}>
                   <T style={styles.tlxText}>{prayer.label}</T>
                   <T style={styles.tlxTime}>{clockOf(prayer.azan)}</T>
                 </View>
@@ -364,6 +417,7 @@ export const styles = StyleSheet.create({
   prText: { fontSize: 40, fontWeight: '500' },
   prMuted: { color: ink.muted },
   prBold: { fontWeight: '700' },
+  measure: { position: 'absolute', left: 0, right: 0, top: 0, height: 0, overflow: 'hidden', opacity: 0 },
   tl: { height: 124 },
   tlt: {
     position: 'absolute',

@@ -75,7 +75,7 @@
 .tv .main-line { font-size: 52px; font-weight: 600; color: #3E4C46; white-space: nowrap; }
 .tv .rows-card { width: 700px; padding: 20px; justify-content: center; flex-shrink: 0; }
 .tv .bottom { flex-direction: row; gap: 32px; }
-.tv .tl-card { flex: 1 1 0%; min-width: 960px; padding: 20px 56px 4px; }
+.tv .tl-card { flex: 1 1 0%; min-width: 760px; padding: 20px 56px 4px; }
 .tv .ann { width: 600px; flex-shrink: 1; min-width: 0; flex-direction: row; align-items: center; gap: 24px; background: #FAF3DE; border: 2px solid #F3E6BD; border-radius: 32px; padding: 24px 36px; }
 .tv .ann.grow { width: auto; flex: 1 1 0%; }
 .tv .app-box { flex-shrink: 0; flex-direction: row; align-items: center; gap: 24px; background: #FFFFFF; border-radius: 32px; padding: 20px 36px 20px 20px; }
@@ -83,6 +83,7 @@
 .tv .ann-title, .tv .post-title, .tv .pt1 { display: -webkit-box; -webkit-box-orient: vertical; }
 .tv .pt1 { padding-bottom: 0.12em; }
 .tv .ann-title { font-weight: 700; color: #4F3F0A; }
+.tv .ann-text { flex: 1 1 0%; min-width: 0; }
 .tv .ann-sub { font-size: 26px; color: #6E570D; margin-top: 6px; }
 
 .tv .side { width: 600px; gap: 24px; flex-shrink: 0; }

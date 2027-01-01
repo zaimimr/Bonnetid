@@ -356,6 +356,80 @@ function fitted({ text, size, line, weight = 400, spacing = 0, avail, lines }) {
   return parts.join(';');
 }
 
+const ruler = document.createElement('canvas').getContext('2d');
+
+function rowsOf(text, size, weight, spacing, avail) {
+  ruler.font = `${weight} ${size}px ${getComputedStyle(document.body).fontFamily}`;
+  const widthOf = (row) => ruler.measureText(row).width + spacing * row.length;
+  const rows = [];
+  for (const paragraph of text.split('\n')) {
+    let row = '';
+    for (const word of paragraph.match(/\S+\s*/g) ?? []) {
+      if (row && widthOf((row + word).trimEnd()) > avail) {
+        rows.push(row);
+        row = word;
+      } else row += word;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+const PAGE_MS = 8000;
+const NATURAL_BREAK = /[.!?)] +(?=\p{Lu})|\n| {2,}/gu;
+
+function pagesOf(text, rows, lines) {
+  if (rows.length <= lines) return [text];
+  const starts = [];
+  let from = 0;
+  for (const row of rows) {
+    const words = row.trim();
+    const start = Math.max(from, text.indexOf(words, from));
+    starts.push(start);
+    from = start + words.length;
+  }
+  const count = Math.ceil(rows.length / lines);
+  const rowAt = (page) => Math.round((page * rows.length) / count);
+  const cuts = [0];
+  for (let page = 1; page < count; page += 1) {
+    const row = rowAt(page);
+    const cut = starts[row];
+    const roomForMore = rowAt(page + 1) - row < lines;
+    const natural = [...text.slice(starts[row - 1], cut).matchAll(NATURAL_BREAK)].pop();
+    cuts.push(roomForMore && natural ? starts[row - 1] + natural.index + natural[0].length : cut);
+  }
+  return cuts.map((cut, page) => text.slice(cut, cuts[page + 1]).trim());
+}
+
+export function showPages(root) {
+  root.querySelectorAll('[data-pages]').forEach((el) => {
+    const pages = JSON.parse(el.dataset.pages);
+    el.textContent = pages[Math.floor(Date.now() / PAGE_MS) % pages.length];
+  });
+}
+
+function paged(cls, { text, size, line, weight, spacing = 0, avail, lines, minScale = 1 }) {
+  const rows = rowsOf(text, size * minScale, weight, spacing * minScale, avail);
+  if (rows.length <= lines) return t(cls, esc(text), fitted({ text, size, line, weight, spacing, avail, lines }));
+  const pages = pagesOf(text, rows, lines);
+  const height = Math.round(line * minScale);
+  const style = `font-size:${size * minScale}px;line-height:${height}px;letter-spacing:${spacing * minScale}px;min-height:${height * lines}px`;
+  return `<p class="${cls}" style="${style}" data-pages="${esc(JSON.stringify(pages))}">${esc(pages[Math.floor(Date.now() / PAGE_MS) % pages.length])}</p>`;
+}
+
+function spreadLabels(positions, gap) {
+  const placed = [...positions];
+  for (let round = 0; round < 100; round += 1) {
+    for (let i = 1; i < placed.length; i += 1) {
+      const push = (gap - (placed[i] - placed[i - 1])) / 2;
+      if (push <= 0) continue;
+      placed[i - 1] -= push;
+      placed[i] += push;
+    }
+  }
+  return placed;
+}
+
 function glyph(name, size, color) {
   const box = `width="${size}" height="${size}" viewBox="0 0 256 256"`;
   if (name === 'sunrise' || name === 'sunset') {
@@ -455,18 +529,19 @@ function prayerRows(prayers, current, brand) {
   return `<div>${head}${rows}</div>`;
 }
 
-function timeline(prayers, now, brand) {
+function timeline(prayers, now, brand, width) {
   const first = prayers[0]?.azan.getTime() ?? now.getTime();
   const last = prayers[prayers.length - 1]?.azan.getTime() ?? now.getTime();
   const lo = first - 65 * MINUTE;
   const hi = last + 70 * MINUTE;
   const at = (time) => Math.min(Math.max((time - lo) / (hi - lo), 0), 1) * 100;
   const nowX = at(now.getTime());
+  const labels = spreadLabels(prayers.map((p) => at(p.azan.getTime())), (104 / width) * 100);
   const marks = prayers
-    .map((p) => {
+    .map((p, i) => {
       const x = at(p.azan.getTime());
       const passed = x <= nowX;
-      return `<div class="tlm" style="left:calc(${x}% - 12px);${passed ? `border-color:${brand.b};background:${brand.b}` : ''}"></div><div class="tlx" style="left:calc(${x}% - 110px)">${t('tlx-t', p.label)}${t('tlx-time', clockOf(p.azan))}</div>`;
+      return `<div class="tlm" style="left:calc(${x}% - 12px);${passed ? `border-color:${brand.b};background:${brand.b}` : ''}"></div><div class="tlx" style="left:calc(${labels[i]}% - 110px)">${t('tlx-t', p.label)}${t('tlx-time', clockOf(p.azan))}</div>`;
     })
     .join('');
   return `<div class="tl"><div class="tlt"><div class="tlf" style="width:${nowX}%;background:${brand.b}"></div></div>${marks}<div class="tln" style="left:calc(${nowX}% - 24px);border-color:${brand.b}"></div></div>`;
@@ -517,12 +592,15 @@ function renderMain(c) {
   const prayers = c.shows('main.fajrEnd') ? m.today.prayers : withoutFajrEnd(m.today.prayers);
   const heroCard = `<div class="card hero">${label(hero.icon, hero.label, brand)}${t('main-name', esc(hero.name), `color:${brand.b}`)}${t('main-line', esc(hero.line))}${hero.pill ? pill(hero.pill, brand, { cls: 'auto-top' }) : ''}</div>`;
   const rows = `<div class="card rows-card">${prayerRows(prayers, current?.name ?? null, brand)}</div>`;
-  const tl = showTimeline ? `<div class="card tl-card">${timeline(prayersOf(m.today), m.now, brand)}</div>` : '';
-  const annAvail = showTimeline ? 600 - 76 - 60 - 24 : c.width - 160 - 76 - 60 - 24;
+  const showApp = c.shows('main.app');
+  const free = c.width - 160 - (showApp ? 370 + 32 : 0);
+  const annWidth = showTimeline ? Math.min(600, free - 32 - 760) : free;
+  const tl = showTimeline ? `<div class="card tl-card">${timeline(prayersOf(m.today), m.now, brand, free - 116 - (note ? annWidth + 32 : 0))}</div>` : '';
+  const annAvail = annWidth - 76 - 60 - 24;
   const ann = note
-    ? `<div class="ann${showTimeline ? '' : ' grow'}">${glyph('megaphone', 60, INK.gold600)}<div class="shrink">${t('ann-title', esc(note.title), fitted({ text: note.title, size: 28, line: 36, weight: 700, avail: annAvail, lines: 3 }))}${note.sub ? t('ann-sub', esc(note.sub)) : ''}</div></div>`
+    ? `<div class="ann${showTimeline ? '' : ' grow'}">${glyph('megaphone', 60, INK.gold600)}<div class="ann-text">${paged('ann-title', { text: note.title, size: 28, line: 36, weight: 700, avail: annAvail, lines: 3 })}${note.sub ? t('ann-sub', esc(note.sub)) : ''}</div></div>`
     : '';
-  const appBox = c.shows('main.app') ? `<div class="app-box">${qr(APP_URL, 136)}${t('app-box-t', 'Bønnetid<br>på mobilen')}</div>` : '';
+  const appBox = showApp ? `<div class="app-box">${qr(APP_URL, 136)}${t('app-box-t', 'Bønnetid<br>på mobilen')}</div>` : '';
   const bottom = tl || ann || appBox ? `<div class="bottom">${tl}${ann}${appBox}</div>` : '';
   return root(
     'main',
@@ -547,7 +625,7 @@ function renderLobby(c) {
         .join('')}</div>`
     : '';
   const title = announcement || c.name;
-  const post = `<div class="post" style="background:${brand.d}">${c.texture ? pattern(INK.white, 0.1, 120) : ''}<div class="tag" style="background:${brand.b}">${glyph(announcement ? 'megaphone' : 'star-and-crescent', 36, INK.white)}${t('tag-t', announcement ? 'Fra moskeen' : 'Velkommen')}</div>${t('post-title', esc(title), fitted({ text: title, size: 100, line: 104, weight: 800, spacing: -3, avail: 960, lines: 4 }))}<div class="post-foot">${c.shows('lobby.vipps') ? vippsBox(c, 160, 'Støtt med Vipps') : ''}</div></div>`;
+  const post = `<div class="post" style="background:${brand.d}">${c.texture ? pattern(INK.white, 0.1, 120) : ''}<div class="tag" style="background:${brand.b}">${glyph(announcement ? 'megaphone' : 'star-and-crescent', 36, INK.white)}${t('tag-t', announcement ? 'Fra moskeen' : 'Velkommen')}</div>${paged('post-title', { text: title, size: 100, line: 104, weight: 800, spacing: -3, avail: 960, lines: 4, minScale: 0.64 })}<div class="post-foot">${c.shows('lobby.vipps') ? vippsBox(c, 160, 'Støtt med Vipps') : ''}</div></div>`;
   return root('lobby', `${header(c, { line: dateLine(c, m), clock: clockOf(m.now) })}<div class="row"><div class="side">${nx}${mini}</div>${post}</div>`);
 }
 
@@ -562,7 +640,7 @@ function renderPlakat(c) {
       ? { kick: 'Støtt moskeen', icon: 'heart', title: 'Gi med Vipps' }
       : { kick: 'Velkommen', icon: 'star-and-crescent', title: c.name };
   const plWidth = c.width - 192 - (vipps ? 520 + 72 : 0);
-  const left = `<div class="pl"><div class="br"><div class="br-logo">${t('br-logo-t', esc(initialsOf(c.name)), `color:${brand.b}`)}</div>${t('br-name', esc(c.name), fitted({ text: c.name, size: 34, weight: 700, avail: plWidth - 92, lines: 1 }))}</div><div class="kick">${glyph(poster.icon, 44, brand.s)}${t('kick-t', poster.kick, `color:${brand.s}`)}</div>${t('pt1', esc(poster.title), fitted({ text: poster.title, size: 136, line: 134, weight: 800, spacing: -4.8, avail: plWidth, lines: 4 }))}</div>`;
+  const left = `<div class="pl"><div class="br"><div class="br-logo">${t('br-logo-t', esc(initialsOf(c.name)), `color:${brand.b}`)}</div>${t('br-name', esc(c.name), fitted({ text: c.name, size: 34, weight: 700, avail: plWidth - 92, lines: 1 }))}</div><div class="kick">${glyph(poster.icon, 44, brand.s)}${t('kick-t', poster.kick, `color:${brand.s}`)}</div>${paged('pt1', { text: poster.title, size: 136, line: 134, weight: 800, spacing: -4.8, avail: plWidth, lines: 4, minScale: 0.6 })}</div>`;
   const qb = vipps ? `<div class="qb">${qr(vipps, 320)}${t('qb-title', 'Vipps')}${t('qb-n', esc(vipps), `color:${brand.b}`)}</div>` : '';
   const po = `<div class="po" style="background:${brand.b}">${c.texture ? pattern(INK.white, 0.14, 140, 'po-pat') : ''}${left}${qb}</div>`;
   const bar = `<div class="bar"><div class="grow">${strip(stripOf(m), brand)}</div>${t('bar-clock', clockOf(m.now))}</div>`;
@@ -594,7 +672,7 @@ function renderRad(c) {
       return `<div class="pc"${on ? ` style="background:${brand.b};border-color:${brand.b}"` : ''}>${glyph(PRAYER_GLYPH[p.name], 48, fg)}${t('pc-l', p.label, `color:${fg}`)}${t('pc-time', clockOf(shown(p)), on ? `color:${INK.white}` : '')}${t('pc-s', p.iqamah ? `Azan ${clockOf(p.azan)}` : '&nbsp;', `color:${fg}`)}</div>`;
     })
     .join('')}</div>`;
-  const tl = c.shows('rad.timeline') ? `<div class="card rad-tl">${timeline(prayersOf(m.today), m.now, brand)}</div>` : '';
+  const tl = c.shows('rad.timeline') ? `<div class="card rad-tl">${timeline(prayersOf(m.today), m.now, brand, c.width - 292)}</div>` : '';
   return root('rad', `${header(c, { line: esc(c.hall) })}${top}${cards}${tl}`, {
     pat: c.texture ? pattern(INK.mark, 0.45, 120) : '',
   });

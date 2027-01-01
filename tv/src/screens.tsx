@@ -11,6 +11,7 @@ import {
   Glyph,
   Header,
   Label,
+  Paged,
   Pattern,
   Pill,
   PRAYER_GLYPH,
@@ -174,10 +175,8 @@ function Main(ctx: Ctx) {
         {note ? (
           <View style={[s.ann, !timeline && kit.grow]}>
             <Glyph name="megaphone" size={60} color={ink.gold600} />
-            <View style={kit.flexShrink}>
-              <T style={s.annTitle} lines={3}>
-                {note.title}
-              </T>
+            <View style={kit.grow}>
+              <Paged text={note.title} style={s.annTitle} lines={3} />
               {note.sub ? <T style={s.annSub}>{note.sub}</T> : null}
             </View>
           </View>
@@ -245,9 +244,7 @@ function Lobby(ctx: Ctx) {
             <Glyph name={announcement ? 'megaphone' : 'star-and-crescent'} size={36} color={ink.white} />
             <T style={s.tagText}>{announcement ? 'Fra moskeen' : 'Velkommen'}</T>
           </View>
-          <T style={s.postTitle} lines={4}>
-            {announcement || mosque.name}
-          </T>
+          <Paged text={announcement || mosque.name} style={s.postTitle} lines={4} minScale={0.64} />
           {!announcement && mosque.address ? <T style={[s.postSub, { color: brand.t }]}>{mosque.address}</T> : null}
           <View style={s.postFoot}>
             {shows(ctx, 'lobby.vipps') ? <VippsBox mosque={mosque} brand={brand} size={160} label="Støtt med Vipps" /> : null}
@@ -303,9 +300,7 @@ function Plakat(ctx: Ctx) {
             <Glyph name={poster.icon} size={44} color={brand.s} />
             <T style={[s.kickText, { color: brand.s }]}>{poster.kick}</T>
           </View>
-          <T style={s.pt1} lines={4}>
-            {poster.title}
-          </T>
+          <Paged text={poster.title} style={s.pt1} lines={4} minScale={0.6} />
           {poster.sub ? <T style={[s.plSub, { color: brand.s }]}>{poster.sub}</T> : null}
         </View>
         {vipps.number ? (
@@ -594,9 +589,7 @@ function Ramadan(ctx: Ctx) {
         </View>
       </View>
       {mosque.announcement?.trim() ? (
-        <T style={s.ramadanAnn} lines={1}>
-          {mosque.announcement.trim()}
-        </T>
+        <Paged text={mosque.announcement.trim()} style={s.ramadanAnn} lines={1} />
       ) : null}
     </Root>
   );
@@ -649,10 +642,8 @@ function Taraweeh(ctx: Ctx) {
           {ctx.texture ? <Pattern id="tb" color={ink.gold400} opacity={0.08} size={140} /> : null}
           <View style={s.ch}>
             <Glyph name="heart" size={64} color={ink.gold400} />
-            <View style={kit.flexShrink}>
-              <T style={s.chTitle} lines={3}>
-                {mosque.announcement?.trim() || 'Ramadan-innsamling'}
-              </T>
+            <View style={kit.grow}>
+              <Paged text={mosque.announcement?.trim() || 'Ramadan-innsamling'} style={s.chTitle} lines={3} minScale={0.7} />
               <T style={s.chSub}>{vipps.number ? 'Gi med Vipps' : 'Ramadan mubarak'}</T>
             </View>
           </View>
@@ -860,9 +851,9 @@ function Eid(ctx: Ctx) {
       {mosque.announcement?.trim() ? (
         <View style={s.foot}>
           <Glyph name="map-pin" size={40} color={ink.gold600} />
-          <T style={s.footText} lines={1}>
-            {mosque.announcement.trim()}
-          </T>
+          <View style={kit.grow}>
+            <Paged text={mosque.announcement.trim()} style={s.footText} lines={1} />
+          </View>
         </View>
       ) : null}
     </Root>
@@ -924,7 +915,7 @@ const s = StyleSheet.create({
   mainLine: { fontSize: 52, fontWeight: '600', color: ink.body },
   rowsCard: { width: 700, padding: 20, justifyContent: 'center' },
   bottom: { flexDirection: 'row', gap: 32 },
-  tlCard: { flex: 1, minWidth: 960, paddingTop: 20, paddingHorizontal: 56, paddingBottom: 4 },
+  tlCard: { flex: 1, minWidth: 760, paddingTop: 20, paddingHorizontal: 56, paddingBottom: 4 },
   ann: {
     width: 600,
     flexShrink: 1,
