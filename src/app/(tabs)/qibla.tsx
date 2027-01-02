@@ -128,6 +128,7 @@ export default function QiblaScreen() {
           {view === 'map' && (
             <PostHogMaskView style={{ flex: 1, marginBottom: spacing.lg }}>
               <QiblaMap
+                key={coords.accuracyM == null ? 'place' : 'gps'}
                 lat={coords.lat}
                 lon={coords.lon}
                 heading={screenHeading}

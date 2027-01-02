@@ -24,6 +24,7 @@ class PrayerWidgetModule : Module() {
         .edit()
         .putString(SNAPSHOT_KEY, json)
         .apply()
+      recoverFromFullAlarmList(context)
       PrayerAppWidget.updateAll(context)
       PrayerDayWidget.updateAll(context)
       PrayerTimelineWidget.updateAll(context)

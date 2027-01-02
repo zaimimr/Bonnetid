@@ -33,6 +33,7 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "RCTAsyncStorageExcludeFromBackup": false,
         "NSSupportsLiveActivities": true,
         "UIBackgroundModes": [
           "fetch"

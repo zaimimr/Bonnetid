@@ -58,7 +58,9 @@ export function WeekOverview({ columns, selectedIso, onSelect }: WeekOverviewPro
                 size="sm"
                 weight={column.isToday ? 'bold' : 'regular'}
                 tone={selected ? 'onPrimarySoft' : 'textMuted'}
-                maxFontSizeMultiplier={1.3}>
+                maxFontSizeMultiplier={1.3}
+                numberOfLines={1}
+                adjustsFontSizeToFit>
                 {WEEKDAY_LABELS[index]}
               </AppText>
               <View style={{ gap: spacing.xs }}>
