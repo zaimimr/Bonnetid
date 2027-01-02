@@ -28,7 +28,11 @@ function targetOptions(custom: number | null): { value: TargetOption; label: str
 function HeaderText({ label, onPress, disabled, bold }: { label: string; onPress: () => void; disabled?: boolean; bold?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} hitSlop={hitSlop} accessibilityRole="button" style={{ paddingHorizontal: 6 }}>
-      <AppText weight={bold ? 'semibold' : 'regular'} tone={disabled ? 'textMuted' : 'primary'}>
+      <AppText
+        weight={bold ? 'semibold' : 'regular'}
+        tone={disabled ? 'textMuted' : 'primary'}
+        numberOfLines={1}
+        maxFontSizeMultiplier={1}>
         {label}
       </AppText>
     </Pressable>

@@ -67,7 +67,7 @@ export function usePrayerMonth(
     return {
       data: fetched.data,
       isLoading: fetched.isLoading,
-      isError: fetched.isError,
+      isError: fetched.isLoadingError,
       dataUpdatedAt: fetched.dataUpdatedAt,
       refetch,
     };

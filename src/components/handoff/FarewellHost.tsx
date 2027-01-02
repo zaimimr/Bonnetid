@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, Linking, Modal, View } from 'react-native';
+import { BackHandler, Linking, Modal, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeatureFlagResult } from 'posthog-react-native';
 import { Icon } from '@/components/icons';
@@ -118,17 +118,21 @@ function FarewellLock({
           paddingEnd: insets.right + spacing.lg,
         }}>
         <View style={{ flex: 1, width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center', gap: spacing.lg }}>
-          <AppText size="xxl" weight="bold" heading>
-            {sent ? t('irn.movedDoneTitle') : t('irn.movedTitle')}
-          </AppText>
-          {sent ? (
-            <AppText size="md" tone="textSecondary">
-              {t('irn.movedDoneBody')}
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ gap: spacing.lg }}
+            showsVerticalScrollIndicator={false}>
+            <AppText size="xxl" weight="bold" heading>
+              {sent ? t('irn.movedDoneTitle') : t('irn.movedTitle')}
             </AppText>
-          ) : (
-            <FarewellSteps notInstalled={notInstalled} onTransfer={onTransfer} />
-          )}
-          <View style={{ flex: 1 }} />
+            {sent ? (
+              <AppText size="md" tone="textSecondary">
+                {t('irn.movedDoneBody')}
+              </AppText>
+            ) : (
+              <FarewellSteps notInstalled={notInstalled} onTransfer={onTransfer} />
+            )}
+          </ScrollView>
           {sent && <Button label={t('irn.movedOpen')} size="lg" fullWidth onPress={openNewApp} />}
         </View>
       </View>

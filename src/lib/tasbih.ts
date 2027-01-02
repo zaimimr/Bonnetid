@@ -187,6 +187,7 @@ export function hasDhikrInfo(id: DhikrId): boolean {
 }
 
 export const AFTER_PRAYER_STEPS: TasbihStep[] = [
+  { dhikr: 'astaghfirullah', target: 3 },
   { dhikr: 'subhanallah', target: 33 },
   { dhikr: 'alhamdulillah', target: 33 },
   { dhikr: 'allahu-akbar', target: 33 },

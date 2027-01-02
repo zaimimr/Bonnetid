@@ -13,7 +13,7 @@ import {
 import { formatDurationSpaced, formatZonedClock, type PrayerTimeZone } from './time';
 import { track } from './telemetry';
 import { t } from './i18n.ts';
-import type { DeliveredAdhan, ScheduledAdhan } from './notificationHealth';
+import { adhanChannelState, type DeliveredAdhan, type ScheduledAdhan } from './notificationHealth';
 import { setNativeNotificationQueue } from '../../modules/prayer-widget';
 
 const MAX_SCHEDULED = Platform.OS === 'ios' ? 50 : 150;
@@ -122,12 +122,12 @@ let legacyChannelsRemoved = false;
 
 async function removeLegacyAdhanChannels(Notifications: NotificationsModule) {
   if (legacyChannelsRemoved) return;
-  legacyChannelsRemoved = true;
   const channels = await Notifications.getNotificationChannelsAsync();
   for (const channel of channels) {
     if (!LEGACY_ADHAN_CHANNEL_IDS.includes(channel.id)) continue;
     await Notifications.deleteNotificationChannelAsync(channel.id);
   }
+  legacyChannelsRemoved = true;
 }
 
 function channelSoundMatches(
@@ -144,11 +144,9 @@ function adhanChannelId(soundKey: NotificationSoundKey): string {
 async function ensureAdhanChannel(
   Notifications: NotificationsModule,
   soundKey: NotificationSoundKey,
-): Promise<string | undefined> {
-  if (Platform.OS !== 'android') return undefined;
+) {
   const sound = getNotificationSound(soundKey);
   const channelId = adhanChannelId(soundKey);
-  await removeLegacyAdhanChannels(Notifications);
   const channel = await Notifications.setNotificationChannelAsync(channelId, {
     name: `Bønnetid (${sound.label})`,
     importance: Notifications.AndroidImportance.HIGH,
@@ -165,18 +163,15 @@ async function ensureAdhanChannel(
       actual: channel.sound ?? 'null',
     });
   }
-  return channelId;
 }
 
 async function ensureReminderChannel(
   Notifications: NotificationsModule,
-): Promise<string | undefined> {
-  if (Platform.OS !== 'android') return undefined;
+) {
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
     name: t('notifications.reminders'),
     importance: Notifications.AndroidImportance.DEFAULT,
   });
-  return REMINDER_CHANNEL_ID;
 }
 
 type InterruptionLevel = 'active' | 'timeSensitive';
@@ -251,13 +246,27 @@ export function syncPrayerNotifications(plan: PrayerNotificationPlan): Promise<n
 
 async function runSync(plan: PrayerNotificationPlan): Promise<number> {
   const Notifications = await getNotifications();
-  if (plan.markActions) await ensurePrayerCategory(Notifications);
+  const errors: unknown[] = [];
+  const attempt = async (task: () => Promise<unknown>) => {
+    try {
+      await task();
+    } catch (error) {
+      errors.push(error);
+    }
+  };
+  if (plan.markActions) await attempt(() => ensurePrayerCategory(Notifications));
+  if (Platform.OS === 'android') await attempt(() => removeLegacyAdhanChannels(Notifications));
 
   const adhanChannels = new Map<NotificationSoundKey, string | undefined>();
   for (const soundKey of new Set(plan.adhan.map((item) => item.soundKey ?? plan.soundKey))) {
-    adhanChannels.set(soundKey, await ensureAdhanChannel(Notifications, soundKey));
+    if (Platform.OS !== 'android') continue;
+    adhanChannels.set(soundKey, adhanChannelId(soundKey));
+    await attempt(() => ensureAdhanChannel(Notifications, soundKey));
   }
-  const reminderChannel = plan.reminders.length > 0 ? await ensureReminderChannel(Notifications) : undefined;
+  const reminderChannel = Platform.OS === 'android' ? REMINDER_CHANNEL_ID : undefined;
+  if (reminderChannel && plan.reminders.length > 0) {
+    await attempt(() => ensureReminderChannel(Notifications));
+  }
 
   const seen = new Set<string>();
   const planned: PlannedNotification[] = [];
@@ -326,32 +335,37 @@ async function runSync(plan: PrayerNotificationPlan): Promise<number> {
 
   for (const identifier of owned) {
     if (wanted.has(identifier)) continue;
-    await Notifications.cancelScheduledNotificationAsync(identifier);
-    syncedSignatures.delete(identifier);
+    await attempt(async () => {
+      await Notifications.cancelScheduledNotificationAsync(identifier);
+      syncedSignatures.delete(identifier);
+    });
   }
 
   for (const item of upcoming) {
     const signature = signatureOf(item);
     if (owned.has(item.identifier) && syncedSignatures.get(item.identifier) === signature) continue;
-    await Notifications.scheduleNotificationAsync({
-      identifier: item.identifier,
-      content: {
-        title: item.title,
-        body: item.body,
-        sound: item.sound,
-        interruptionLevel: item.interruptionLevel,
-        categoryIdentifier: item.category,
-        data: { isoDate: item.isoDate, prayer: item.prayer },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: item.date,
-        channelId: item.channelId,
-      },
+    await attempt(async () => {
+      await Notifications.scheduleNotificationAsync({
+        identifier: item.identifier,
+        content: {
+          title: item.title,
+          body: item.body,
+          sound: item.sound,
+          interruptionLevel: item.interruptionLevel,
+          categoryIdentifier: item.category,
+          data: { isoDate: item.isoDate, prayer: item.prayer },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: item.date,
+          channelId: item.channelId,
+        },
+      });
+      syncedSignatures.set(item.identifier, signature);
     });
-    syncedSignatures.set(item.identifier, signature);
   }
 
+  if (errors.length > 0) throw errors[0];
   return upcoming.length;
 }
 
@@ -506,20 +520,34 @@ export async function readNotificationSystemState(
 
 async function readSystemState(soundKey: NotificationSoundKey): Promise<NotificationSystemState> {
   const Notifications = await getNotifications();
-  const [permissions, requests, presented, channel] = await Promise.all([
+  const [permissions, requests, presented, channels] = await Promise.all([
     Notifications.getPermissionsAsync(),
     Notifications.getAllScheduledNotificationsAsync(),
     Notifications.getPresentedNotificationsAsync(),
     Platform.OS === 'android'
-      ? Notifications.getNotificationChannelAsync(adhanChannelId(soundKey))
-      : Promise.resolve(null),
+      ? Notifications.getNotificationChannelsAsync()
+      : Promise.resolve([]),
   ]);
 
   const scheduled: ScheduledAdhan[] = [];
+  const usedChannels = new Set<string>();
   for (const request of requests) {
     const parsed = parsePrayerNotificationId(request.identifier);
-    if (parsed) scheduled.push({ ...parsed, title: request.content.title ?? '' });
+    if (!parsed) continue;
+    scheduled.push({ ...parsed, title: request.content.title ?? '' });
+    const trigger = request.trigger;
+    if (trigger && 'channelId' in trigger && trigger.channelId) usedChannels.add(trigger.channelId);
   }
+  if (usedChannels.size === 0) usedChannels.add(adhanChannelId(soundKey));
+  const { NONE, DEFAULT } = Notifications.AndroidImportance;
+  const channelState = adhanChannelState(
+    channels
+      .filter((channel) => usedChannels.has(channel.id))
+      .map(({ importance, sound }) => ({
+        blocked: importance === NONE,
+        audible: importance >= DEFAULT && sound !== null,
+      })),
+  );
 
   const delivered: DeliveredAdhan[] = [];
   for (const notification of presented) {
@@ -530,8 +558,8 @@ async function readSystemState(soundKey: NotificationSoundKey): Promise<Notifica
 
   return {
     permissionGranted: permissions.granted,
-    soundAllowed: permissions.ios?.allowsSound ?? null,
-    channelBlocked: channel ? channel.importance === Notifications.AndroidImportance.NONE : null,
+    soundAllowed: permissions.ios?.allowsSound ?? channelState.soundAllowed,
+    channelBlocked: channelState.channelBlocked,
     scheduled,
     delivered,
   };

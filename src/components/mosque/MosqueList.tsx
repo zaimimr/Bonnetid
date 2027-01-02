@@ -64,7 +64,7 @@ export function MosqueList({
   const theme = useTheme();
   const coords = useUserCoords();
   const listRef = useRef<FlatList<MosqueWithDistance>>(null);
-  const { data: mosques, isLoading, isError, refetch } = useMosques();
+  const { data: mosques, isLoading, isLoadingError: isError, refetch } = useMosques();
   const { places, byIso, selected: place } = usePlaces();
   const setPlaceIso = usePlaceFilter((state) => state.setPlaceIso);
   const [view, setView] = useState<MosqueViewMode>('list');
@@ -249,7 +249,6 @@ export function MosqueList({
                 autoCorrect={false}
                 maxFontSizeMultiplier={1.6}
                 style={{
-                  flex: 1,
                   paddingVertical: spacing.md,
                   fontSize: fontSize.md,
                   color: theme.colors.textPrimary,

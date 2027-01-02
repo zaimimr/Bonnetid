@@ -22,14 +22,14 @@ function ScanHistoryScreen() {
 
   if (entries.length === 0) {
     return (
-      <Screen scroll>
+      <Screen scroll edges={[]}>
         <EmptyState message={t('halal.noScans')} icon="barcode" />
       </Screen>
     );
   }
 
   return (
-    <Screen scroll>
+    <Screen scroll edges={[]}>
       <View style={{ gap: spacing.lg, marginTop: spacing.lg }}>
         <Card rounded="lg" padding="md">
           {entries.map((entry, index) => (

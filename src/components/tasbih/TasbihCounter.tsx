@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/icons';
 import { AppText, Button } from '@/components/ui';
+import { useFontScale } from '@/hooks/useFontScale';
 import { t } from '@/lib/i18n';
 import { hasDhikrInfo, isFree } from '@/lib/tasbih';
 import { useTheme } from '@/theme';
@@ -56,7 +57,7 @@ function ResumeBanner({ session }: { session: TasbihSession }) {
       }}>
       <View style={{ flex: 1, gap: spacing.xxs }}>
         <AppText weight="semibold">{t('tasbih.resumeTitle')}</AppText>
-        <AppText size="sm" tone="textSecondary" tabular numberOfLines={1}>
+        <AppText size="sm" tone="textSecondary" tabular>
           {offer.target
             ? t('tasbih.continueAt', { name, count: offer.count, target: offer.target })
             : t('tasbih.continueCount', { name, count: offer.count })}
@@ -69,6 +70,7 @@ function ResumeBanner({ session }: { session: TasbihSession }) {
 
 export function TasbihCounter({ session, fromDuas = false }: { session: TasbihSession; fromDuas?: boolean }) {
   const insets = useSafeAreaInsets();
+  const { isStacked } = useFontScale();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const { state, series, target, phrase, dhikr, tap, reset } = session;
@@ -100,9 +102,11 @@ export function TasbihCounter({ session, fromDuas = false }: { session: TasbihSe
       {state.done ? (
         <Completion session={session} fromDuas={fromDuas} onChangeGoal={() => setSettingsOpen(true)} />
       ) : (
-        <View
-          style={{
-            flex: 1,
+        <ScrollView
+          scrollEnabled={isStacked}
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            ...(isStacked ? { flexGrow: 1 } : { flex: 1 }),
             paddingHorizontal: spacing.lg,
             paddingTop: spacing.md,
             paddingBottom: insets.bottom + spacing.md,
@@ -120,7 +124,7 @@ export function TasbihCounter({ session, fromDuas = false }: { session: TasbihSe
             onPress={tap}
             accessibilityRole="button"
             accessibilityLabel={label}
-            style={{ flex: 1, gap: spacing.md }}>
+            style={[isStacked ? { flexGrow: 1 } : { flex: 1 }, { gap: spacing.md }]}>
             {phrase ? (
               <View style={{ flexShrink: 1, justifyContent: 'center', minHeight: 120, gap: spacing.md }}>
                 <PhraseBlock phrase={phrase} />
@@ -131,7 +135,7 @@ export function TasbihCounter({ session, fromDuas = false }: { session: TasbihSe
           <AppText size="sm" tone="textMuted" align="center" style={{ minHeight: 24 }}>
             {target === 1 ? t('tasbih.tapWhenDone') : t('tasbih.tapAnywhereToCount')}
           </AppText>
-        </View>
+        </ScrollView>
       )}
       <SettingsSheet session={session} visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <DhikrInfoSheet dhikr={dhikr} visible={infoOpen} onClose={() => setInfoOpen(false)} />

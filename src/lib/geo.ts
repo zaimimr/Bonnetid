@@ -165,9 +165,13 @@ export function facingConePoints(
   return points;
 }
 
+function isolated(measure: string): string {
+  return `\u2066${measure}\u2069`;
+}
+
 export function formatAccuracy(metres: number): string {
-  if (metres < 1000) return `${Math.round(metres)} m`;
-  return `${(metres / 1000).toFixed(1)} km`;
+  if (metres < 1000) return isolated(`${Math.round(metres)} m`);
+  return isolated(`${(metres / 1000).toFixed(1)} km`);
 }
 
 export const NEARBY_KM = 10;
@@ -181,7 +185,7 @@ export function isNearby(
 }
 
 export function formatDistance(km: number): string {
-  if (km < 1) return `${Math.round(km * 1000)} m`;
-  if (km < 10) return `${km.toFixed(1)} km`;
-  return `${Math.round(km)} km`;
+  if (km < 1) return isolated(`${Math.round(km * 1000)} m`);
+  if (km < 10) return isolated(`${km.toFixed(1)} km`);
+  return isolated(`${Math.round(km)} km`);
 }

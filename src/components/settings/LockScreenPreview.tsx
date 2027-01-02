@@ -15,12 +15,11 @@ function Pill({ label, primary }: { label: string; primary?: boolean }) {
     <View
       style={{
         flex: 1,
-        alignItems: 'center',
         paddingVertical: spacing.sm,
         borderRadius: radius.full,
         backgroundColor: primary ? theme.colors.primary : theme.colors.primarySoft,
       }}>
-      <AppText size="sm" weight="semibold" color={primary ? theme.colors.onPrimary : theme.colors.onPrimarySoft}>
+      <AppText size="sm" weight="semibold" align="center" color={primary ? theme.colors.onPrimary : theme.colors.onPrimarySoft}>
         {label}
       </AppText>
     </View>
@@ -39,13 +38,13 @@ export function LockScreenPreview({ enabled, tracker }: { enabled: boolean; trac
     <Card rounded="xl" padding="md" elevated style={{ gap: spacing.md, opacity: enabled ? 1 : opacity.disabled }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <PrayerIcon name={day.next.name} size={28} color={theme.colors.primary} />
-        <View style={{ flex: 1, gap: spacing.xxs }}>
+        <View style={{ flexGrow: 1, gap: spacing.xxs }}>
           <AppText weight="semibold">{day.next.label}</AppText>
           <AppText size="sm" tone="textMuted" tabular>
             {clock(day.next.time)}
           </AppText>
         </View>
-        <AppText size="lg" weight="semibold" tabular>
+        <AppText size="lg" weight="semibold" tabular style={{ flexShrink: 1 }}>
           {t('settings.in', { remaining })}
         </AppText>
       </View>

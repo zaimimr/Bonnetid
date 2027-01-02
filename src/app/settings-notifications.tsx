@@ -6,6 +6,7 @@ import { ROW, SettingsPage } from '@/components/settings/shared';
 import { useTheme } from '@/theme';
 import { notificationsSupported, requestNotificationPermission } from '@/lib/notifications';
 import { getNotificationSound } from '@/lib/notificationSounds';
+import { prayerSoundKey } from '@/lib/prayerBell';
 import { PRAYER_LABELS } from '@/lib/prayerSchedule';
 import { track } from '@/lib/telemetry';
 import { useFeature } from '@/hooks/useFeature';
@@ -19,6 +20,7 @@ export default function NotificationSettingsScreen() {
   const setNotificationsEnabled = useSettings((state) => state.setNotificationsEnabled);
   const notificationSound = useSettings((state) => state.notificationSound);
   const notificationPrayers = useSettings((state) => state.notificationPrayers);
+  const prayerSounds = useSettings((state) => state.notificationPrayerSounds);
   const endReminderEnabled = useSettings((state) => state.endReminderEnabled);
   const setEndReminderEnabled = useSettings((state) => state.setEndReminderEnabled);
   const trackerAllowed = useFeature('prayer-tracker');
@@ -59,6 +61,12 @@ export default function NotificationSettingsScreen() {
       : chosenPrayers.length === 0
         ? t('settings.noneSelected')
         : chosenPrayers.map((prayer) => PRAYER_LABELS[prayer]).join(t('settings.separator'));
+  const soundKeys = chosenPrayers.map((prayer) =>
+    prayerSoundKey(notificationSound, prayerSounds[prayer]),
+  );
+  const soundSummary = [...new Set(soundKeys.length > 0 ? soundKeys : [notificationSound])]
+    .map((key) => getNotificationSound(key).label)
+    .join(t('settings.separator'));
 
   return (
     <SettingsPage>
@@ -84,7 +92,7 @@ export default function NotificationSettingsScreen() {
         <Card padding="sm" rounded="xl">
           <ListRow
             title={t('settings.prayerNotifications')}
-            subtitle={`${prayerSummary} · ${getNotificationSound(notificationSound).label}`}
+            subtitle={`${prayerSummary} · ${soundSummary}`}
             leading={<Icon name="clock" size={20} color={theme.colors.primary} />}
             chevron
             onPress={() => router.push('/notification-prayers')}

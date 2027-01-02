@@ -212,7 +212,7 @@ export default function CalendarScreen() {
       isCurrentMonth={isCurrentMonth}
       events={events}
       eventsLoading={isHijri ? daysLoading : specials.isLoading}
-      eventsError={isHijri ? daysError : specials.isError}
+      eventsError={isHijri ? daysError : specials.isLoadingError}
       onEventsRetry={isHijri ? hijriMonth.refetch : specials.refetch}
       onDayPress={openDay}
     />

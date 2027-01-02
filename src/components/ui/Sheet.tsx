@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from './AppText';
 import { IconButton } from './IconButton';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useTheme } from '@/theme';
 import { radius, spacing } from '@/theme/tokens';
 import { t } from '@/lib/i18n';
@@ -21,6 +22,12 @@ export type SheetProps = {
 export function Sheet({ visible, onClose, title, children, footer, backdropCloses = true }: SheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { isStacked } = useFontScale();
+  const heading = (
+    <AppText size="xl" weight="bold" heading>
+      {title}
+    </AppText>
+  );
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -52,13 +59,12 @@ export function Sheet({ visible, onClose, title, children, footer, backdropClose
                 minHeight: CLOSE_BUTTON_SIZE,
                 justifyContent: 'center',
               }}>
-              <AppText size="xl" weight="bold" heading>
-                {title}
-              </AppText>
+              {!isStacked && heading}
             </View>
             <IconButton name="x" accessibilityLabel={t('common.close')} onPress={onClose} />
           </View>
           <ScrollView bounces={false} keyboardShouldPersistTaps="handled">
+            {isStacked && <View style={{ paddingTop: spacing.md, marginBottom: spacing.md }}>{heading}</View>}
             {children}
           </ScrollView>
           {footer ? <View style={{ paddingTop: spacing.md }}>{footer}</View> : null}

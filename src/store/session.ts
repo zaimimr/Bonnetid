@@ -7,10 +7,12 @@ type SessionState = {
   openedFromNotification: boolean;
   splashHidden: boolean;
   errorTracked: boolean;
+  notificationSyncs: number;
   claimInterruption: (kind: Interruption) => boolean;
   setOpenedFromNotification: () => void;
   setSplashHidden: () => void;
   setErrorTracked: () => void;
+  markNotificationsSynced: () => void;
 };
 
 export const useSession = create<SessionState>()((set, get) => ({
@@ -18,6 +20,7 @@ export const useSession = create<SessionState>()((set, get) => ({
   openedFromNotification: false,
   splashHidden: false,
   errorTracked: false,
+  notificationSyncs: 0,
   claimInterruption: (kind) => {
     if (get().interruption != null) return false;
     set({ interruption: kind });
@@ -26,4 +29,5 @@ export const useSession = create<SessionState>()((set, get) => ({
   setOpenedFromNotification: () => set({ openedFromNotification: true }),
   setSplashHidden: () => set({ splashHidden: true }),
   setErrorTracked: () => set({ errorTracked: true }),
+  markNotificationsSynced: () => set((state) => ({ notificationSyncs: state.notificationSyncs + 1 })),
 }));

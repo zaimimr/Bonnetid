@@ -106,10 +106,12 @@ object WidgetChrome {
 
   fun schedule(context: Context, pending: PendingIntent, target: Long) {
     val manager = alarms(context) ?: return
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      manager.setAndAllowWhileIdle(AlarmManager.RTC, target, pending)
-    } else {
-      manager.setWindow(AlarmManager.RTC, target, ALARM_WINDOW_MS, pending)
+    tryAlarm {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        manager.setAndAllowWhileIdle(AlarmManager.RTC, target, pending)
+      } else {
+        manager.setWindow(AlarmManager.RTC, target, ALARM_WINDOW_MS, pending)
+      }
     }
   }
 

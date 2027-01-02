@@ -28,7 +28,7 @@ export function DuaCard({ dua, footer }: DuaCardProps) {
           justifyContent: 'space-between',
           gap: spacing.md,
         }}>
-        <AppText weight="semibold" accessibilityRole="header" style={{ flexShrink: 1 }}>
+        <AppText weight="semibold" accessibilityRole="header" style={{ flex: 1 }}>
           {dua.title}
         </AppText>
         {dua.repeat ? (

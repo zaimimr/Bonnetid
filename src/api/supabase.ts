@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { isHalalRequest } from '@/lib/halal';
+import { offlineError } from '@/lib/networkError';
 import { setServiceDown } from '@/store/serviceStatus';
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -34,15 +35,15 @@ function requestUrl(input: Parameters<typeof fetch>[0]): string {
 }
 
 const trackedFetch: typeof fetch = async (input, init) => {
-  if (isHalalRequest(requestUrl(input))) return withTimeout(fetch(input, init));
+  const affectsStatus = !isHalalRequest(requestUrl(input));
   try {
     const response = await withTimeout(fetch(input, init));
-    setServiceDown(response.status >= 500);
+    if (affectsStatus) setServiceDown(response.status >= 500);
     return response;
   } catch (error) {
-    if ((error as Error).name !== 'AbortError' && (await internetReachable())) {
-      setServiceDown(true);
-    }
+    if ((error as Error).name === 'AbortError' || init?.signal?.aborted) throw error;
+    if (!(await internetReachable())) throw offlineError(error);
+    if (affectsStatus) setServiceDown(true);
     throw error;
   }
 };

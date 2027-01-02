@@ -6,6 +6,7 @@ import { AppText, Card, EmptyState, ErrorState, ListRow, Screen, Skeleton } from
 import { TrackerPrayerRow } from '@/components/prayer/TrackerPrayerRow';
 import { SunnahRow } from '@/components/prayer/SunnahRow';
 import { WeekOverview } from '@/components/prayer/WeekOverview';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useClock } from '@/hooks/useClock';
 import { useActiveDayKeys } from '@/hooks/useActiveDay';
 import { useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
@@ -53,6 +54,8 @@ function TrackerScreen() {
   const theme = useTheme();
   const router = useRouter();
   const owedFasts = useOwedFasts();
+  const owedLabel = owedFasts > 0 ? tCount('tracker.daysOwed', owedFasts) : undefined;
+  const { isStacked } = useFontScale();
   const location = useActiveLocation();
   const asrMethod = useEffectiveAsrMethod();
   const zone = zoneFor(location);
@@ -99,11 +102,12 @@ function TrackerScreen() {
         <Card padding="sm" rounded="xl">
           <ListRow
             title={t('tracker.fasting')}
+            subtitle={isStacked ? owedLabel : undefined}
             leading={<Icon name="lantern" size={20} color={theme.colors.primary} />}
             trailing={
-              owedFasts > 0 ? (
+              owedLabel && !isStacked ? (
                 <AppText size="sm" tone="textMuted" tabular>
-                  {tCount('tracker.daysOwed', owedFasts)}
+                  {owedLabel}
                 </AppText>
               ) : undefined
             }

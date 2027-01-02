@@ -117,7 +117,11 @@ export default function DayScreen() {
           title: location.name,
           headerTitle: () => (
             <PostHogMaskView>
-              <AppText weight="semibold" style={{ fontSize: Platform.OS === 'ios' ? 17 : 20 }}>
+              <AppText
+                weight="semibold"
+                numberOfLines={1}
+                allowFontScaling={false}
+                style={{ fontSize: Platform.OS === 'ios' ? 17 : 20 }}>
                 {location.name}
               </AppText>
             </PostHogMaskView>

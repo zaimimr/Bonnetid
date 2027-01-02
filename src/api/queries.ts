@@ -262,7 +262,7 @@ export function useHijriMonthDays(
   return {
     data,
     isLoading: first.isLoading || (spansYears && last.isLoading),
-    isError: first.isError || (spansYears && last.isError),
+    isError: first.isLoadingError || (spansYears && last.isLoadingError),
     refetch,
   };
 }

@@ -16,7 +16,9 @@ export default function NotificationSoundScreen() {
   const setNotificationSound = useSettings((state) => state.setNotificationSound);
   const markSoundPickerUsed = useSettings((state) => state.markSoundPickerUsed);
   useEffect(() => stopSoundPreview, []);
-  useEffect(() => markSoundPickerUsed(), [markSoundPickerUsed]);
+  useEffect(() => {
+    markSoundPickerUsed();
+  }, [markSoundPickerUsed]);
 
   const selectSound = (option: NotificationSoundOption) => {
     setNotificationSound(option.key);

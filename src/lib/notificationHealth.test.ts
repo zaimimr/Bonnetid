@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  adhanChannelState,
   isBroken,
   latestDelivered,
   nextAdhan,
@@ -103,4 +104,14 @@ test('latest delivered keeps the newest three', () => {
     latestDelivered(delivered).map((item) => item.deliveredAt),
     [5, 4, 3],
   );
+});
+
+test('a muted channel reports sound off, a blocked channel reports only the block', () => {
+  const audible = { blocked: false, audible: true };
+  const muted = { blocked: false, audible: false };
+  const blocked = { blocked: true, audible: false };
+  assert.deepEqual(adhanChannelState([]), { channelBlocked: null, soundAllowed: null });
+  assert.deepEqual(adhanChannelState([audible]), { channelBlocked: false, soundAllowed: true });
+  assert.deepEqual(adhanChannelState([audible, muted]), { channelBlocked: false, soundAllowed: false });
+  assert.deepEqual(adhanChannelState([blocked]), { channelBlocked: true, soundAllowed: null });
 });

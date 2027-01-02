@@ -59,6 +59,7 @@ export default function TabsLayout() {
         },
         headerShadowVisible: !isAndroid,
         headerTitleStyle: { color: theme.colors.textPrimary },
+        headerTitleAllowFontScaling: false,
         headerTintColor: theme.colors.primary,
         sceneStyle: { backgroundColor: theme.colors.background },
         animation: reduceMotion ? 'none' : 'fade',

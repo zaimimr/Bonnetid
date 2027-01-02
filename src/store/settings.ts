@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -10,6 +11,9 @@ import type { PrayerName } from '@/lib/prayerSchedule';
 import type { ArabicFontKey, ArabicSizeKey } from '@/theme/tokens';
 import { addActiveDay, localDayKey } from '@/lib/reviewTrigger';
 import { asrMethodForMadhhab, type Madhhab } from '@/lib/madhhab';
+import { trackError } from '@/lib/telemetry';
+import { createRetryingStorage } from './retryingStorage';
+import { withLocation } from './settingsLocation';
 import { migrateSettings } from './settingsMigration';
 import {
   DEFAULT_HOME_LAYOUT,
@@ -167,7 +171,6 @@ type SettingsState = {
   setClockFormat: (format: ClockPreference) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setNotificationSound: (sound: NotificationSoundKey) => void;
-  toggleNotificationPrayer: (prayer: NotifiablePrayer) => void;
   setNotificationPrayers: (notificationPrayers: Record<NotifiablePrayer, boolean>) => void;
   setNotificationPrayerSounds: (notificationPrayerSounds: PrayerSoundChoices) => void;
   setPrayerBell: (prayer: NotifiablePrayer, mode: BellMode) => void;
@@ -207,10 +210,13 @@ export function calculatedLocation(
   };
 }
 
-function countryChanged(previous: SavedLocation | null, next: SavedLocation): boolean {
-  if (next.mode !== 'calculated') return false;
-  return (previous?.countryCode ?? null) !== (next.countryCode ?? null);
-}
+const settingsStorage = createRetryingStorage(AsyncStorage, (error) =>
+  trackError(error, 'settings-write'),
+);
+
+AppState.addEventListener('change', (state) => {
+  if (state === 'active') settingsStorage.retryFailed().catch(() => {});
+});
 
 export const useSettings = create<SettingsState>()(
   persist(
@@ -303,17 +309,7 @@ export const useSettings = create<SettingsState>()(
         })),
       markReviewRequested: (version) =>
         set({ reviewRequestedAt: Date.now(), reviewRequestedVersion: version }),
-      setLocation: (location) =>
-        set((state) => {
-          const home = location.mode === 'norway' ? location : state.homeLocation;
-          const unchanged = state.location?.iso === location.iso;
-          const calculationMethod = countryChanged(state.location, location)
-            ? null
-            : state.calculationMethod;
-          return unchanged
-            ? { location, homeLocation: home, calculationMethod }
-            : { location, homeLocation: home, asrMethod: null, calculationMethod };
-        }),
+      setLocation: (location) => set((state) => withLocation(state, location)),
       setCalculationMethod: (calculationMethod) => set({ calculationMethod }),
       setMosque: (mosque) => set({ mosque }),
       setAsrMethod: (asrMethod) => set({ asrMethod }),
@@ -351,17 +347,10 @@ export const useSettings = create<SettingsState>()(
         })),
       setSpecialDayRemindersEnabled: (specialDayRemindersEnabled) =>
         set({ specialDayRemindersEnabled }),
-      toggleNotificationPrayer: (prayer) =>
-        set((state) => ({
-          notificationPrayers: {
-            ...state.notificationPrayers,
-            [prayer]: !state.notificationPrayers[prayer],
-          },
-        })),
     }),
     {
       name: 'bonnetid-settings',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => settingsStorage),
       version: 11,
       migrate: (persisted, version) => {
         const state = persisted as Partial<SettingsState> | undefined;

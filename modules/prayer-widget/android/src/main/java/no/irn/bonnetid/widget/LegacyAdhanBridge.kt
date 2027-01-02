@@ -227,10 +227,12 @@ object LegacyAdhanBridge {
 
   private fun schedule(alarms: AlarmManager, at: Long, operation: PendingIntent) {
     val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
-    if (exact) {
-      alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
-    } else {
-      alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+    tryAlarm {
+      if (exact) {
+        alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+      } else {
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+      }
     }
   }
 

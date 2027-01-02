@@ -89,7 +89,7 @@ function ScanResultScreen() {
 
   if (isPending && !error) {
     return (
-      <Screen scroll>
+      <Screen scroll edges={[]}>
         <View style={{ gap: spacing.lg, marginTop: spacing.lg }}>
           <Skeleton height={120} rounded="xl" />
           <Skeleton height={80} rounded="lg" />
@@ -100,7 +100,7 @@ function ScanResultScreen() {
   }
 
   return (
-    <Screen scroll>
+    <Screen scroll edges={[]}>
       <ErrorState
         message={error instanceof RateLimitedError ? t('halal.rateLimited') : t('halal.unreachable')}
         onRetry={() => refetch()}
@@ -113,7 +113,7 @@ function UnknownProductView({ barcode }: { barcode: string }) {
   const router = useRouter();
 
   return (
-    <Screen scroll>
+    <Screen scroll edges={[]}>
       <View style={{ gap: spacing.md }}>
         <EmptyState message={t('halal.productMissing')} icon="barcode" />
         <AppText size="sm" tone="textMuted" tabular align="center">
@@ -137,7 +137,7 @@ function ResultView({ product, result }: { product: ScannedProduct; result: Hala
   const theme = useTheme();
 
   return (
-    <Screen scroll>
+    <Screen scroll edges={[]}>
       <View style={{ gap: spacing.lg, marginTop: spacing.lg }}>
         <ProductSummary product={product} />
 

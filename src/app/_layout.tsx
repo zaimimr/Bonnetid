@@ -42,6 +42,7 @@ import { usePrayerLogSync } from '@/hooks/usePrayerLogSync';
 import { useSession } from '@/store/session';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
 import { language, t } from '@/lib/i18n';
+import { isOfflineError } from '@/lib/networkError';
 
 const DAY = 24 * 60 * 60 * 1000;
 const BACK = t('navigation.back');
@@ -52,6 +53,7 @@ const queryClient = new QueryClient({
       if (query.meta?.silent) return;
       if (query.queryKey[0] === 'mosque-khutbah') return;
       if (query.meta?.quietErrors === true) return;
+      if (isOfflineError(error)) return;
       trackError(error, 'react-query', { queryKey: JSON.stringify(query.queryKey) });
     },
   }),

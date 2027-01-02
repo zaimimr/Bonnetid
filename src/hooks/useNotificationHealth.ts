@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -12,6 +12,7 @@ import {
   notificationIssues,
   type NotificationHealthStatus,
 } from '@/lib/notificationHealth';
+import { useSession } from '@/store/session';
 import { NOTIFIABLE_PRAYERS, useSettings } from '@/store/settings';
 
 function readStatus(system: NotificationSystemState): NotificationHealthStatus {
@@ -36,6 +37,7 @@ type Health = {
 
 export function useNotificationHealth() {
   const soundKey = useSettings((state) => state.notificationSound);
+  const notificationSyncs = useSession((state) => state.notificationSyncs);
   const [health, setHealth] = useState<Health | null>(null);
 
   const load = useCallback(
@@ -63,6 +65,10 @@ export function useNotificationHealth() {
       };
     }, [load]),
   );
+
+  useEffect(() => {
+    if (notificationSyncs > 0) load();
+  }, [notificationSyncs, load]);
 
   return {
     status: health?.status ?? null,

@@ -30,6 +30,6 @@ export function usePlaces(scope: PlaceScope = 'mosques'): PlacesResult {
     byIso,
     selected: placeIso ? (byIso.get(placeIso) ?? null) : null,
     isLoading: mosques.isLoading || locations.isLoading,
-    isError: mosques.isError || locations.isError,
+    isError: mosques.isLoadingError || locations.isLoadingError,
   };
 }

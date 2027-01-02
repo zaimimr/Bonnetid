@@ -13,6 +13,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { t } from '@/lib/i18n';
 import { AppText } from '@/components/ui';
+import { useFontScale } from '@/hooks/useFontScale';
 import { beadsFilled, isFree, ringBeads, ringKind } from '@/lib/tasbih';
 import { useTheme } from '@/theme';
 import { counterType, radius, spacing } from '@/theme/tokens';
@@ -21,6 +22,7 @@ import type { TasbihSession } from './useTasbih';
 const MAX_RING = 288;
 const ARC_RING = 220;
 const ARC_STROKE = 16;
+const MIN_SCROLLING_RING = 200;
 
 function beadSize(beads: number): number {
   if (beads <= 12) return 22;
@@ -189,6 +191,7 @@ function OnceChip() {
 
 export function TasbihRing({ session }: { session: TasbihSession }) {
   const { width } = useWindowDimensions();
+  const { isStacked } = useFontScale();
   const { state, target, total } = session;
   const [fit, setFit] = useState<number | null>(null);
   const kind = ringKind(target);
@@ -219,37 +222,42 @@ export function TasbihRing({ session }: { session: TasbihSession }) {
   }
 
   return (
-    <View
-      onLayout={(event) => {
-        const { width: w, height: h } = event.nativeEvent.layout;
-        setFit(Math.min(w, h));
-      }}
-      style={{ flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
-      <Animated.View
-        style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, ringStyle]}>
-        {kind === 'arcs' ? (
-          <Arcs segments={target ?? 1} filled={state.count} />
-        ) : (
-          <View style={{ position: 'absolute', width: size, height: size }}>
-            {Array.from({ length: beads }, (_, index) => {
-              const angle = (index / beads) * Math.PI * 2 - Math.PI / 2;
-              return (
-                <Bead
-                  key={index}
-                  index={index}
-                  beads={beads}
-                  size={bead}
-                  filled={index < filled}
-                  current={index === filled}
-                  x={size / 2 + Math.cos(angle) * ringRadius}
-                  y={size / 2 + Math.sin(angle) * ringRadius}
-                />
-              );
-            })}
-          </View>
-        )}
-        <Center count={state.count} target={target} />
-      </Animated.View>
+    <View style={[isStacked ? { flexGrow: 1 } : { flex: 1 }, { alignSelf: 'stretch', gap: spacing.sm }]}>
+      <View
+        onLayout={(event) => {
+          const { width: w, height: h } = event.nativeEvent.layout;
+          setFit(Math.min(w, h));
+        }}
+        style={[
+          isStacked ? { height: MIN_SCROLLING_RING, flexGrow: 1 } : { flex: 1 },
+          { alignItems: 'center', justifyContent: 'center' },
+        ]}>
+        <Animated.View
+          style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, ringStyle]}>
+          {kind === 'arcs' ? (
+            <Arcs segments={target ?? 1} filled={state.count} />
+          ) : (
+            <View style={{ position: 'absolute', width: size, height: size }}>
+              {Array.from({ length: beads }, (_, index) => {
+                const angle = (index / beads) * Math.PI * 2 - Math.PI / 2;
+                return (
+                  <Bead
+                    key={index}
+                    index={index}
+                    beads={beads}
+                    size={bead}
+                    filled={index < filled}
+                    current={index === filled}
+                    x={size / 2 + Math.cos(angle) * ringRadius}
+                    y={size / 2 + Math.sin(angle) * ringRadius}
+                  />
+                );
+              })}
+            </View>
+          )}
+          <Center count={state.count} target={target} />
+        </Animated.View>
+      </View>
       {isFree(state) ? (
         <AppText size="sm" tone="textMuted" tabular align="center">
           {t('tasbih.total', { count: total })}

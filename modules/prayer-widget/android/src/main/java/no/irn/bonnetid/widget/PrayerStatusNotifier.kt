@@ -22,6 +22,7 @@ object PrayerStatusNotifier {
   const val CHANNEL_ID = "prayer-status"
 
   private const val NOTIFICATION_ID = 8021
+  private const val MAX_START_ALARMS = 50
   private const val SCHEDULED_KEY = "prayer_status_alarms_v1"
   private const val POSTED_KEY = "prayer_status_posted_v1"
   private const val SCHEME = "bonnetid-prayer"
@@ -41,18 +42,23 @@ object PrayerStatusNotifier {
 
     val alarms = alarmManager(context) ?: return
     val now = System.currentTimeMillis()
-    val scheduled = JSONArray()
 
-    for (day in snapshot.days) {
-      for (prayer in day.prayers) {
-        if (!prayer.isPrayer || prayer.at <= now) continue
-        scheduleWakeup(alarms, prayer.at, startIntent(context, day.date, prayer.kind))
-        scheduled.put("${day.date}|${prayer.kind}")
-      }
-    }
-
+    armStarts(context, snapshot, alarms, now)
     postCurrent(context, snapshot, now)
     rearmEndAlarm(context, snapshot, alarms, now)
+  }
+
+  private fun armStarts(context: Context, snapshot: PrayerSnapshot, alarms: AlarmManager, now: Long) {
+    val scheduled = JSONArray()
+    val upcoming = snapshot.days
+      .flatMap { day -> day.prayers.filter { it.isPrayer && it.at > now }.map { day.date to it } }
+      .sortedBy { (_, prayer) -> prayer.at }
+      .take(MAX_START_ALARMS)
+
+    for ((date, prayer) in upcoming) {
+      if (!scheduleWakeup(alarms, prayer.at, startIntent(context, date, prayer.kind))) break
+      scheduled.put("$date|${prayer.kind}")
+    }
 
     context
       .getSharedPreferences(SNAPSHOT_PREFS, Context.MODE_PRIVATE)
@@ -67,10 +73,20 @@ object PrayerStatusNotifier {
     val kind = segments.getOrNull(1) ?: return
 
     when (intent.action) {
-      ACTION_PRAYER_START -> post(context, date, kind)
+      ACTION_PRAYER_START -> {
+        extendStarts(context)
+        post(context, date, kind)
+      }
       ACTION_PRAYER_MARK -> mark(context, date, kind, segments.getOrNull(2) ?: return)
       ACTION_PRAYER_END -> end(context, date, kind)
     }
+  }
+
+  private fun extendStarts(context: Context) {
+    val snapshot = PrayerSnapshot.load(context) ?: return
+    if (!snapshot.lockScreenEnabled) return
+    cancelScheduled(context)
+    armStarts(context, snapshot, alarmManager(context) ?: return, System.currentTimeMillis())
   }
 
   private fun end(context: Context, date: String, kind: String) {
@@ -107,14 +123,16 @@ object PrayerStatusNotifier {
     scheduleWakeup(alarms, endsAt, endIntent(context, parts[0], parts[1]))
   }
 
-  private fun scheduleWakeup(alarms: AlarmManager, at: Long, operation: PendingIntent) {
+  private fun scheduleWakeup(alarms: AlarmManager, at: Long, operation: PendingIntent): Boolean {
     val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
-    when {
-      exactAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-        alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
-      else -> alarms.setExact(AlarmManager.RTC_WAKEUP, at, operation)
+    return tryAlarm {
+      when {
+        exactAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+          alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+          alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+        else -> alarms.setExact(AlarmManager.RTC_WAKEUP, at, operation)
+      }
     }
   }
 

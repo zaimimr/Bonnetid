@@ -38,18 +38,19 @@ function run(state: TasbihState, steps: TasbihStep[], taps: number) {
   return { state: current, results };
 }
 
-test('after-prayer series runs 33, 33, 33 and one closing tahlil', () => {
+test('after-prayer series runs 3 astaghfirullah, then 33, 33, 33 and one closing tahlil', () => {
   const start = initialTasbih('after-prayer');
-  const { state, results } = run(start, AFTER_PRAYER_STEPS, 100);
+  assert.equal(totalKey(start, AFTER_PRAYER_STEPS), 'astaghfirullah');
+  const { state, results } = run(start, AFTER_PRAYER_STEPS, 103);
   assert.equal(state.done, true);
-  assert.equal(results.filter((r) => r === 'step').length, 3);
+  assert.equal(results.filter((r) => r === 'step').length, 4);
   assert.equal(results.at(-1), 'done');
   assert.equal(results.filter((r) => r === 'done').length, 1);
 });
 
 test('step boundaries reset the count and move on', () => {
-  const { state } = run(initialTasbih('after-prayer'), AFTER_PRAYER_STEPS, 33);
-  assert.equal(state.step, 1);
+  const { state } = run(initialTasbih('after-prayer'), AFTER_PRAYER_STEPS, 36);
+  assert.equal(state.step, 2);
   assert.equal(state.count, 0);
   assert.equal(totalKey(state, AFTER_PRAYER_STEPS), 'alhamdulillah');
 });
@@ -108,14 +109,14 @@ test('every dhikr has a phrase, a category and a sane default count', () => {
 });
 
 test('series total sums step targets', () => {
-  assert.equal(seriesTotal(AFTER_PRAYER_STEPS), 100);
+  assert.equal(seriesTotal(AFTER_PRAYER_STEPS), 103);
 });
 
 test('step fractions and jumping', () => {
-  const state = { ...initialTasbih('after-prayer'), step: 1, count: 11 };
-  assert.deepEqual(stepFractions(state, AFTER_PRAYER_STEPS), [1, 1 / 3, 0, 0]);
-  const jumped = jumpTo(state, 3, AFTER_PRAYER_STEPS);
-  assert.equal(jumped.step, 3);
+  const state = { ...initialTasbih('after-prayer'), step: 2, count: 11 };
+  assert.deepEqual(stepFractions(state, AFTER_PRAYER_STEPS), [1, 1, 1 / 3, 0, 0]);
+  const jumped = jumpTo(state, 4, AFTER_PRAYER_STEPS);
+  assert.equal(jumped.step, 4);
   assert.equal(jumped.count, 0);
   assert.equal(targetOf(jumped, AFTER_PRAYER_STEPS), 1);
   assert.equal(jumpTo(state, 9, AFTER_PRAYER_STEPS), state);

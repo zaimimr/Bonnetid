@@ -6,6 +6,7 @@ import PostHog from 'posthog-react-native';
 import { Platform } from 'react-native';
 import { isTestFlight } from '../../modules/prayer-widget';
 import { isIrnApp } from './appIdentity';
+import { bodylessResponse } from './bodylessResponse';
 import { useSession } from '@/store/session';
 
 const POSTHOG_KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '';
@@ -13,7 +14,13 @@ const POSTHOG_HOST = 'https://eu.i.posthog.com';
 
 export const analyticsActive = POSTHOG_KEY.length > 0;
 
-export const posthog = new PostHog(analyticsActive ? POSTHOG_KEY : 'phc_disabled', {
+class AppPostHog extends PostHog {
+  async fetch(...args: Parameters<PostHog['fetch']>) {
+    return bodylessResponse(await super.fetch(...args));
+  }
+}
+
+export const posthog = new AppPostHog(analyticsActive ? POSTHOG_KEY : 'phc_disabled', {
   host: POSTHOG_HOST,
   disabled: !analyticsActive,
   captureAppLifecycleEvents: true,

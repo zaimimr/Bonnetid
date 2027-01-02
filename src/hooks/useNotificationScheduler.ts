@@ -11,6 +11,8 @@ import {
 import { buildPrayerReminders, type ScheduleDay } from '@/lib/prayerReminders';
 import { planVisitDays } from '@/lib/homeCity';
 import { prayerSoundKey } from '@/lib/prayerBell';
+import { createSyncGate } from '@/lib/syncGate';
+import { trackError } from '@/lib/telemetry';
 import { isoDateKey, parseDayKey } from '@/lib/time';
 import { useClockStyle } from '@/hooks/useClock';
 import { useAsrMethodIn, useEffectiveAsrMethod } from '@/hooks/useEffectiveAsrMethod';
@@ -18,6 +20,7 @@ import { useEffectiveCalculationMethod } from '@/hooks/useEffectiveCalculationMe
 import { usePrayerMonth, zoneFor } from '@/hooks/usePrayerMonth';
 import { useHomeCity } from '@/store/homeCity';
 import { usePrayerLog } from '@/store/prayerLog';
+import { useSession } from '@/store/session';
 import {
   NOTIFIABLE_PRAYERS,
   useActiveLocation,
@@ -56,7 +59,8 @@ export function useNotificationScheduler() {
     nextMonthDate.getMonth() + 1,
   );
 
-  const lastSyncKey = useRef('');
+  const gate = useRef(createSyncGate());
+  const [retries, setRetries] = useState(0);
   const [permissionGranted, setPermissionGranted] = useState(false);
 
   useEffect(() => {
@@ -65,7 +69,9 @@ export function useNotificationScheduler() {
     };
     check();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') check();
+      if (state !== 'active') return;
+      check();
+      if (gate.current.reopen()) setRetries((count) => count + 1);
     });
     return () => subscription.remove();
   }, []);
@@ -106,11 +112,15 @@ export function useNotificationScheduler() {
       homeNextMonth.dataUpdatedAt,
       clockStyle,
     ].join('|');
-    if (syncKey === lastSyncKey.current) return;
-    lastSyncKey.current = syncKey;
+    const syncGate = gate.current;
+    if (!syncGate.enter(syncKey)) return;
+    const onFailure = (error: unknown) => {
+      syncGate.fail(syncKey);
+      trackError(error, 'notification-sync');
+    };
 
     if (!enabled) {
-      cancelPrayerNotifications().catch(() => {});
+      cancelPrayerNotifications().catch(onFailure);
       return;
     }
 
@@ -169,8 +179,9 @@ export function useNotificationScheduler() {
       soundKey: sound,
       markActions: trackerEnabled && !exempt,
       clockStyle,
-    }).catch(() => {});
+    }).then(() => useSession.getState().markNotificationsSynced(), onFailure);
   }, [
+    retries,
     enabled,
     permissionGranted,
     sound,

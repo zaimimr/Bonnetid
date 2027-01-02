@@ -73,7 +73,12 @@ export function Button({
       scaleTo={pressScale.control}
       style={[container, (disabled || loading) && { opacity: opacity.disabled }, style]}>
       {loading && <ActivityIndicator size="small" color={labelColors[variant]} />}
-      <AppText size={size === 'lg' ? 'lg' : 'md'} weight="semibold" color={labelColors[variant]}>
+      <AppText
+        size={size === 'lg' ? 'lg' : 'md'}
+        weight="semibold"
+        color={labelColors[variant]}
+        align="center"
+        style={{ flexShrink: 1 }}>
         {label}
       </AppText>
     </PressableScale>

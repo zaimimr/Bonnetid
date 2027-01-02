@@ -64,7 +64,7 @@ const JUMUAH = t('mosque.jumuah');
 
 export default function MosqueDetailScreen() {
   const { orgNr } = useLocalSearchParams<{ orgNr: string }>();
-  const { data: mosque, isLoading, isError, refetch } = useMosque(orgNr);
+  const { data: mosque, isLoading, isLoadingError: isError, refetch } = useMosque(orgNr);
   const { refreshing, onRefresh } = useRefresh();
 
   return (

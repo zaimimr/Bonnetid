@@ -13,6 +13,7 @@ import { useLocations, useMosques } from '@/api/queries';
 import type { ApiLocation } from '@/api/types';
 import { locationAt, toSavedLocation } from '@/hooks/useAutoLocation';
 import { useClock } from '@/hooks/useClock';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useNow } from '@/hooks/useNow';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import { ASR_METHOD_OPTIONS } from '@/lib/asrMethods';
@@ -269,30 +270,37 @@ function StatusLine({ tone, text }: { tone: 'success' | 'textMuted'; text: strin
 
 function WelcomeStep({ onNext }: { onNext: () => void }) {
   const theme = useTheme();
+  const { isStacked } = useFontScale();
 
   return (
     <View style={{ flex: 1 }}>
-      <Animated.View
-        entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)}
-        style={{ flex: 1, minHeight: 140, alignItems: 'center', justifyContent: 'center' }}>
-        <LineArt />
-      </Animated.View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.lg }}
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}>
+        <Animated.View
+          entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)}
+          style={{ flex: 1, minHeight: isStacked ? 0 : 140, alignItems: 'center', justifyContent: 'center' }}>
+          <LineArt />
+        </Animated.View>
 
-      <Animated.View entering={enter(80)} style={{ gap: spacing.sm }}>
-        <AppText size="lg" weight="semibold" color={theme.colors.primary}>
-          {t('onboarding.assalamuAlaikum')}
-        </AppText>
-        <AppText size="display" weight="bold" heading>
-          {t('onboarding.welcomeToBNnetid')}
-        </AppText>
-        <AppText size="md" tone="textSecondary" style={{ marginTop: spacing.xs }}>
-          {t('onboarding.prayerTimesForYour')}
-        </AppText>
-      </Animated.View>
+        <Animated.View entering={enter(80)} style={{ gap: spacing.sm }}>
+          <AppText size="lg" weight="semibold" color={theme.colors.primary}>
+            {t('onboarding.assalamuAlaikum')}
+          </AppText>
+          <AppText size="display" weight="bold" heading>
+            {t('onboarding.welcomeToBNnetid')}
+          </AppText>
+          <AppText size="md" tone="textSecondary" style={{ marginTop: spacing.xs }}>
+            {t('onboarding.prayerTimesForYour')}
+          </AppText>
+        </Animated.View>
+      </ScrollView>
 
       <Animated.View
         entering={enter(160)}
-        style={{ gap: spacing.lg, paddingTop: spacing.xxl, paddingBottom: spacing.lg }}>
+        style={{ gap: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.lg }}>
         <Button
           label={t('onboarding.getStarted')}
           onPress={onNext}
@@ -714,6 +722,7 @@ function AdhanStatus() {
 
 function ReadyStep({ onFinish, upgrader }: { onFinish: () => void; upgrader: boolean }) {
   const theme = useTheme();
+  const { isStacked } = useFontScale();
   const clock = useClock();
   const now = useNow(30_000);
   const location = useActiveLocation();
@@ -731,68 +740,81 @@ function ReadyStep({ onFinish, upgrader }: { onFinish: () => void; upgrader: boo
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flex: 1, minHeight: 180, alignItems: 'center', justifyContent: 'center' }}>
-        {shown ? (
-          <Animated.View
-            entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)}
-            accessible
-            accessibilityLabel={
-              current
-                ? t('onboarding.currentPrayerIsFrom', { label: shown.label, time: clock(shown.time) })
-                : t('onboarding.nextPrayerIsAt', { label: shown.label, time: clock(shown.time) })
-            }
-            style={{ alignItems: 'center', gap: spacing.xs }}>
-            <View
-              style={{
-                width: 88,
-                height: 88,
-                borderRadius: radius.full,
-                backgroundColor: theme.colors.primarySoft,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: spacing.md,
-              }}>
-              <PrayerIcon name={shown.name} size={40} color={theme.colors.primary} />
-            </View>
-            <AppText size="sm" weight="medium" tone="textSecondary">
-              {current
-                ? t('onboarding.currentPrayer')
-                : nextPrayer?.isTomorrow
-                  ? t('onboarding.firstPrayerTomorrow')
-                  : t('onboarding.nextPrayer')}
-            </AppText>
-            <AppText size="display" weight="bold" heading>
-              {shown.label}
-            </AppText>
-            <AppText size="lg" tone="textSecondary" tabular>
-              {countdownLabel
-                ? t('onboarding.in', { time: clock(shown.time), countdownLabel, remaining })
-                : t('onboarding.in2', { time: clock(shown.time), remaining })}
-            </AppText>
-          </Animated.View>
-        ) : (
-          <LineArt />
-        )}
-      </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.lg }}
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}>
+        <View
+          style={{
+            flexGrow: 1,
+            flexBasis: shown ? 'auto' : 0,
+            minHeight: isStacked ? 0 : 180,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          {shown ? (
+            <Animated.View
+              entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)}
+              accessible
+              accessibilityLabel={
+                current
+                  ? t('onboarding.currentPrayerIsFrom', { label: shown.label, time: clock(shown.time) })
+                  : t('onboarding.nextPrayerIsAt', { label: shown.label, time: clock(shown.time) })
+              }
+              style={{ alignItems: 'center', gap: spacing.xs }}>
+              <View
+                style={{
+                  width: 88,
+                  height: 88,
+                  borderRadius: radius.full,
+                  backgroundColor: theme.colors.primarySoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: spacing.md,
+                }}>
+                <PrayerIcon name={shown.name} size={40} color={theme.colors.primary} />
+              </View>
+              <AppText size="sm" weight="medium" tone="textSecondary">
+                {current
+                  ? t('onboarding.currentPrayer')
+                  : nextPrayer?.isTomorrow
+                    ? t('onboarding.firstPrayerTomorrow')
+                    : t('onboarding.nextPrayer')}
+              </AppText>
+              <AppText size="display" weight="bold" heading>
+                {shown.label}
+              </AppText>
+              <AppText size="lg" tone="textSecondary" tabular>
+                {countdownLabel
+                  ? t('onboarding.in', { time: clock(shown.time), countdownLabel, remaining })
+                  : t('onboarding.in2', { time: clock(shown.time), remaining })}
+              </AppText>
+            </Animated.View>
+          ) : (
+            <LineArt />
+          )}
+        </View>
 
-      <Animated.View entering={enter(80)} style={{ gap: spacing.sm }}>
-        <AppText size="display" weight="bold" heading>
-          {t('onboarding.readyToGo')}
-        </AppText>
-        <PostHogMaskView>
-          <AppText size="md" tone="textSecondary">
-            {body}
+        <Animated.View entering={enter(80)} style={{ gap: spacing.sm }}>
+          <AppText size="display" weight="bold" heading>
+            {t('onboarding.readyToGo')}
           </AppText>
-        </PostHogMaskView>
-        {upgrader && <AdhanStatus />}
-        <AppText size="md" weight="medium" color={theme.colors.primary} style={{ marginTop: spacing.xs }}>
-          {t('onboarding.mayAllahAcceptYour')}
-        </AppText>
-      </Animated.View>
+          <PostHogMaskView>
+            <AppText size="md" tone="textSecondary">
+              {body}
+            </AppText>
+          </PostHogMaskView>
+          {upgrader && <AdhanStatus />}
+          <AppText size="md" weight="medium" color={theme.colors.primary} style={{ marginTop: spacing.xs }}>
+            {t('onboarding.mayAllahAcceptYour')}
+          </AppText>
+        </Animated.View>
+      </ScrollView>
 
       <Animated.View
         entering={enter(160)}
-        style={{ gap: spacing.md, paddingTop: spacing.xxl, paddingBottom: spacing.lg }}>
+        style={{ gap: spacing.md, paddingTop: spacing.lg, paddingBottom: spacing.lg }}>
         <Button
           label={t('onboarding.openBNnetid')}
           onPress={onFinish}

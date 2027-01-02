@@ -1,4 +1,6 @@
-import { Platform, Text, useWindowDimensions, type TextProps, type TextStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import { isRTL, language } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 import {
   fontFamily,
@@ -46,6 +48,24 @@ const maxFontScale: Record<FontSizeToken, number> = {
   display: 1.3,
 };
 
+const RIGHT_TO_LEFT_MARK = '\u200F';
+const NARROW_NO_BREAK_SPACE = '\u202F';
+const NASTALIQ_OVERHANG = 14;
+const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
+
+function overhangStyle(style: TextProps['style']): TextStyle | null {
+  if (language() !== 'ur') return null;
+  const { marginTop } = StyleSheet.flatten(style) ?? {};
+  return {
+    paddingTop: NASTALIQ_OVERHANG,
+    marginTop: (typeof marginTop === 'number' ? marginTop : 0) - NASTALIQ_OVERHANG,
+  };
+}
+
+function needsRightToLeft(children: ReactNode): boolean {
+  return isRTL() && ARABIC_SCRIPT.test([children].flat().filter((child) => typeof child === 'string').join(''));
+}
+
 export function AppText({
   size = 'md',
   weight = 'regular',
@@ -56,20 +76,22 @@ export function AppText({
   tabular = false,
   maxFontSizeMultiplier,
   style,
+  children,
   ...rest
 }: AppTextProps) {
   const theme = useTheme();
-  const { fontScale } = useWindowDimensions();
 
+  const rightToLeft = needsRightToLeft(children);
+  const nastaliq = rightToLeft && language() === 'ur';
   const cap = maxFontSizeMultiplier ?? maxFontScale[size];
-  const lineHeightScale = Platform.OS === 'ios' ? Math.min(Math.max(fontScale || 1, 1), cap) : 1;
 
   const computed: TextStyle = {
     fontSize: fontSize[size],
     fontWeight: fontWeight[weight],
     color: color ?? theme.colors[tone],
     textAlign: align,
-    lineHeight: fontSize[size] * (heading ? lineHeight.tight : lineHeight.normal) * lineHeightScale,
+    writingDirection: rightToLeft ? 'rtl' : 'auto',
+    lineHeight: fontSize[size] * (heading && !nastaliq ? lineHeight.tight : lineHeight.normal),
     fontFamily: heading ? fontFamily.heading : fontFamily.body,
     fontVariant: tabular ? ['tabular-nums'] : [],
   };
@@ -78,7 +100,10 @@ export function AppText({
     <Text
       {...rest}
       maxFontSizeMultiplier={cap}
-      style={[computed, style]}
-    />
+      style={[computed, style, rest.adjustsFontSizeToFit ? null : overhangStyle(style)]}>
+      {rightToLeft && Platform.OS === 'android' ? RIGHT_TO_LEFT_MARK : null}
+      {children}
+      {rightToLeft && Platform.OS === 'android' ? NARROW_NO_BREAK_SPACE : null}
+    </Text>
   );
 }

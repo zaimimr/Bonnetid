@@ -69,10 +69,10 @@ export function SurveyQuestionView({ question, value, onChange }: SurveyQuestion
           </View>
           {(question.lowerBoundLabel || question.upperBoundLabel) && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-              <AppText size="xs" tone="textMuted">
+              <AppText size="xs" tone="textMuted" style={{ flexShrink: 1 }}>
                 {question.lowerBoundLabel ?? ''}
               </AppText>
-              <AppText size="xs" tone="textMuted">
+              <AppText size="xs" tone="textMuted" style={{ flexShrink: 1 }}>
                 {question.upperBoundLabel ?? ''}
               </AppText>
             </View>

@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { Icon, type IconName } from '@/components/icons';
 import { PostHogMaskView } from 'posthog-react-native';
-import { AppText, Card, Divider, IconTile, ListRow, Toggle } from '@/components/ui';
+import { AppText, Button, Card, Divider, IconTile, ListRow, Toggle } from '@/components/ui';
 import {
   OFF,
   ON,
@@ -118,12 +118,15 @@ export default function SettingsScreen() {
               locationStatus.refreshing ? (
                 <ActivityIndicator color={theme.colors.textMuted} />
               ) : locationStatus.issue ? (
-                <Icon
-                  name="warning-circle"
-                  size={22}
-                  color={locationStatus.issue === 'denied' ? theme.colors.danger : theme.colors.notice}
+                <Button
+                  label={t('settings.fix')}
+                  size="sm"
+                  variant="secondary"
+                  onPress={locationStatus.refresh}
                 />
-              ) : undefined
+              ) : (
+                <Icon name="arrows-clockwise" size={20} color={theme.colors.textMuted} />
+              )
             }
             onPress={locationStatus.refresh}
             style={ROW}

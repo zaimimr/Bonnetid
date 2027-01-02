@@ -125,9 +125,9 @@ const styles = StyleSheet.create({
     borderWidth: 3,
   },
   hint: {
+    width: '78%',
     borderRadius: radius.full,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    maxWidth: '80%',
   },
 });

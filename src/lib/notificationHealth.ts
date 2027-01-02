@@ -55,6 +55,18 @@ export function notificationIssues(status: NotificationHealthStatus): Notificati
   return issues;
 }
 
+export function adhanChannelState(channels: { blocked: boolean; audible: boolean }[]): {
+  channelBlocked: boolean | null;
+  soundAllowed: boolean | null;
+} {
+  if (channels.length === 0) return { channelBlocked: null, soundAllowed: null };
+  const open = channels.filter((channel) => !channel.blocked);
+  return {
+    channelBlocked: open.length < channels.length,
+    soundAllowed: open.length === 0 ? null : open.every((channel) => channel.audible),
+  };
+}
+
 export function isBroken(issues: NotificationIssue[]): boolean {
   return issues.some((issue) => issue.severity === 'broken');
 }

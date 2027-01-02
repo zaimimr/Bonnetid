@@ -8,7 +8,7 @@
     "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
     "@expo-google-fonts/scheherazade-new": "^0.4.3",
     "@expo/ui": "~57.0.21",
-    "@posthog/react-native-plugin": "^2.12.4",
+    "@posthog/react-native-plugin": "^2.12.8",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.110.7",
     "@tanstack/query-async-storage-persister": "^5.101.2",
@@ -68,6 +68,7 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "~57.0.2",
     "leaflet": "1.9.4",
+    "patch-package": "^8.0.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -84,7 +85,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "aso": "node scripts/aso-ranks.mjs",
-    "leaflet:bundle": "node scripts/generate-leaflet-bundle.mjs"
+    "leaflet:bundle": "node scripts/generate-leaflet-bundle.mjs",
+    "postinstall": "patch-package"
   },
   "private": true
 }

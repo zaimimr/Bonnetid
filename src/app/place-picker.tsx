@@ -100,7 +100,6 @@ export default function PlacePickerScreen() {
               autoCorrect={false}
               maxFontSizeMultiplier={1.6}
               style={{
-                flex: 1,
                 paddingVertical: spacing.md,
                 fontSize: fontSize.md,
                 color: theme.colors.textPrimary,

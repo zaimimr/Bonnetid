@@ -3,6 +3,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon } from '@/components/icons';
 import { AppText } from './AppText';
 import { mirrored } from './rtl';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useTheme } from '@/theme';
 import { hitSlop, opacity, spacing } from '@/theme/tokens';
 
@@ -28,16 +29,18 @@ export function ListRow({
   style,
 }: ListRowProps) {
   const theme = useTheme();
+  const { isStacked } = useFontScale();
+  const maxLines = isStacked ? undefined : 2;
 
   const content = (
     <RowLabelContext.Provider value={title}>
       {leading && <View style={{ marginEnd: spacing.md }}>{leading}</View>}
       <View style={{ flex: 1, gap: spacing.xxs }}>
-        <AppText weight="medium" numberOfLines={2}>
+        <AppText weight="medium" numberOfLines={maxLines}>
           {title}
         </AppText>
         {subtitle ? (
-          <AppText size="sm" tone="textMuted" numberOfLines={2}>
+          <AppText size="sm" tone="textMuted" numberOfLines={maxLines}>
             {subtitle}
           </AppText>
         ) : null}
