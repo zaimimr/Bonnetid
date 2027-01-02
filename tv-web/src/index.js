@@ -24,8 +24,9 @@ const CHOICES = {
   duaFont: ['Amiri', 'ScheherazadeNew', 'NotoNaskhArabic', 'ReemKufi', 'ArefRuqaa', 'NotoNastaliqUrdu'],
   hall: ['Hovedsalen', 'Kvinneavdelingen', 'Sal 2', 'Ungdomssalen', 'Kafeen'],
   fixed: ['off', 'side', 'bottom'],
+  countdown: ['text', 'arc'],
 };
-const FLAGS = ['configured', 'dim', 'translation', 'texture'];
+const FLAGS = ['configured', 'dim', 'translation', 'texture', 'night'];
 const ID = /^[a-z0-9]{12}$/;
 const SECRET = /^[a-z0-9]{24,64}$/;
 

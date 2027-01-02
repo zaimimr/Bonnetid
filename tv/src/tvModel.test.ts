@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Mosque, MosqueJamat, PrayerDay } from '../../src/api/types.ts';
 import { osloWallClockToDate } from '../../src/lib/time.ts';
-import { buildTvDay, fixedFieldOf, fixedLayout, jummahInstants, nowAndNext, pagesOf, pickScreen, rotationScreen, spreadLabels, type BaseScreen, type ScreenId, type TvState } from './tvModel.ts';
+import { buildTvDay, countdownOf, fixedFieldOf, fixedLayout, isDark, isDone, jummahInstants, nowAndNext, pagesOf, pickScreen, rotationScreen, spreadLabels, type BaseScreen, type ScreenId, type TvState } from './tvModel.ts';
 
 const only = (screen: BaseScreen) => ({ screens: [screen], seconds: 20 });
 
@@ -225,4 +225,48 @@ test('timeline labels that are too close move apart and the others stay', () => 
 test('a page ends at a natural break when the next page has room', () => {
   const text = 'Første kl 12:30   Andre bønn kl 13:30. Velkommen';
   assert.deepEqual(pagesOf(text, ['Første kl ', '12:30   Andre ', 'bønn kl 13:30. ', 'Velkommen'], 3), ['Første kl 12:30', 'Andre bønn kl 13:30. Velkommen']);
+});
+
+test('dark mode runs from maghrib azan until fajr ends', () => {
+  assert.equal(isDark(state('15:14')), false);
+  assert.equal(isDark(state('15:15')), true);
+  assert.equal(isDark(state('23:30')), true);
+  assert.equal(isDark(state('02:00')), true);
+  assert.equal(isDark(state('08:22')), true);
+  assert.equal(isDark(state('08:23')), false);
+});
+
+test('prayers that have passed are done, the current one is not', () => {
+  const done = (clock: string) => {
+    const at = state(clock);
+    const { current } = nowAndNext(at);
+    return at.today.prayers.filter((entry) => isDone(entry, at.now, current?.name)).map((entry) => entry.name);
+  };
+  assert.deepEqual(done('05:00'), []);
+  assert.deepEqual(done('07:00'), []);
+  assert.deepEqual(done('09:00'), ['fajr', 'fajr_endtime']);
+  assert.deepEqual(done('13:50'), ['fajr', 'fajr_endtime', 'duhr']);
+  assert.deepEqual(done('18:00'), ['fajr', 'fajr_endtime', 'duhr', 'asr', 'maghrib']);
+});
+
+test('the countdown goes to iqamah first, then to the next azan', () => {
+  const waiting = countdownOf(state('13:51'));
+  assert.equal(waiting?.label, 'Iqamah om');
+  assert.equal(waiting?.left, '09:00');
+  assert.ok(Math.abs((waiting?.progress ?? 0) - 10 / 19) < 0.001);
+  const after = countdownOf(state('14:15'));
+  assert.equal(after?.label, 'Maghrib om');
+  assert.equal(after?.left, '01:00:00');
+  const morning = countdownOf(state('08:23'));
+  assert.equal(morning?.label, 'Azan om');
+  assert.equal(morning?.left, '03:53:00');
+  assert.equal(morning?.progress, 0);
+});
+
+test('the countdown after isha runs across midnight to fajr', () => {
+  assert.equal(countdownOf(state('23:05'))?.left, '07:00:00');
+  const night = countdownOf(state('01:05'));
+  assert.equal(night?.label, 'Fajr om');
+  assert.equal(night?.left, '05:00:00');
+  assert.ok((night?.progress ?? 0) > 0.5);
 });

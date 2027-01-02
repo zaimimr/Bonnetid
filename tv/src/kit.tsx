@@ -1,11 +1,13 @@
 import QRCode from 'qrcode';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Path, Pattern as SvgPattern, Rect } from 'react-native-svg';
 import { ICON_PATHS, type TvIconName } from './iconPaths';
 import type { ArtChoice } from './settings';
-import { ink, initialsOf, num, type Brand } from './theme';
-import { pagesOf, spreadLabels, type TvPrayer } from './tvModel';
+import { darkInk, ink as lightInk, initialsOf, num, type Brand, type Ink } from './theme';
+import { isDone, pagesOf, spreadLabels, type Countdown, type TvPrayer } from './tvModel';
+
+export const DarkMode = createContext(false);
 
 export type GlyphName = TvIconName | 'sunrise' | 'sunset';
 
@@ -143,13 +145,14 @@ export function Qr({ value, size }: { value: string; size: number }) {
   }, [value]);
   return (
     <Svg width={size} height={size} viewBox={`-2 -2 ${path.count + 4} ${path.count + 4}`}>
-      <Rect x={-2} y={-2} width={path.count + 4} height={path.count + 4} fill={ink.white} />
-      <Path d={path.d} fill={ink.text} />
+      <Rect x={-2} y={-2} width={path.count + 4} height={path.count + 4} fill={lightInk.white} />
+      <Path d={path.d} fill={lightInk.text} />
     </Svg>
   );
 }
 
 export function T({ style, children, lines }: { style?: StyleProp<TextStyle>; children: ReactNode; lines?: number }) {
+  const { styles } = useKit();
   return (
     <Text style={[styles.text, style]} numberOfLines={lines} adjustsFontSizeToFit={lines != null} minimumFontScale={0.5}>
       {children}
@@ -162,6 +165,7 @@ const FADE_MS = 400;
 const reached = new Map<string, number>();
 
 export function Paged({ text, style, lines, minScale = 1 }: { text: string; style: TextStyle; lines: number; minScale?: number }) {
+  const { styles } = useKit();
   const [measured, setMeasured] = useState<{ text: string; rows: string[] }>({ text: '', rows: [] });
   const key = `${style.fontSize} ${text}`;
   const [page, setPage] = useState(() => reached.get(key) ?? 0);
@@ -230,6 +234,7 @@ export function Header({
   lineStyle?: StyleProp<TextStyle>;
   clockStyle?: StyleProp<TextStyle>;
 }) {
+  const { ink, styles } = useKit();
   return (
     <View style={styles.hdr}>
       <View style={styles.lk}>
@@ -253,6 +258,7 @@ export function B({ color, children }: { color: string; children: ReactNode }) {
 }
 
 export function Card({ style, dark, children }: { style?: StyleProp<ViewStyle>; dark?: boolean; children: ReactNode }) {
+  const { styles } = useKit();
   return <View style={[styles.card, dark && styles.cardDark, style]}>{children}</View>;
 }
 
@@ -273,9 +279,10 @@ export function Label({
   size?: number;
   iconSize?: number;
 }) {
+  const { styles } = useKit();
   return (
     <View style={styles.lbl}>
-      <Glyph name={icon} size={iconSize} color={iconColor ?? brand.b} />
+      <Glyph name={icon} size={iconSize} color={iconColor ?? brand.name} />
       <T style={[styles.lblText, { fontSize: size }, color ? { color } : null]}>{text}</T>
     </View>
   );
@@ -289,10 +296,11 @@ export function Pill({ text, brand, style, textStyle, icon = 'clock', iconSize =
   icon?: GlyphName;
   iconSize?: number;
 }) {
+  const { styles } = useKit();
   return (
-    <View style={[styles.pill, { backgroundColor: brand.s }, style]}>
-      <Glyph name={icon} size={iconSize} color={brand.d} />
-      <T style={[styles.pillText, { color: brand.d }, textStyle]}>{text}</T>
+    <View style={[styles.pill, { backgroundColor: brand.soft }, style]}>
+      <Glyph name={icon} size={iconSize} color={brand.onSoft} />
+      <T style={[styles.pillText, { color: brand.onSoft }, textStyle]}>{text}</T>
     </View>
   );
 }
@@ -302,7 +310,8 @@ export const clockOf = (date: Date | null | undefined) =>
     ? `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
     : '';
 
-export function PrayerRows({ prayers, current, brand }: { prayers: TvPrayer[]; current: string | null; brand: Brand }) {
+export function PrayerRows({ prayers, now, current, brand }: { prayers: TvPrayer[]; now: Date; current: string | null; brand: Brand }) {
+  const { ink, styles } = useKit();
   return (
     <View>
       <View style={styles.ph}>
@@ -313,13 +322,13 @@ export function PrayerRows({ prayers, current, brand }: { prayers: TvPrayer[]; c
       {prayers.map((prayer) => {
         const on = prayer.name === current;
         return (
-          <View key={prayer.name} style={[styles.pr, on && { backgroundColor: brand.s }]}>
+          <View key={prayer.name} style={[styles.pr, on && { backgroundColor: brand.soft }, isDone(prayer, now, current) && styles.done]}>
             <View style={[styles.grow, styles.prName]}>
-              <Glyph name={PRAYER_GLYPH[prayer.name]} size={40} color={on ? brand.b : ink.muted} />
-              <T style={[styles.prText, on && { fontWeight: '800', color: brand.d }]}>{prayer.label}</T>
+              <Glyph name={PRAYER_GLYPH[prayer.name]} size={40} color={on ? brand.name : ink.muted} />
+              <T style={[styles.prText, on && { fontWeight: '800', color: brand.onSoft }]}>{prayer.label}</T>
             </View>
-            <T style={[styles.prText, styles.col, styles.prMuted, on && { color: brand.d }]}>{clockOf(prayer.azan)}</T>
-            <T style={[styles.prText, styles.col, styles.prBold, on && { color: brand.d }]}>{clockOf(prayer.iqamah)}</T>
+            <T style={[styles.prText, styles.col, styles.prMuted, on && { color: brand.onSoft }]}>{clockOf(prayer.azan)}</T>
+            <T style={[styles.prText, styles.col, styles.prBold, on && { color: brand.onSoft }]}>{clockOf(prayer.iqamah)}</T>
           </View>
         );
       })}
@@ -329,7 +338,8 @@ export function PrayerRows({ prayers, current, brand }: { prayers: TvPrayer[]; c
 
 const LABEL_GAP = 104;
 
-export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Date; brand: Brand }) {
+export function Timeline({ prayers, now, current, brand }: { prayers: TvPrayer[]; now: Date; current: string | null; brand: Brand }) {
+  const { styles } = useKit();
   const [width, setWidth] = useState(0);
   const first = prayers[0]?.azan.getTime() ?? now.getTime();
   const last = prayers[prayers.length - 1]?.azan.getTime() ?? now.getTime();
@@ -341,7 +351,7 @@ export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Da
   return (
     <View style={styles.tl} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       <View style={styles.tlt}>
-        <View style={[styles.tlf, { width: nowX, backgroundColor: brand.b }]} />
+        <View style={[styles.tlf, { width: nowX, backgroundColor: brand.name }]} />
       </View>
       {width > 0
         ? prayers.map((prayer, index) => {
@@ -350,9 +360,9 @@ export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Da
             return (
               <View key={prayer.name} style={StyleSheet.absoluteFill} pointerEvents="none">
                 <View
-                  style={[styles.tlm, { left: x - 12 }, passed && { borderColor: brand.b, backgroundColor: brand.b }]}
+                  style={[styles.tlm, { left: x - 12 }, passed && { borderColor: brand.name, backgroundColor: brand.name }]}
                 />
-                <View style={[styles.tlx, { left: labels[index] - 110 }]}>
+                <View style={[styles.tlx, { left: labels[index] - 110 }, isDone(prayer, now, current) && styles.done]}>
                   <T style={styles.tlxText}>{prayer.label}</T>
                   <T style={styles.tlxTime}>{clockOf(prayer.azan)}</T>
                 </View>
@@ -360,22 +370,23 @@ export function Timeline({ prayers, now, brand }: { prayers: TvPrayer[]; now: Da
             );
           })
         : null}
-      {width > 0 ? <View style={[styles.tln, { left: nowX - 24, borderColor: brand.b }]} /> : null}
+      {width > 0 ? <View style={[styles.tln, { left: nowX - 24, borderColor: brand.name }]} /> : null}
     </View>
   );
 }
 
-export type StripItem = { key: string; icon: GlyphName; label: string; time: string; current: boolean };
+export type StripItem = { key: string; icon: GlyphName; label: string; time: string; current: boolean; done: boolean };
 
 export function Strip({ items, brand }: { items: StripItem[]; brand: Brand }) {
+  const { ink, styles } = useKit();
   return (
     <View style={styles.strip}>
       {items.map((item) => (
-        <View key={item.key} style={[styles.stripCell, item.current && { backgroundColor: brand.s }]}>
-          <Glyph name={item.icon} size={44} color={item.current ? brand.b : ink.muted} />
+        <View key={item.key} style={[styles.stripCell, item.current && { backgroundColor: brand.soft }, item.done && styles.done]}>
+          <Glyph name={item.icon} size={44} color={item.current ? brand.name : ink.muted} />
           <View>
-            <T style={[styles.stripLabel, item.current && { color: brand.d }]}>{item.label}</T>
-            <T style={[styles.stripTime, item.current && { color: brand.d }]}>{item.time}</T>
+            <T style={[styles.stripLabel, item.current && { color: brand.onSoft }]}>{item.label}</T>
+            <T style={[styles.stripTime, item.current && { color: brand.onSoft }]}>{item.time}</T>
           </View>
         </View>
       ))}
@@ -383,7 +394,36 @@ export function Strip({ items, brand }: { items: StripItem[]; brand: Brand }) {
   );
 }
 
-export const styles = StyleSheet.create({
+export function Arc({ countdown, name, radius, brand }: { countdown: Countdown; name: string; radius: number; brand: Brand }) {
+  const { ink, styles } = useKit();
+  const unit = radius / 400;
+  const stroke = 30 * unit;
+  const knob = 30 * unit;
+  const edge = knob + 2;
+  const width = 2 * (radius + edge);
+  const height = radius + 2 * edge;
+  const mid = radius + edge;
+  const point = (share: number) => `${mid - radius * Math.cos(Math.PI * share)} ${mid - radius * Math.sin(Math.PI * share)}`;
+  const arc = (share: number) => `M${point(0)}A${radius} ${radius} 0 0 1 ${point(share)}`;
+  const [x, y] = point(countdown.progress).split(' ').map(Number);
+  const line = { fill: 'none', strokeWidth: stroke, strokeLinecap: 'round' } as const;
+  return (
+    <View style={{ width, height }}>
+      <Svg width={width} height={height}>
+        <Path d={arc(1)} stroke={ink.track} {...line} />
+        {countdown.progress > 0.05 ? <Path d={arc(countdown.progress)} stroke={brand.name} {...line} /> : null}
+        <Circle cx={x} cy={y} r={knob - 5 * unit} fill={ink.card} stroke={brand.name} strokeWidth={10 * unit} />
+      </Svg>
+      <View style={styles.arcText}>
+        <T style={[styles.arcName, { fontSize: 128 * unit, lineHeight: 140 * unit, color: brand.name }]}>{name}</T>
+        <T style={[styles.arcLabel, { fontSize: 40 * unit, lineHeight: 48 * unit, marginTop: 10 * unit }]}>{countdown.label}</T>
+        <T style={[styles.arcClock, { fontSize: 104 * unit, lineHeight: 116 * unit }]}>{countdown.left}</T>
+      </View>
+    </View>
+  );
+}
+
+const makeStyles = (ink: Ink) => StyleSheet.create({
   text: { color: ink.text, ...num },
   grow: { flex: 1 },
   flexShrink: { flexShrink: 1 },
@@ -397,7 +437,7 @@ export const styles = StyleSheet.create({
   dtb: { fontSize: 26, fontWeight: '700' },
   clk: { fontSize: 112, fontWeight: '300', letterSpacing: -3.4, lineHeight: 118 },
   card: { backgroundColor: ink.card, borderWidth: 2, borderColor: ink.line, borderRadius: 32 },
-  cardDark: { backgroundColor: '#151F1B', borderColor: '#27362F' },
+  cardDark: { backgroundColor: ink.night900, borderColor: ink.night700 },
   lbl: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   lblText: { fontSize: 30, fontWeight: '600', color: ink.muted },
   pill: {
@@ -436,7 +476,7 @@ export const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: ink.white,
+    backgroundColor: ink.card,
     borderWidth: 4,
     borderColor: ink.mark,
   },
@@ -446,12 +486,17 @@ export const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: ink.white,
+    backgroundColor: ink.card,
     borderWidth: 8,
   },
   tlx: { position: 'absolute', top: 60, width: 220, alignItems: 'center' },
   tlxText: { fontSize: 22, color: ink.muted, fontWeight: '500' },
   tlxTime: { fontSize: 30, fontWeight: '700' },
+  arcText: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  arcName: { fontWeight: '800' },
+  arcLabel: { color: ink.muted, fontWeight: '600' },
+  arcClock: { fontWeight: '700' },
+  done: { opacity: 0.4 },
   strip: { flexDirection: 'row', gap: 12 },
   stripCell: {
     flex: 1,
@@ -465,3 +510,10 @@ export const styles = StyleSheet.create({
   stripLabel: { fontSize: 26, color: ink.muted, fontWeight: '600' },
   stripTime: { fontSize: 40, fontWeight: '700' },
 });
+
+const LIGHT = { ink: lightInk as Ink, styles: makeStyles(lightInk) };
+const DARK = { ink: darkInk, styles: makeStyles(darkInk) };
+
+export function useKit() {
+  return useContext(DarkMode) ? DARK : LIGHT;
+}

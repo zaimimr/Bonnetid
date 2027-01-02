@@ -15,7 +15,7 @@ import {
   type HideKey,
 } from './settings';
 import { BRAND_OPTIONS, ink } from './theme';
-import { FIXED_POSITIONS, ROTATION_SECONDS, rotationScreen, rotationSlot, type BaseScreen, type ScreenId } from './tvModel';
+import { COUNTDOWNS, FIXED_POSITIONS, ROTATION_SECONDS, rotationScreen, rotationSlot, type BaseScreen, type ScreenId } from './tvModel';
 import { useMosqueList, useTvData } from './useTvData';
 
 type Choice = { name: string; help?: string; swatch?: string; font?: string };
@@ -36,6 +36,7 @@ type Item = {
   heading?: string;
   focus?: () => void;
   play?: boolean;
+  night?: boolean;
 };
 
 type PageSpec = {
@@ -74,6 +75,7 @@ const SECONDS_SUB: Record<number, string> = { 10: 'Raskt', 20: 'Anbefalt', 30: '
 const BRAND_NAMES = ['Grønn', 'Blå', 'Vinrød', 'Lilla'];
 const ART_NAMES = ['Moské', 'Kaaba', 'Lykt', 'Måne og stjerner', 'Ingen tegning'];
 const FIXED_NAMES = ['Av', 'Høyre side', 'Nederst'];
+const COUNTDOWN_NAMES = ['Tekst', 'Bue'];
 const FONT_NAMES = ['Amiri', 'Scheherazade', 'Naskh', 'Kufi', 'Ruqaa', 'Nastaliq'];
 const WIZARD_STEP: Record<string, number> = {
   'w-city': 1,
@@ -125,11 +127,11 @@ function Row({ item, focused, onFocus }: { item: Item; focused: boolean; onFocus
   );
 }
 
-function ScreenView({ screen, orgNr, now }: { screen: ScreenId; orgNr: string | null; now: Date }) {
+function ScreenView({ screen, orgNr, now, night }: { screen: ScreenId; orgNr: string | null; now: Date; night?: boolean }) {
   const pauses = useTaraweeh((state) => state.pauses);
   const { data } = useTvData(orgNr, now);
   if (!data) return null;
-  return <Framed screen={screen} now={now} mosque={data.mosque} state={{ ...data.state, now, duaUntil: null }} pauses={Math.max(1, pauses)} />;
+  return <Framed screen={screen} now={now} mosque={data.mosque} state={{ ...data.state, now, duaUntil: null }} pauses={Math.max(1, pauses)} night={night} />;
 }
 
 function FullPreview({ screen, now, onClose }: { screen: ScreenId; now: Date; onClose: () => void }) {
@@ -144,7 +146,7 @@ function FullPreview({ screen, now, onClose }: { screen: ScreenId; now: Date; on
   );
 }
 
-function Preview({ screen, play, orgNr, now }: { screen: ScreenId; play: boolean; orgNr: string | null; now: Date }) {
+function Preview({ screen, play, orgNr, now, night }: { screen: ScreenId; play: boolean; orgNr: string | null; now: Date; night?: boolean }) {
   const settings = useTvSettings();
   const { data } = useTvData(orgNr, now);
   const rotation = rotationOf(settings);
@@ -158,7 +160,7 @@ function Preview({ screen, play, orgNr, now }: { screen: ScreenId; play: boolean
       {data ? (
         <View style={s.frame}>
           <View style={s.stage}>
-            <ScreenView screen={shown} orgNr={orgNr} now={now} />
+            <ScreenView screen={shown} orgNr={orgNr} now={now} night={night} />
           </View>
         </View>
       ) : (
@@ -224,7 +226,7 @@ function Page({ spec, step, note, now }: { spec: PageSpec; step?: number; note?:
         {spec.qr !== undefined ? (
           <View style={[s.frame, s.frameEmpty]}>{spec.qr ? <Qr value={spec.qr} size={480} /> : <T style={s.help}>Lager kode</T>}</View>
         ) : (
-          <Preview screen={focused?.screen ?? 'main'} play={focused?.play ?? spec.play ?? false} orgNr={spec.orgNr ?? orgNr} now={now} />
+          <Preview screen={focused?.screen ?? 'main'} play={focused?.play ?? spec.play ?? false} orgNr={spec.orgNr ?? orgNr} now={now} night={focused?.night} />
         )}
         {focused ? <T style={s.focusLabel}>{focused.label}</T> : null}
         <T style={s.help}>{helpText}</T>
@@ -743,13 +745,33 @@ export function Setup({ now, onClose }: { now: Date; onClose: () => void }) {
         };
       case 'look':
         return {
-          title: 'Farge',
+          title: 'Utseende',
           items: [
             choice('brand', 'Farge', 'Hovedfargen på skjermen.', settings.rotation[0], BRAND_OPTIONS, BRAND_NAMES, settings.brand as (typeof BRAND_OPTIONS)[number], (brand) => set({ brand }), (i) => ({
               swatch: BRAND_OPTIONS[i],
             })),
             visibility('texture', 'Mønster i bakgrunnen', 'Et svakt islamsk stjernemønster bak innholdet.', settings.rotation[0], settings.texture, (texture) =>
               set({ texture }),
+            ),
+            {
+              key: 'night',
+              label: 'Mørk modus fra Maghrib',
+              help: 'Skjermen er mørk fra Maghrib til Fajr slutter.',
+              screen: settings.rotation[0],
+              checked: settings.night,
+              value: settings.night ? 'På' : 'Av',
+              night: settings.night,
+              press: () => set({ night: !settings.night }),
+            },
+            choice(
+              'countdown',
+              'Nedtelling',
+              'Tiden til neste bønn. Vises på Bønnesal, Inngang og Sal 2.',
+              settings.rotation.find((id) => id === 'main' || id === 'lobby' || id === 'rad') ?? 'main',
+              COUNTDOWNS,
+              COUNTDOWN_NAMES,
+              settings.countdown,
+              (countdown) => set({ countdown }),
             ),
           ],
         };
@@ -796,7 +818,7 @@ export function Setup({ now, onClose }: { now: Date; onClose: () => void }) {
             value: settings.rotation.length > 1 ? `${joinNames(rotationNames)}, ${settings.seconds} sek hver` : rotationNames[0],
             press: () => go('rotation'),
           },
-          { key: 'look', label: 'Farge', value: BRAND_NAMES[brandIndex], swatch: settings.brand, press: () => go('look') },
+          { key: 'look', label: 'Utseende', value: BRAND_NAMES[brandIndex], swatch: settings.brand, press: () => go('look') },
           { key: 'fixed', label: 'Fast felt', value: FIXED_NAMES[FIXED_POSITIONS.indexOf(settings.fixed)], press: () => go('fixed') },
           {
             key: 'code',

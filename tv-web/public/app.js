@@ -5,6 +5,7 @@ const AUTO = ['iqamah', 'jumuah', 'dua', 'hvile'];
 const NAMES = { main: 'Bønnesal', lobby: 'Inngang', plakat: 'Reklameskjerm', rad: 'Sal 2', app: 'Last ned appen', iqamah: 'Iqamah', jumuah: 'Jumuah', dua: 'Taraweeh-dua', hvile: 'Natt' };
 const FIXED_SCREENS = [...BASES, 'iqamah', 'jumuah', 'ramadan', 'taraweeh', 'dua', 'hvile', 'eid'];
 const FIXED_NAMES = { ...NAMES, ramadan: 'Ramadan iftar', taraweeh: 'Ramadan taraweeh', eid: 'Eid-morgen' };
+const COUNTDOWNS = [['text', 'Tekst'], ['arc', 'Bue']];
 const FIXED = [['off', 'Av'], ['side', 'Høyre side'], ['bottom', 'Nederst']];
 const WHEN = { iqamah: 'Før hver iqamah', jumuah: 'Fredager', dua: 'I ramadan', hvile: 'Fra Isha til Fajr' };
 const DEFAULTS = {
@@ -18,6 +19,8 @@ const DEFAULTS = {
   duaFont: 'Amiri',
   translation: true,
   texture: true,
+  night: false,
+  countdown: 'text',
   hall: 'Kvinneavdelingen',
   fixed: 'off',
   fixedText: '',
@@ -114,6 +117,8 @@ function ctx() {
     config: {
       brand: c.brand,
       texture: c.texture,
+      night: c.night,
+      countdown: c.countdown,
       art: c.art,
       hall: c.hall,
       hide: c.hide,
@@ -306,7 +311,8 @@ function globalHtml() {
       ${rotation().length > 1 ? `<div class="field"><span class="field-label" id="l-sec">Tid per skjerm på rundgang</span>
         <div class="seg" role="group" aria-labelledby="l-sec">${SECONDS.map((s) => `<button data-seconds="${s}" aria-pressed="${c.seconds === s}">${s} sek</button>`).join('')}</div>
       </div>` : ''}
-      <div class="list">${switchHtml('data-flag="texture"', !!c.texture, 'Mønster i bakgrunnen')}</div>
+      ${state.config.countdown ? chipsHtml('countdown', 'Nedtelling', COUNTDOWNS) : ''}
+      <div class="list">${switchHtml('data-flag="texture"', !!c.texture, 'Mønster i bakgrunnen')}${state.config.night === undefined ? '' : switchHtml('data-flag="night"', !!c.night, 'Mørk modus fra Maghrib')}</div>
     </section>`;
 }
 function fixedHtml() {

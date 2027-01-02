@@ -2,12 +2,15 @@ import { formatGregorianShort, formatHijri, weekdayName } from '@/lib/hijri';
 import { vippsUrlFrom } from '@/lib/mosqueDonations';
 import { formatDurationShort } from '@/lib/time';
 import type { Mosque } from '@/api/types';
+import { useContext } from 'react';
 import { StyleSheet, View, type TextStyle } from 'react-native';
 import {
+  Arc,
   Art,
   B,
   Card,
   clockOf,
+  DarkMode,
   Glyph,
   Header,
   Label,
@@ -18,19 +21,22 @@ import {
   PrayerRows,
   Qr,
   Strip,
-  styles as kit,
   T,
   Timeline,
+  useKit,
   type StripItem,
 } from './kit';
 import type { ArtChoice, DuaFont, HideKey } from './settings';
-import { ink, type Brand } from './theme';
+import { darkInk, ink as lightInk, type Brand, type Ink } from './theme';
 import {
   APP_URL,
+  countdownOf,
+  isDone,
   nowAndNext,
   pauseInfo,
   taraweehStart,
   TARAWEEH_RAKAT,
+  type CountdownStyle,
   type ScreenId,
   type TvDay,
   type TvPrayer,
@@ -51,6 +57,7 @@ export type Ctx = {
   hide: readonly HideKey[];
   iqamahLead: number;
   dim: boolean;
+  countdown: CountdownStyle;
 };
 
 const shows = (ctx: Ctx, key: HideKey) => !ctx.hide.includes(key);
@@ -71,7 +78,7 @@ export function vippsOf(mosque: Mosque) {
   return { number, url: vippsUrlFrom(mosque.vipps_url) };
 }
 
-function dateLine(ctx: Ctx, dark = false, withHijri = true) {
+function dateLine(ctx: Ctx, color = ctx.brand.onSoft, withHijri = true) {
   const hijri = withHijri ? hijriOf(ctx.state.today) : null;
   return (
     <>
@@ -79,7 +86,7 @@ function dateLine(ctx: Ctx, dark = false, withHijri = true) {
       {hijri ? (
         <>
           {' · '}
-          <B color={dark ? ink.gold400 : ctx.brand.d}>{hijri}</B>
+          <B color={color}>{hijri}</B>
         </>
       ) : null}
     </>
@@ -129,7 +136,10 @@ function heroOf(ctx: Ctx): Hero {
   };
 }
 
+const arcOf = (ctx: Ctx) => (ctx.countdown === 'arc' ? countdownOf(ctx.state) : null);
+
 function Root({ children, style, pattern }: { children: React.ReactNode; style?: object; pattern?: React.ReactNode }) {
+  const { s } = useScreen();
   return (
     <View style={[s.tv, style]}>
       {pattern}
@@ -139,8 +149,10 @@ function Root({ children, style, pattern }: { children: React.ReactNode; style?:
 }
 
 function Main(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const hero = heroOf(ctx);
+  const arc = arcOf(ctx);
   const current = nowAndNext(state).current;
   const vipps = vippsOf(mosque);
   const note = !shows(ctx, 'main.note')
@@ -154,22 +166,31 @@ function Main(ctx: Ctx) {
   const prayers = shows(ctx, 'main.fajrEnd') ? state.today.prayers : withoutFajrEnd(state.today.prayers);
   return (
     <Root pattern={ctx.texture ? <Pattern id="ma" color={ink.mark} opacity={0.45} size={120} /> : null}>
-      <Header brand={brand} name={mosque.name} line={dateLine(ctx, false, shows(ctx, 'main.hijri'))} clock={clockOf(now)} />
+      <Header brand={brand} name={mosque.name} line={dateLine(ctx, undefined, shows(ctx, 'main.hijri'))} clock={clockOf(now)} />
       <View style={s.row}>
         <Card style={s.hero}>
           <Label icon={hero.icon} text={hero.label} brand={brand} />
-          <T style={[s.mainName, { color: brand.b }]}>{hero.name}</T>
-          <T style={s.mainLine}>{hero.line}</T>
-          {hero.pill ? <Pill text={hero.pill} brand={brand} style={s.autoTop} /> : null}
+          {arc ? (
+            <View style={s.mainArc}>
+              <Arc countdown={arc} name={hero.name} radius={360} brand={brand} />
+              <T style={s.mainLine}>{hero.line}</T>
+            </View>
+          ) : (
+            <>
+              <T style={[s.mainName, { color: brand.name }]}>{hero.name}</T>
+              <T style={s.mainLine}>{hero.line}</T>
+              {hero.pill ? <Pill text={hero.pill} brand={brand} style={s.autoTop} /> : null}
+            </>
+          )}
         </Card>
         <Card style={s.rowsCard}>
-          <PrayerRows prayers={prayers} current={current?.name ?? null} brand={brand} />
+          <PrayerRows prayers={prayers} now={now} current={current?.name ?? null} brand={brand} />
         </Card>
       </View>
       <View style={s.bottom}>
         {timeline ? (
           <Card style={s.tlCard}>
-            <Timeline prayers={prayersOf(state.today)} now={now} brand={brand} />
+            <Timeline prayers={prayersOf(state.today)} now={now} current={current?.name ?? null} brand={brand} />
           </Card>
         ) : null}
         {note ? (
@@ -193,6 +214,7 @@ function Main(ctx: Ctx) {
 }
 
 function VippsBox({ mosque, brand, size, label, style }: { mosque: Mosque; brand: Brand; size: number; label: string; style?: object }) {
+  const { s } = useScreen();
   const vipps = vippsOf(mosque);
   if (!vipps.number) return null;
   return (
@@ -207,8 +229,10 @@ function VippsBox({ mosque, brand, size, label, style }: { mosque: Mosque; brand
 }
 
 function Lobby(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const hero = heroOf(ctx);
+  const arc = arcOf(ctx);
   const current = nowAndNext(state).current;
   const announcement = shows(ctx, 'lobby.note') ? mosque.announcement?.trim() : undefined;
   return (
@@ -218,20 +242,28 @@ function Lobby(ctx: Ctx) {
         <View style={s.side}>
           <Card style={s.nx}>
             <Label icon={hero.icon} text={hero.label} brand={brand} />
-            <T style={[s.lobbyName, { color: brand.b }]} lines={1}>
-              {hero.name}
-            </T>
-            {hero.pill ? <Pill text={hero.pill} brand={brand} textStyle={s.smallPill} iconSize={36} /> : null}
+            {arc ? (
+              <View style={s.lobbyArc}>
+                <Arc countdown={arc} name={hero.name} radius={230} brand={brand} />
+              </View>
+            ) : (
+              <>
+                <T style={[s.lobbyName, { color: brand.name }]} lines={1}>
+                  {hero.name}
+                </T>
+                {hero.pill ? <Pill text={hero.pill} brand={brand} textStyle={s.smallPill} iconSize={36} /> : null}
+              </>
+            )}
           </Card>
           {shows(ctx, 'lobby.times') ? (
             <Card style={s.mini}>
               {prayersOf(state.today).map((prayer) => {
                 const on = prayer.name === current?.name;
                 return (
-                  <View key={prayer.name} style={[s.mr, on && { backgroundColor: brand.s }]}>
-                    <Glyph name={PRAYER_GLYPH[prayer.name]} size={38} color={on ? brand.b : ink.muted} />
-                    <T style={[s.mrText, on && { fontWeight: '800', color: brand.d }]}>{prayer.label}</T>
-                    <T style={[s.mrText, s.mrTime, on && { color: brand.d }]}>{clockOf(shown(prayer))}</T>
+                  <View key={prayer.name} style={[s.mr, on && { backgroundColor: brand.soft }, isDone(prayer, now, current?.name) && kit.done]}>
+                    <Glyph name={PRAYER_GLYPH[prayer.name]} size={38} color={on ? brand.name : ink.muted} />
+                    <T style={[s.mrText, on && { fontWeight: '800', color: brand.onSoft }]}>{prayer.label}</T>
+                    <T style={[s.mrText, s.mrTime, on && { color: brand.onSoft }]}>{clockOf(shown(prayer))}</T>
                   </View>
                 );
               })}
@@ -260,7 +292,7 @@ function stripOf(ctx: Ctx, jumuah = false): StripItem[] {
   return prayersOf(ctx.state.today).map((prayer) => {
     if (jumuah && prayer.name === 'duhr') {
       const first = ctx.state.jummah[0];
-      return { key: 'jumuah', icon: 'mosque', label: 'Jumuah', time: clockOf(first ?? shown(prayer)), current: true };
+      return { key: 'jumuah', icon: 'mosque', label: 'Jumuah', time: clockOf(first ?? shown(prayer)), current: true, done: false };
     }
     return {
       key: prayer.name,
@@ -268,11 +300,13 @@ function stripOf(ctx: Ctx, jumuah = false): StripItem[] {
       label: prayer.label,
       time: clockOf(shown(prayer)),
       current: !jumuah && prayer.name === current?.name,
+      done: isDone(prayer, ctx.now, current?.name),
     };
   });
 }
 
 function Plakat(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, mosque } = ctx;
   const vipps = shows(ctx, 'plakat.vipps') ? vippsOf(mosque) : { number: null, url: null };
   const announcement = shows(ctx, 'plakat.note') ? mosque.announcement?.trim() : undefined;
@@ -322,6 +356,7 @@ function Plakat(ctx: Ctx) {
 }
 
 function AppPoster(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, mosque } = ctx;
   return (
     <View style={s.full}>
@@ -361,28 +396,38 @@ function AppPoster(ctx: Ctx) {
 }
 
 function Rad(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const hero = heroOf(ctx);
+  const arc = arcOf(ctx);
   const current = nowAndNext(state).current;
   const hijri = hijriOf(state.today);
   return (
     <Root pattern={ctx.texture ? <Pattern id="ra" color={ink.mark} opacity={0.45} size={120} /> : null}>
       <Header brand={brand} name={mosque.name} line={ctx.hall} />
       <View style={s.top2}>
-        <View style={s.artBg} pointerEvents="none">
-          <Art kind={ctx.art} width={690} color={brand.t} />
+        <View style={[s.artBg, arc && s.artBgArc]} pointerEvents="none">
+          <Art kind={ctx.art} width={690} color={brand.art} />
         </View>
         <View style={s.radText}>
           <Label icon={hero.icon} text={hero.label} brand={brand} />
-          <T style={[s.radName, { color: brand.b }]} lines={1}>
-            {hero.name}
-          </T>
-          {hero.pill ? <Pill text={hero.pill} brand={brand} /> : null}
+          {arc ? (
+            <View style={s.radArc}>
+              <Arc countdown={arc} name={hero.name} radius={280} brand={brand} />
+            </View>
+          ) : (
+            <>
+              <T style={[s.radName, { color: brand.name }]} lines={1}>
+                {hero.name}
+              </T>
+              {hero.pill ? <Pill text={hero.pill} brand={brand} /> : null}
+            </>
+          )}
         </View>
         <View style={s.big}>
           <T style={s.bigClock}>{clockOf(now)}</T>
           <T style={s.bigDate}>{dateOf(now)}</T>
-          {hijri ? <T style={[s.bigDate, s.bold, { color: brand.d }]}>{hijri}</T> : null}
+          {hijri ? <T style={[s.bigDate, s.bold, { color: brand.onSoft }]}>{hijri}</T> : null}
         </View>
       </View>
       <View style={s.cards}>
@@ -390,7 +435,7 @@ function Rad(ctx: Ctx) {
           const on = prayer.name === current?.name;
           const fg = on ? brand.s : ink.muted;
           return (
-            <View key={prayer.name} style={[s.pc, on && { backgroundColor: brand.b, borderColor: brand.b }]}>
+            <View key={prayer.name} style={[s.pc, on && { backgroundColor: brand.b, borderColor: brand.b }, isDone(prayer, now, current?.name) && kit.done]}>
               <Glyph name={PRAYER_GLYPH[prayer.name]} size={48} color={fg} />
               <T style={[s.pcLabel, { color: fg }]} lines={1}>
                 {prayer.label}
@@ -403,7 +448,7 @@ function Rad(ctx: Ctx) {
       </View>
       {shows(ctx, 'rad.timeline') ? (
         <Card style={s.radTl}>
-          <Timeline prayers={prayersOf(state.today)} now={now} brand={brand} />
+          <Timeline prayers={prayersOf(state.today)} now={now} current={current?.name ?? null} brand={brand} />
         </Card>
       ) : null}
     </Root>
@@ -411,6 +456,7 @@ function Rad(ctx: Ctx) {
 }
 
 function Iqamah(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const target =
     state.today.prayers.find((p) => p.iqamah && p.iqamah > now && p.azan <= now) ?? nowAndNext(state).current;
@@ -468,28 +514,29 @@ function Iqamah(ctx: Ctx) {
 }
 
 function Jumuah(ctx: Ctx) {
+  const { ink, s, kit, dark } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const sessions = state.jummah;
   const upcoming = sessions.find((time) => time > now) ?? null;
   const vipps = shows(ctx, 'jumuah.vipps') ? vippsOf(mosque) : { number: null, url: null };
   return (
-    <Root style={{ backgroundColor: brand.s }}>
+    <Root style={{ backgroundColor: dark ? ink.page : brand.s }}>
       <Header brand={brand} name={mosque.name} line={dateLine(ctx)} clock={clockOf(now)} />
       <View style={s.row}>
-        <Card style={[s.hero, { borderColor: brand.t }]}>
+        <Card style={[s.hero, { borderColor: brand.art }]}>
           <View style={s.jumuahArt} pointerEvents="none">
-            <Art kind="mosque" width={540} color={brand.t} />
+            <Art kind="mosque" width={540} color={brand.art} />
           </View>
           <Label icon="mosque" text="I dag" brand={brand} />
-          <T style={[s.jumuahName, { color: brand.b }]}>Jumuah</T>
+          <T style={[s.jumuahName, { color: brand.name }]}>Jumuah</T>
           <T style={s.mainLine}>{upcoming ? `Khutbah ${inText(now, upcoming)}` : 'Jumuah mubarak'}</T>
           <View style={s.ses}>
             {sessions.map((time, index) => {
               const on = time === (upcoming ?? sessions[sessions.length - 1]);
               return (
-                <View key={time.toISOString()} style={[s.se, on && { backgroundColor: brand.s, borderColor: brand.t }]}>
-                  <T style={[s.seLabel, on && { color: brand.d }]}>{`${index + 1}. Jumuah`}</T>
-                  <T style={[s.seTime, on && { color: brand.d }]}>{clockOf(time)}</T>
+                <View key={time.toISOString()} style={[s.se, on && { backgroundColor: brand.soft, borderColor: brand.art }, sessions[index + 1] <= now && kit.done]}>
+                  <T style={[s.seLabel, on && { color: brand.onSoft }]}>{`${index + 1}. Jumuah`}</T>
+                  <T style={[s.seTime, on && { color: brand.onSoft }]}>{clockOf(time)}</T>
                 </View>
               );
             })}
@@ -508,7 +555,7 @@ function Jumuah(ctx: Ctx) {
           </Card>
         ) : null}
       </View>
-      <Card style={[s.stripCard, { borderColor: brand.t }]}>
+      <Card style={[s.stripCard, { borderColor: brand.art }]}>
         <Strip items={stripOf(ctx, true)} brand={brand} />
       </Card>
     </Root>
@@ -520,6 +567,7 @@ function shiftDays(date: Date, days: number) {
 }
 
 function Ramadan(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const day = state.ramadanDay ?? 1;
   const fajr = find(state.today, 'fajr');
@@ -549,15 +597,15 @@ function Ramadan(ctx: Ctx) {
       <View style={s.row}>
         <Card style={[s.hero, s.goldBorder, s.center]}>
           <Label icon="star-and-crescent" text="Faste" brand={brand} iconColor={ink.gold600} />
-          <T style={[s.ramadanName, { color: brand.b }]} lines={2}>
+          <T style={[s.ramadanName, { color: brand.name }]} lines={2}>
             {iftar}
           </T>
           {maghrib ? <T style={s.ramadanSub}>{`Maghrib ${clockOf(maghrib.azan)}`}</T> : null}
         </Card>
         <Card style={[s.list, s.goldBorder]}>
           {rows.map((row) => (
-            <View key={row.key} style={[s.r, row.gold && { backgroundColor: ink.gold50 }]}>
-              <Glyph name={row.icon} size={52} color={row.gold ? ink.gold600 : brand.b} />
+            <View key={row.key} style={[s.r, row.gold && { backgroundColor: ink.gold50 }, !row.gold && row.time <= now && kit.done]}>
+              <Glyph name={row.icon} size={52} color={row.gold ? ink.gold600 : brand.name} />
               <View style={kit.grow}>
                 <T style={[s.rTitle, row.gold && { color: ink.gold800 }]}>{row.title}</T>
                 {row.sub ? <T style={[s.rSub, row.gold && { color: ink.gold700 }]}>{row.sub}</T> : null}
@@ -576,7 +624,7 @@ function Ramadan(ctx: Ctx) {
                 key={n}
                 style={[
                   s.seg,
-                  n < day && { backgroundColor: brand.b, borderColor: brand.b },
+                  n < day && { backgroundColor: brand.name, borderColor: brand.name },
                   n === day && { backgroundColor: ink.gold400, borderColor: ink.gold600 },
                 ]}
               />
@@ -596,6 +644,7 @@ function Ramadan(ctx: Ctx) {
 }
 
 function Taraweeh(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const start = taraweehStart(state.today);
   const isha = find(state.today, 'isha');
@@ -674,6 +723,7 @@ const DUA_NB =
   'Ære være Ham som eier riket og herredømmet. Ære være Ham som har makten, storheten, ærefrykten, kraften, høyheten og overmakten. Ære være Kongen, Den Levende, som verken sover eller dør. Høylovet og hellig er vår Herre, englenes og Åndens Herre. Å Allah, bevar oss fra Ilden. Du som verner, Du som verner, Du som verner.';
 
 function Dua(ctx: Ctx) {
+  const { ink, s, kit } = useScreen();
   const { brand, now, mosque } = ctx;
   const info = pauseInfo(ctx.pauses);
   const font = ARABIC[ctx.duaFont];
@@ -744,6 +794,7 @@ function Dua(ctx: Ctx) {
 }
 
 function Hvile(ctx: Ctx) {
+  const { ink, s } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const { current, next, nextIsTomorrow } = nowAndNext(state);
   const isha = current?.name === 'isha' ? current : find(state.today, 'isha');
@@ -758,7 +809,7 @@ function Hvile(ctx: Ctx) {
       <Header
         brand={brand}
         name={mosque.name}
-        line={dateLine(ctx, true)}
+        line={dateLine(ctx, ink.gold400)}
         dark
         logoStyle={s.hvileLogo}
         logoColor={ink.mist300}
@@ -805,13 +856,14 @@ function Hvile(ctx: Ctx) {
 }
 
 function Eid(ctx: Ctx) {
+  const { ink, s, kit, dark } = useScreen();
   const { brand, now, state, mosque } = ctx;
   const prayers = state.eidPrayers;
   const upcoming = prayers.find((time) => time > now) ?? null;
   const vipps = vippsOf(mosque);
   return (
     <Root
-      style={{ backgroundColor: ink.gold50 }}
+      style={{ backgroundColor: ink.goldPage }}
       pattern={ctx.texture ? <Pattern id="ep" color={ink.gold100} opacity={1} size={120} /> : null}
     >
       <Header
@@ -824,14 +876,14 @@ function Eid(ctx: Ctx) {
       <View style={s.row}>
         <View style={[kit.grow, s.center]}>
           <Label icon="star-and-crescent" text="Eid mubarak" brand={brand} color={ink.gold700} iconColor={ink.gold600} size={40} iconSize={52} />
-          <T style={[s.eidName, { color: brand.b }]} lines={2}>
+          <T style={[s.eidName, { color: brand.name }]} lines={2}>
             {upcoming ? `Eid-bønn ${inText(now, upcoming)}` : 'Eid mubarak'}
           </T>
           <View style={s.eidSes}>
             {prayers.map((time, index) => {
               const on = time === upcoming;
               return (
-                <View key={time.toISOString()} style={[s.eidSe, on && { backgroundColor: brand.b, borderColor: brand.b }]}>
+                <View key={time.toISOString()} style={[s.eidSe, on && { backgroundColor: brand.b, borderColor: brand.b }, prayers[index + 1] <= now && kit.done]}>
                   <T style={[s.eidSeLabel, on && { color: brand.t }]}>{`${index + 1}. Eid-bønn`}</T>
                   <T style={[s.eidSeTime, on && s.white]}>{clockOf(time)}</T>
                 </View>
@@ -844,7 +896,7 @@ function Eid(ctx: Ctx) {
             <Glyph name="heart" size={64} color={ink.gold600} />
             <T style={s.fh}>Fitrah før bønnen</T>
             <T style={s.fs}>Merk betalingen med «fitrah».</T>
-            <VippsBox mosque={mosque} brand={brand} size={180} label="Vipps" style={[s.autoTop, s.fv]} />
+            <VippsBox mosque={mosque} brand={brand} size={180} label="Vipps" style={[s.autoTop, !dark && s.fv]} />
           </View>
         ) : null}
       </View>
@@ -890,7 +942,7 @@ export const SCREEN_NAMES: Record<ScreenId, string> = {
   app: 'Last ned appen',
 };
 
-const s = StyleSheet.create({
+const makeStyles = (ink: Ink) => StyleSheet.create({
   tv: {
     width: '100%',
     height: '100%',
@@ -913,6 +965,7 @@ const s = StyleSheet.create({
   hero: { flex: 1, overflow: 'hidden', paddingVertical: 52, paddingHorizontal: 60 },
   mainName: { fontSize: 230, fontWeight: '800', letterSpacing: -8, lineHeight: 240, marginTop: 28, marginBottom: 12 },
   mainLine: { fontSize: 52, fontWeight: '600', color: ink.body },
+  mainArc: { alignItems: 'center', marginTop: -16 },
   rowsCard: { width: 700, padding: 20, justifyContent: 'center' },
   bottom: { flexDirection: 'row', gap: 32 },
   tlCard: { flex: 1, minWidth: 760, paddingTop: 20, paddingHorizontal: 56, paddingBottom: 4 },
@@ -931,11 +984,12 @@ const s = StyleSheet.create({
   },
   annTitle: { fontSize: 28, fontWeight: '700', color: ink.gold800, lineHeight: 36 },
   annSub: { fontSize: 26, color: ink.gold700, marginTop: 6 },
-  appBox: { flexDirection: 'row', alignItems: 'center', gap: 24, backgroundColor: ink.white, borderRadius: 32, paddingVertical: 20, paddingLeft: 20, paddingRight: 36 },
+  appBox: { flexDirection: 'row', alignItems: 'center', gap: 24, backgroundColor: ink.card, borderRadius: 32, paddingVertical: 20, paddingLeft: 20, paddingRight: 36 },
   appBoxText: { fontSize: 30, fontWeight: '700', lineHeight: 38, color: ink.text },
   side: { width: 600, gap: 24 },
   nx: { paddingVertical: 36, paddingHorizontal: 40 },
   lobbyName: { fontSize: 132, fontWeight: '800', letterSpacing: -5, lineHeight: 140, marginTop: 14, marginBottom: 22 },
+  lobbyArc: { alignItems: 'center', marginTop: -4 },
   smallPill: { fontSize: 32 },
   mini: { flex: 1, padding: 16, justifyContent: 'space-around' },
   mr: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingHorizontal: 24, height: 76, borderRadius: 22 },
@@ -965,7 +1019,7 @@ const s = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 36,
   },
-  vpLabel: { fontSize: 24, color: ink.muted, fontWeight: '600' },
+  vpLabel: { fontSize: 24, color: ink.onWhiteMuted, fontWeight: '600' },
   vpNumber: { fontSize: 60, fontWeight: '800' },
   po: { flex: 1, overflow: 'hidden', paddingVertical: 72, paddingHorizontal: 96, flexDirection: 'row', gap: 72 },
   poPattern: { position: 'absolute', top: 0, right: 0, width: 820, height: '100%' },
@@ -979,11 +1033,11 @@ const s = StyleSheet.create({
   pt1: { fontSize: 136, fontWeight: '800', lineHeight: 134, letterSpacing: -4.8, color: ink.white, marginTop: 20, marginBottom: 28 },
   plSub: { fontSize: 40, lineHeight: 54, maxWidth: 900 },
   qb: { alignSelf: 'center', width: 520, backgroundColor: ink.white, borderRadius: 40, padding: 48, alignItems: 'center', gap: 16 },
-  qbTitle: { fontSize: 48, fontWeight: '800' },
+  qbTitle: { fontSize: 48, fontWeight: '800', color: ink.onWhite },
   qbNumber: { fontSize: 76, fontWeight: '800' },
   bar: {
     height: 150,
-    backgroundColor: ink.white,
+    backgroundColor: ink.card,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 64,
@@ -996,13 +1050,15 @@ const s = StyleSheet.create({
   artBg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', paddingLeft: 120 },
   radText: { flex: 1 },
   radName: { fontSize: 210, fontWeight: '800', letterSpacing: -8.4, lineHeight: 200, marginTop: 16, marginBottom: 28 },
+  radArc: { alignSelf: 'flex-start', marginLeft: 20, marginTop: 8 },
+  artBgArc: { paddingLeft: 420 },
   big: { width: 720, alignItems: 'flex-end' },
   bigClock: { fontSize: 220, fontWeight: '200', letterSpacing: -8.8, lineHeight: 230 },
   bigDate: { fontSize: 32, color: ink.muted, marginTop: 4, textAlign: 'right' },
   cards: { flexDirection: 'row', gap: 20 },
   pc: {
     flex: 1,
-    backgroundColor: ink.white,
+    backgroundColor: ink.card,
     borderWidth: 2,
     borderColor: ink.line,
     borderRadius: 28,
@@ -1036,7 +1092,7 @@ const s = StyleSheet.create({
   giveSub: { fontSize: 28 },
   giveNumber: { fontSize: 76, fontWeight: '800', color: ink.white },
   stripCard: { padding: 16 },
-  ramadanTv: { backgroundColor: ink.gold50, gap: 28 },
+  ramadanTv: { backgroundColor: ink.goldPage, gap: 28 },
   goldBorder: { borderColor: ink.gold100 },
   ramadanName: { fontSize: 160, fontWeight: '800', letterSpacing: -6.4, lineHeight: 160, marginTop: 20, marginBottom: 24 },
   ramadanSub: { fontSize: 40, fontWeight: '600', color: ink.body },
@@ -1047,7 +1103,7 @@ const s = StyleSheet.create({
   rTime: { fontSize: 64, fontWeight: '800', letterSpacing: -1.3 },
   prog: { gap: 14 },
   segs: { flexDirection: 'row', gap: 8 },
-  seg: { flex: 1, height: 20, borderRadius: 10, backgroundColor: ink.white, borderWidth: 2, borderColor: ink.gold100 },
+  seg: { flex: 1, height: 20, borderRadius: 10, backgroundColor: ink.card, borderWidth: 2, borderColor: ink.gold100 },
   progLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   progText: { fontSize: 28, color: ink.gold700 },
   ramadanAnn: { fontSize: 30, color: ink.body },
@@ -1128,13 +1184,21 @@ const s = StyleSheet.create({
   hrTime: { fontSize: 40, fontWeight: '700', minWidth: 110, textAlign: 'right', color: ink.mist100 },
   eidName: { fontSize: 180, fontWeight: '800', lineHeight: 176, letterSpacing: -7.2, marginTop: 20, marginBottom: 44 },
   eidSes: { flexDirection: 'row', gap: 24 },
-  eidSe: { flex: 1, backgroundColor: ink.white, borderWidth: 2, borderColor: ink.gold100, borderRadius: 28, paddingVertical: 28, paddingHorizontal: 32 },
+  eidSe: { flex: 1, backgroundColor: ink.card, borderWidth: 2, borderColor: ink.gold100, borderRadius: 28, paddingVertical: 28, paddingHorizontal: 32 },
   eidSeLabel: { fontSize: 26, color: ink.gold700, fontWeight: '600' },
   eidSeTime: { fontSize: 76, fontWeight: '800', letterSpacing: -1.5 },
-  fit: { width: 600, backgroundColor: ink.white, borderWidth: 2, borderColor: ink.gold100, borderRadius: 36, padding: 48, gap: 20 },
+  fit: { width: 600, backgroundColor: ink.card, borderWidth: 2, borderColor: ink.gold100, borderRadius: 36, padding: 48, gap: 20 },
   fh: { fontSize: 48, fontWeight: '800' },
   fs: { fontSize: 30, color: ink.gold700, lineHeight: 42 },
   fv: { paddingLeft: 0, paddingVertical: 0 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   footText: { fontSize: 30, color: ink.gold700, flexShrink: 1 },
 });
+
+const LIGHT = { dark: false, ink: lightInk as Ink, s: makeStyles(lightInk) };
+const DARK = { dark: true, ink: darkInk, s: makeStyles(darkInk) };
+
+function useScreen() {
+  const kit = useKit().styles;
+  return { ...(useContext(DarkMode) ? DARK : LIGHT), kit };
+}

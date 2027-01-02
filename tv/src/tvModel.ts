@@ -255,6 +255,41 @@ export function nowAndNext(state: TvState): NowNext {
   return { current, next: tomorrowFajr, nextIsTomorrow: true };
 }
 
+export function isDone(entry: TvPrayer, now: Date, current: string | null | undefined): boolean {
+  return entry.azan.getTime() <= now.getTime() && entry.name !== current;
+}
+
+export function isDark(state: TvState): boolean {
+  const now = state.now.getTime();
+  const sunrise = prayer(state.today, 'fajr_endtime');
+  const maghrib = prayer(state.today, 'maghrib');
+  return (sunrise != null && now < sunrise.azan.getTime()) || (maghrib != null && now >= maghrib.azan.getTime());
+}
+
+export const COUNTDOWNS = ['text', 'arc'] as const;
+export type CountdownStyle = (typeof COUNTDOWNS)[number];
+
+export type Countdown = { label: string; target: Date; left: string; progress: number };
+
+export function countdownOf(state: TvState): Countdown | null {
+  const { current, next } = nowAndNext(state);
+  const now = state.now.getTime();
+  const waiting = current?.iqamah && current.iqamah.getTime() > now ? current.iqamah : null;
+  const target = waiting ?? next?.azan;
+  if (!target) return null;
+  const from = (current ?? prayer(state.today, 'fajr_endtime'))?.azan.getTime() ?? now;
+  const span = target.getTime() - from;
+  const seconds = Math.max(0, Math.ceil((target.getTime() - now) / 1000));
+  const two = (value: number) => String(value).padStart(2, '0');
+  const clock = `${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
+  return {
+    label: waiting ? 'Iqamah om' : current ? `${next?.label} om` : 'Azan om',
+    target,
+    left: seconds >= 3600 ? `${two(Math.floor(seconds / 3600))}:${clock}` : clock,
+    progress: span > 0 ? Math.min(1, Math.max(0, (now - from) / span)) : 0,
+  };
+}
+
 export type TaraweehPause = { pause: number; rakat: number; total: number };
 
 export const TARAWEEH_RAKAT = 20;

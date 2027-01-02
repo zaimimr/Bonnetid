@@ -5,7 +5,7 @@ export const REMOTE_URL = 'https://bonnetid-tv.zaim-imran.workers.dev';
 const POLL_MS = 10_000;
 const SAVE_DELAY_MS = 3_000;
 const TOAST_MS = 6_000;
-const SYNCED = ['orgNr', 'configured', 'rotation', 'seconds', 'iqamahLead', 'hide', 'dim', 'brand', 'art', 'duaFont', 'translation', 'texture', 'hall', 'fixed', 'fixedText', 'fixedHide'] as const;
+const SYNCED = ['orgNr', 'configured', 'rotation', 'seconds', 'iqamahLead', 'hide', 'dim', 'night', 'countdown', 'brand', 'art', 'duaFont', 'translation', 'texture', 'hall', 'fixed', 'fixedText', 'fixedHide'] as const;
 
 type Synced = Pick<TvSettings, (typeof SYNCED)[number]>;
 type Remote = { config: Partial<Synced> | null; source: 'tv' | 'phone'; updated: number };

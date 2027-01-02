@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { BRAND_OPTIONS } from './theme';
-import type { BaseScreen, FixedPosition, Rotation, ScreenId } from './tvModel';
+import type { BaseScreen, CountdownStyle, FixedPosition, Rotation, ScreenId } from './tvModel';
 
 export const ART_OPTIONS = ['mosque', 'kaaba', 'lantern', 'moon', 'none'] as const;
 export type ArtChoice = (typeof ART_OPTIONS)[number];
@@ -40,6 +40,8 @@ export type TvSettings = {
   iqamahLead: number;
   hide: HideKey[];
   dim: boolean;
+  night: boolean;
+  countdown: CountdownStyle;
   brand: string;
   art: ArtChoice;
   duaFont: DuaFont;
@@ -66,6 +68,8 @@ export const useTvSettings = create<TvSettings>()(
       iqamahLead: 10,
       hide: [],
       dim: false,
+      night: true,
+      countdown: 'text',
       brand: BRAND_OPTIONS[0],
       art: 'mosque',
       duaFont: 'Amiri',
@@ -110,6 +114,7 @@ export function screenOptionsOf(settings: TvSettings) {
     hide: settings.hide,
     iqamahLead: settings.iqamahLead,
     dim: settings.dim,
+    countdown: settings.countdown,
   };
 }
 

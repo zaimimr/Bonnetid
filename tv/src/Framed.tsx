@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Mosque } from '@/api/types';
-import { Glyph, Qr, T } from './kit';
+import { DarkMode, Glyph, Qr, T } from './kit';
 import { SCREENS, vippsOf } from './screens';
 import { screenOptionsOf, useTvSettings } from './settings';
 import { brandColors, ink, type Brand } from './theme';
-import { FIXED_BOTTOM_HEIGHT, FIXED_SIDE_WIDTH, fixedFieldOf, fixedLayout, type FixedField, type ScreenId, type TvState } from './tvModel';
+import { FIXED_BOTTOM_HEIGHT, FIXED_SIDE_WIDTH, fixedFieldOf, fixedLayout, isDark, type FixedField, type ScreenId, type TvState } from './tvModel';
 
 const DARK_SCREENS: ScreenId[] = ['taraweeh', 'dua', 'hvile'];
 
@@ -46,9 +46,11 @@ function Field({ field, brand, dark, dim }: { field: FixedField; brand: Brand; d
   );
 }
 
-export function Framed({ screen, now, mosque, state, pauses }: { screen: ScreenId; now: Date; mosque: Mosque; state: TvState; pauses: number }) {
+export function Framed({ screen, now, mosque, state, pauses, night }: { screen: ScreenId; now: Date; mosque: Mosque; state: TvState; pauses: number; night?: boolean }) {
   const settings = useTvSettings();
-  const brand = useMemo(() => brandColors(settings.brand), [settings.brand]);
+  const resting = DARK_SCREENS.includes(screen);
+  const dark = !resting && (night ?? (settings.night && isDark(state)));
+  const brand = useMemo(() => brandColors(settings.brand, dark), [settings.brand, dark]);
   const field = fixedFieldOf(screen, settings, vippsOf(mosque));
   const layout = field ? fixedLayout(field.position) : { width: 1920, height: 1080, scale: 1 };
   const Screen = SCREENS[screen];
@@ -56,17 +58,19 @@ export function Framed({ screen, now, mosque, state, pauses }: { screen: ScreenI
     <View style={[s.stage, field?.position === 'side' && s.row]}>
       <View style={{ width: layout.width * layout.scale, height: layout.height * layout.scale, overflow: 'hidden' }}>
         <View style={{ width: layout.width, height: layout.height, transform: [{ scale: layout.scale }], transformOrigin: 'top left' }}>
-          <Screen
-            now={now}
-            mosque={field?.vipps ? { ...mosque, vipps_number: null, vipps_url: null } : mosque}
-            state={state}
-            brand={brand}
-            {...screenOptionsOf(settings)}
-            pauses={pauses}
-          />
+          <DarkMode.Provider value={dark}>
+            <Screen
+              now={now}
+              mosque={field?.vipps ? { ...mosque, vipps_number: null, vipps_url: null } : mosque}
+              state={state}
+              brand={brand}
+              {...screenOptionsOf(settings)}
+              pauses={pauses}
+            />
+          </DarkMode.Provider>
         </View>
       </View>
-      {field ? <Field field={field} brand={brand} dark={DARK_SCREENS.includes(screen)} dim={settings.dim && screen === 'hvile'} /> : null}
+      {field ? <Field field={field} brand={brand} dark={resting || dark} dim={settings.dim && screen === 'hvile'} /> : null}
     </View>
   );
 }

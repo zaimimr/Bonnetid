@@ -6,15 +6,15 @@ const INK = {
   card: '#FFFFFF',
   line: '#DDE4E0',
   track: '#E4EAE7',
-  mark: '#C3CEC8',
+  mark: 'var(--tv-mark)',
   text: '#182420',
   body: '#3E4C46',
-  muted: '#5F6E67',
+  muted: 'var(--tv-muted)',
   white: '#FFFFFF',
   gold50: '#FAF3DE',
   gold100: '#F3E6BD',
   gold400: '#D9B84F',
-  gold600: '#8F7112',
+  gold600: 'var(--tv-gold600)',
   gold700: '#6E570D',
   gold800: '#4F3F0A',
   night950: '#0F1714',
@@ -40,8 +40,12 @@ function mix(hex, weight, to) {
   );
 }
 
-function brandColors(hex) {
-  return { b: hex, s: mix(hex, 0.9, 255), t: mix(hex, 0.8, 255), d: mix(hex, 0.3, 0), m: mix(hex, 0.45, 255) };
+function brandColors(hex, dark) {
+  const shades = { b: hex, s: mix(hex, 0.9, 255), t: mix(hex, 0.8, 255), d: mix(hex, 0.3, 0), m: mix(hex, 0.45, 255) };
+  const soft = mix(hex, 0.6, 0);
+  return dark
+    ? { ...shades, name: shades.m, soft, onSoft: shades.t, art: soft }
+    : { ...shades, name: hex, soft: shades.s, onSoft: shades.d, art: shades.t };
 }
 
 const ICON_PATHS = {
@@ -194,6 +198,12 @@ function durationShort(ms) {
   return hours > 0 ? `${hours}t ${total % 60}m` : `${total % 60}m`;
 }
 
+function leftOf(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const clock = `${pad2(Math.floor(seconds / 60) % 60)}:${pad2(seconds % 60)}`;
+  return seconds >= 3600 ? `${pad2(Math.floor(seconds / 3600))}:${clock}` : clock;
+}
+
 const inText = (now, target) => `om ${durationShort(target.getTime() - now.getTime())}`;
 
 function initialsOf(name) {
@@ -303,6 +313,29 @@ function nowAndNext(m) {
   return { current, next: find(m.tomorrow, 'fajr'), nextIsTomorrow: true };
 }
 
+const doneClass = (p, now, current) => (p.azan <= now && p.name !== current ? ' done' : '');
+
+function isDark(m) {
+  const sunrise = find(m.today, 'fajr_endtime');
+  const maghrib = find(m.today, 'maghrib');
+  return (sunrise != null && m.now < sunrise.azan) || (maghrib != null && m.now >= maghrib.azan);
+}
+
+function countdownOf(m) {
+  const { current, next } = nowAndNext(m);
+  const waiting = current?.iqamah && current.iqamah > m.now ? current.iqamah : null;
+  const target = waiting ?? next?.azan;
+  if (!target) return null;
+  const from = (current ?? find(m.today, 'fajr_endtime'))?.azan ?? m.now;
+  const span = target - from;
+  return {
+    label: waiting ? 'Iqamah om' : current ? `${next.label} om` : 'Azan om',
+    target,
+    left: leftOf(target - m.now),
+    progress: span > 0 ? Math.min(1, Math.max(0, (m.now - from) / span)) : 0,
+  };
+}
+
 function heroOf(m) {
   const { now } = m;
   const { current, next } = nowAndNext(m);
@@ -406,6 +439,9 @@ export function showPages(root) {
     const pages = JSON.parse(el.dataset.pages);
     el.textContent = pages[Math.floor(Date.now() / PAGE_MS) % pages.length];
   });
+  root.querySelectorAll('[data-left]').forEach((el) => {
+    el.textContent = leftOf(Number(el.dataset.left) - Date.now());
+  });
 }
 
 function paged(cls, { text, size, line, weight, spacing = 0, avail, lines, minScale = 1 }) {
@@ -501,35 +537,50 @@ function header(c, { line, clock, dark, logoStyle = '', logoColor, nameStyle = '
 }
 
 function label(icon, text, brand, { color, iconColor, size = 30, iconSize = 40 } = {}) {
-  return `<div class="lbl">${glyph(icon, iconSize, iconColor ?? brand.b)}${t('lbl-t', esc(text), `font-size:${size}px;${color ? `color:${color}` : ''}`)}</div>`;
+  return `<div class="lbl">${glyph(icon, iconSize, iconColor ?? brand.name)}${t('lbl-t', esc(text), `font-size:${size}px;${color ? `color:${color}` : ''}`)}</div>`;
 }
 
 function pill(text, brand, { cls = '', textStyle = '', iconSize = 44 } = {}) {
-  return `<div class="pill ${cls}" style="background:${brand.s}">${glyph('clock', iconSize, brand.d)}${t('pill-t', esc(text), `color:${brand.d};${textStyle}`)}</div>`;
+  return `<div class="pill ${cls}" style="background:${brand.soft}">${glyph('clock', iconSize, brand.onSoft)}${t('pill-t', esc(text), `color:${brand.onSoft};${textStyle}`)}</div>`;
+}
+
+function arcHtml(countdown, name, radius, brand) {
+  const unit = radius / 400;
+  const knob = 30 * unit;
+  const edge = knob + 2;
+  const width = 2 * (radius + edge);
+  const height = radius + 2 * edge;
+  const mid = radius + edge;
+  const point = (share) => [mid - radius * Math.cos(Math.PI * share), mid - radius * Math.sin(Math.PI * share)];
+  const line = (share, color) =>
+    `<path d="M${point(0).join(' ')}A${radius} ${radius} 0 0 1 ${point(share).join(' ')}" fill="none" stroke="${color}" stroke-width="${30 * unit}" stroke-linecap="round"/>`;
+  const [x, y] = point(countdown.progress);
+  const text = (size, height) => `font-size:${size * unit}px;line-height:${height * unit}px`;
+  return `<div class="arc" style="width:${width}px;height:${height}px"><svg width="${width}" height="${height}">${line(1, 'var(--tv-track)')}${countdown.progress > 0.05 ? line(countdown.progress, brand.name) : ''}<circle cx="${x}" cy="${y}" r="${knob - 5 * unit}" fill="var(--tv-card)" stroke="${brand.name}" stroke-width="${10 * unit}"/></svg><div class="arc-text">${t('arc-name', esc(name), `${text(128, 140)};color:${brand.name}`)}${t('arc-label', esc(countdown.label), `${text(40, 48)};margin-top:${10 * unit}px`)}<p class="arc-clock" style="${text(104, 116)}" data-left="${countdown.target.getTime()}">${countdown.left}</p></div></div>`;
 }
 
 function dateLine(c, m, dark = false, withHijri = true) {
   const hijri = withHijri ? m.hijri : null;
-  return `${esc(dateOf(m.now))}${hijri ? ` · ${b(dark ? INK.gold400 : c.brand.d, esc(hijri))}` : ''}`;
+  return `${esc(dateOf(m.now))}${hijri ? ` · ${b(dark ? INK.gold400 : c.brand.onSoft, esc(hijri))}` : ''}`;
 }
 
 function hijriFirst(m, color, rest) {
   return m.hijri ? `${b(color, esc(m.hijri))} · ${esc(rest)}` : esc(rest);
 }
 
-function prayerRows(prayers, current, brand) {
+function prayerRows(prayers, now, current, brand) {
   const head = `<div class="ph">${t('ph-t grow', 'Bønn')}${t('ph-t col', 'Azan')}${t('ph-t col', 'Iqamah')}</div>`;
   const rows = prayers
     .map((p) => {
       const on = p.name === current;
-      const onText = on ? `color:${brand.d}` : '';
-      return `<div class="pr"${on ? ` style="background:${brand.s}"` : ''}><div class="grow pr-name">${glyph(PRAYER_GLYPH[p.name], 40, on ? brand.b : INK.muted)}${t('pr-t', p.label, on ? `font-weight:800;color:${brand.d}` : '')}</div>${t('pr-t col pr-muted', clockOf(p.azan), onText)}${t('pr-t col pr-bold', clockOf(p.iqamah), onText)}</div>`;
+      const onText = on ? `color:${brand.onSoft}` : '';
+      return `<div class="pr${doneClass(p, now, current)}"${on ? ` style="background:${brand.soft}"` : ''}><div class="grow pr-name">${glyph(PRAYER_GLYPH[p.name], 40, on ? brand.name : INK.muted)}${t('pr-t', p.label, on ? `font-weight:800;color:${brand.onSoft}` : '')}</div>${t('pr-t col pr-muted', clockOf(p.azan), onText)}${t('pr-t col pr-bold', clockOf(p.iqamah), onText)}</div>`;
     })
     .join('');
   return `<div>${head}${rows}</div>`;
 }
 
-function timeline(prayers, now, brand, width) {
+function timeline(prayers, now, current, brand, width) {
   const first = prayers[0]?.azan.getTime() ?? now.getTime();
   const last = prayers[prayers.length - 1]?.azan.getTime() ?? now.getTime();
   const lo = first - 65 * MINUTE;
@@ -541,17 +592,17 @@ function timeline(prayers, now, brand, width) {
     .map((p, i) => {
       const x = at(p.azan.getTime());
       const passed = x <= nowX;
-      return `<div class="tlm" style="left:calc(${x}% - 12px);${passed ? `border-color:${brand.b};background:${brand.b}` : ''}"></div><div class="tlx" style="left:calc(${labels[i]}% - 110px)">${t('tlx-t', p.label)}${t('tlx-time', clockOf(p.azan))}</div>`;
+      return `<div class="tlm" style="left:calc(${x}% - 12px);${passed ? `border-color:${brand.name};background:${brand.name}` : ''}"></div><div class="tlx${doneClass(p, now, current)}" style="left:calc(${labels[i]}% - 110px)">${t('tlx-t', p.label)}${t('tlx-time', clockOf(p.azan))}</div>`;
     })
     .join('');
-  return `<div class="tl"><div class="tlt"><div class="tlf" style="width:${nowX}%;background:${brand.b}"></div></div>${marks}<div class="tln" style="left:calc(${nowX}% - 24px);border-color:${brand.b}"></div></div>`;
+  return `<div class="tl"><div class="tlt"><div class="tlf" style="width:${nowX}%;background:${brand.name}"></div></div>${marks}<div class="tln" style="left:calc(${nowX}% - 24px);border-color:${brand.name}"></div></div>`;
 }
 
 function strip(items, brand) {
   return `<div class="strip">${items
     .map(
       (item) =>
-        `<div class="strip-cell"${item.current ? ` style="background:${brand.s}"` : ''}>${glyph(item.icon, 44, item.current ? brand.b : INK.muted)}<div>${t('strip-l', item.label, item.current ? `color:${brand.d}` : '')}${t('strip-time', item.time, item.current ? `color:${brand.d}` : '')}</div></div>`,
+        `<div class="strip-cell${item.done}"${item.current ? ` style="background:${brand.soft}"` : ''}>${glyph(item.icon, 44, item.current ? brand.name : INK.muted)}<div>${t('strip-l', item.label, item.current ? `color:${brand.onSoft}` : '')}${t('strip-time', item.time, item.current ? `color:${brand.onSoft}` : '')}</div></div>`,
     )
     .join('')}</div>`;
 }
@@ -561,9 +612,9 @@ function stripOf(m, jumuah = false) {
   return prayersOf(m.today).map((p) => {
     if (jumuah && p.name === 'duhr') {
       const first = m.jumuahTimes?.[0];
-      return { icon: 'mosque', label: 'Jumuah', time: clockOf(first ?? shown(p)), current: true };
+      return { icon: 'mosque', label: 'Jumuah', time: clockOf(first ?? shown(p)), current: true, done: '' };
     }
-    return { icon: PRAYER_GLYPH[p.name], label: p.label, time: clockOf(shown(p)), current: !jumuah && p.name === current?.name };
+    return { icon: PRAYER_GLYPH[p.name], label: p.label, time: clockOf(shown(p)), current: !jumuah && p.name === current?.name, done: doneClass(p, m.now, current?.name) };
   });
 }
 
@@ -580,6 +631,7 @@ function renderMain(c) {
   const m = buildModel(c, c.now);
   const brand = c.brand;
   const hero = heroOf(m);
+  const arc = c.arc ? countdownOf(m) : null;
   const current = nowAndNext(m).current;
   const note = !c.shows('main.note')
     ? null
@@ -590,12 +642,12 @@ function renderMain(c) {
         : null;
   const showTimeline = c.shows('main.timeline');
   const prayers = c.shows('main.fajrEnd') ? m.today.prayers : withoutFajrEnd(m.today.prayers);
-  const heroCard = `<div class="card hero">${label(hero.icon, hero.label, brand)}${t('main-name', esc(hero.name), `color:${brand.b}`)}${t('main-line', esc(hero.line))}${hero.pill ? pill(hero.pill, brand, { cls: 'auto-top' }) : ''}</div>`;
-  const rows = `<div class="card rows-card">${prayerRows(prayers, current?.name ?? null, brand)}</div>`;
+  const heroCard = `<div class="card hero">${label(hero.icon, hero.label, brand)}${arc ? `<div class="main-arc">${arcHtml(arc, hero.name, 360, brand)}${t('main-line', esc(hero.line))}</div>` : `${t('main-name', esc(hero.name), `color:${brand.name}`)}${t('main-line', esc(hero.line))}${hero.pill ? pill(hero.pill, brand, { cls: 'auto-top' }) : ''}`}</div>`;
+  const rows = `<div class="card rows-card">${prayerRows(prayers, m.now, current?.name ?? null, brand)}</div>`;
   const showApp = c.shows('main.app');
   const free = c.width - 160 - (showApp ? 370 + 32 : 0);
   const annWidth = showTimeline ? Math.min(600, free - 32 - 760) : free;
-  const tl = showTimeline ? `<div class="card tl-card">${timeline(prayersOf(m.today), m.now, brand, free - 116 - (note ? annWidth + 32 : 0))}</div>` : '';
+  const tl = showTimeline ? `<div class="card tl-card">${timeline(prayersOf(m.today), m.now, current?.name ?? null, brand, free - 116 - (note ? annWidth + 32 : 0))}</div>` : '';
   const annAvail = annWidth - 76 - 60 - 24;
   const ann = note
     ? `<div class="ann${showTimeline ? '' : ' grow'}">${glyph('megaphone', 60, INK.gold600)}<div class="ann-text">${paged('ann-title', { text: note.title, size: 28, line: 36, weight: 700, avail: annAvail, lines: 3 })}${note.sub ? t('ann-sub', esc(note.sub)) : ''}</div></div>`
@@ -613,14 +665,15 @@ function renderLobby(c) {
   const m = buildModel(c, c.now);
   const brand = c.brand;
   const hero = heroOf(m);
+  const arc = c.arc ? countdownOf(m) : null;
   const current = nowAndNext(m).current;
   const announcement = c.shows('lobby.note') ? c.announcement : null;
-  const nx = `<div class="card nx">${label(hero.icon, hero.label, brand)}${t('lobby-name', esc(hero.name), `color:${brand.b};${fitted({ text: hero.name, size: 132, line: 140, weight: 800, spacing: -5, avail: 516, lines: 1 })}`)}${hero.pill ? pill(hero.pill, brand, { textStyle: 'font-size:32px', iconSize: 36 }) : ''}</div>`;
+  const nx = `<div class="card nx">${label(hero.icon, hero.label, brand)}${arc ? `<div class="lobby-arc">${arcHtml(arc, hero.name, 230, brand)}</div>` : `${t('lobby-name', esc(hero.name), `color:${brand.name};${fitted({ text: hero.name, size: 132, line: 140, weight: 800, spacing: -5, avail: 516, lines: 1 })}`)}${hero.pill ? pill(hero.pill, brand, { textStyle: 'font-size:32px', iconSize: 36 }) : ''}`}</div>`;
   const mini = c.shows('lobby.times')
     ? `<div class="card mini">${prayersOf(m.today)
         .map((p) => {
           const on = p.name === current?.name;
-          return `<div class="mr"${on ? ` style="background:${brand.s}"` : ''}>${glyph(PRAYER_GLYPH[p.name], 38, on ? brand.b : INK.muted)}${t('mr-t', p.label, on ? `font-weight:800;color:${brand.d}` : '')}${t('mr-t mr-time', clockOf(shown(p)), on ? `color:${brand.d}` : '')}</div>`;
+          return `<div class="mr${doneClass(p, m.now, current?.name)}"${on ? ` style="background:${brand.soft}"` : ''}>${glyph(PRAYER_GLYPH[p.name], 38, on ? brand.name : INK.muted)}${t('mr-t', p.label, on ? `font-weight:800;color:${brand.onSoft}` : '')}${t('mr-t mr-time', clockOf(shown(p)), on ? `color:${brand.onSoft}` : '')}</div>`;
         })
         .join('')}</div>`
     : '';
@@ -662,17 +715,18 @@ function renderRad(c) {
   const m = buildModel(c, c.now);
   const brand = c.brand;
   const hero = heroOf(m);
+  const arc = c.arc ? countdownOf(m) : null;
   const current = nowAndNext(m).current;
-  const top = `<div class="top2"><div class="art-bg">${art(c.art, 690, brand.t)}</div><div class="rad-text">${label(hero.icon, hero.label, brand)}${t('rad-name', esc(hero.name), `color:${brand.b};${fitted({ text: hero.name, size: 210, line: 200, weight: 800, spacing: -8.4, avail: 992, lines: 1 })}`)}${hero.pill ? pill(hero.pill, brand) : ''}</div><div class="big">${t('big-clock', clockOf(m.now))}${t('big-date', esc(dateOf(m.now)))}${m.hijri ? t('big-date bold', esc(m.hijri), `color:${brand.d}`) : ''}</div></div>`;
+  const top = `<div class="top2"><div class="art-bg${arc ? ' art-bg-arc' : ''}">${art(c.art, 690, brand.art)}</div><div class="rad-text">${label(hero.icon, hero.label, brand)}${arc ? `<div class="rad-arc">${arcHtml(arc, hero.name, 280, brand)}</div>` : `${t('rad-name', esc(hero.name), `color:${brand.name};${fitted({ text: hero.name, size: 210, line: 200, weight: 800, spacing: -8.4, avail: 992, lines: 1 })}`)}${hero.pill ? pill(hero.pill, brand) : ''}`}</div><div class="big">${t('big-clock', clockOf(m.now))}${t('big-date', esc(dateOf(m.now)))}${m.hijri ? t('big-date bold', esc(m.hijri), `color:${brand.onSoft}`) : ''}</div></div>`;
   const list = c.shows('rad.fajrEnd') ? m.today.prayers : withoutFajrEnd(m.today.prayers);
   const cards = `<div class="cards">${list
     .map((p) => {
       const on = p.name === current?.name;
       const fg = on ? brand.s : INK.muted;
-      return `<div class="pc"${on ? ` style="background:${brand.b};border-color:${brand.b}"` : ''}>${glyph(PRAYER_GLYPH[p.name], 48, fg)}${t('pc-l', p.label, `color:${fg}`)}${t('pc-time', clockOf(shown(p)), on ? `color:${INK.white}` : '')}${t('pc-s', p.iqamah ? `Azan ${clockOf(p.azan)}` : '&nbsp;', `color:${fg}`)}</div>`;
+      return `<div class="pc${doneClass(p, m.now, current?.name)}"${on ? ` style="background:${brand.b};border-color:${brand.b}"` : ''}>${glyph(PRAYER_GLYPH[p.name], 48, fg)}${t('pc-l', p.label, `color:${fg}`)}${t('pc-time', clockOf(shown(p)), on ? `color:${INK.white}` : '')}${t('pc-s', p.iqamah ? `Azan ${clockOf(p.azan)}` : '&nbsp;', `color:${fg}`)}</div>`;
     })
     .join('')}</div>`;
-  const tl = c.shows('rad.timeline') ? `<div class="card rad-tl">${timeline(prayersOf(m.today), m.now, brand, c.width - 292)}</div>` : '';
+  const tl = c.shows('rad.timeline') ? `<div class="card rad-tl">${timeline(prayersOf(m.today), m.now, current?.name ?? null, brand, c.width - 292)}</div>` : '';
   return root('rad', `${header(c, { line: esc(c.hall) })}${top}${cards}${tl}`, {
     pat: c.texture ? pattern(INK.mark, 0.45, 120) : '',
   });
@@ -858,19 +912,26 @@ const RENDER = {
   hvile: renderHvile,
 };
 
-function contextOf(ctx) {
+const DARK = ['dua', 'hvile'];
+const DAYLIGHT = [...DARK, 'jumuah'];
+
+function contextOf(id, ctx) {
   const config = ctx?.config ?? {};
   const mosque = ctx?.mosque ?? {};
   const now = ctx?.now instanceof Date && !Number.isNaN(ctx.now.getTime()) ? ctx.now : new Date();
   const hide = Array.isArray(config.hide) ? config.hide : [];
+  const day = ctx?.day ?? null;
+  const dark = config.night !== false && !DAYLIGHT.includes(id) && isDark(buildModel({ now, day }, now));
   const brandHex = BRANDS.includes(config.brand) ? config.brand : BRANDS[0];
   return {
     now,
-    day: ctx?.day ?? null,
+    day,
     name: String(mosque.name ?? '').trim() || 'Moskeen',
     announcement: String(mosque.announcement ?? '').trim() || null,
     vipps: String(mosque.vippsNumber ?? '').trim() || null,
-    brand: brandColors(brandHex),
+    brand: brandColors(brandHex, dark),
+    dark,
+    arc: config.countdown === 'arc',
     texture: config.texture !== false,
     art: ART[config.art] || config.art === 'none' ? config.art : 'mosque',
     hall: String(config.hall ?? '').trim(),
@@ -882,8 +943,6 @@ function contextOf(ctx) {
     width: 1920,
   };
 }
-
-const DARK = ['dua', 'hvile'];
 
 function fixedFieldOf(id, config, mosque) {
   const number = String(mosque.vippsNumber ?? '').trim() || null;
@@ -905,13 +964,14 @@ function fixedHtml({ position, vipps, text }, c, dark, dim) {
 
 export function renderScreen(id, ctx) {
   const render = RENDER[id] ?? RENDER.main;
-  const c = contextOf(ctx);
+  const c = contextOf(id, ctx);
   const field = fixedFieldOf(id, ctx?.config ?? {}, ctx?.mosque ?? {});
-  if (!field) return render(c);
+  const shell = (html) => `<div class="tv-ink${c.dark ? ' night' : ''}">${html}</div>`;
+  if (!field) return shell(render(c));
   const side = field.position === 'side';
   const scale = side ? 1560 / 1920 : 930 / 1080;
   const width = side ? 1920 : Math.round(1920 / scale);
   const height = side ? Math.round(1080 / scale) : 1080;
   const screen = render({ ...c, width, vipps: field.vipps ? null : c.vipps });
-  return `<div class="framed ${field.position}"><div class="framed-screen"><div style="--w:${width}px;--h:${height}px;transform:scale(${scale});transform-origin:0 0">${screen}</div></div>${fixedHtml(field, c, DARK.includes(id), c.dim && id === 'hvile')}</div>`;
+  return shell(`<div class="framed ${field.position}"><div class="framed-screen"><div style="--w:${width}px;--h:${height}px;transform:scale(${scale});transform-origin:0 0">${screen}</div></div>${fixedHtml(field, c, c.dark || DARK.includes(id), c.dim && id === 'hvile')}</div>`);
 }
