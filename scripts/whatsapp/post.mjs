@@ -184,24 +184,75 @@ async function pair() {
   await sock.disconnect();
 }
 
+function trend(current, previous, suffix = '%') {
+  if (current === previous) return '';
+  const arrow = current > previous ? '📈' : '📉';
+  if (suffix === '%' && previous === 0) return ` ${arrow}`;
+  const change = suffix === '%' ? 100 * (current - previous) / previous : current - previous;
+  const formatted = change.toLocaleString('nb-NO', { maximumFractionDigits: 1, signDisplay: 'always' });
+  return ` ${arrow} ${formatted} ${suffix}`;
+}
+
 async function digest() {
-  const day = "toStartOfDay(now(), 'Europe/Oslo')";
-  const { results } = await posthog('query/', {
-    query: {
-      kind: 'HogQLQuery',
-      query: `select uniq(person_id), uniqIf(person_id, event = 'Application Installed'), uniqIf(person_id, event = 'old_app_upgrade'), countIf(event = '$exception'), uniqIf(person_id, event = '$exception'), formatDateTime(${day} - interval 1 day, '%d.%m') from events where timestamp >= ${day} - interval 1 day and timestamp < ${day}`,
-    },
-  });
-  const [active, installs, upgrades, errors, errorUsers, date] = results[0];
-  const unanswered = (await fetchTickets()).filter(awaitsReply).length;
+  const today = "toDate(now(), 'Europe/Oslo')";
+  const period = (timestamp) => `toDate(${timestamp}, 'Europe/Oslo') >= ${today} - 2 and toDate(${timestamp}, 'Europe/Oslo') < ${today}`;
+  const query = async (query) => (await posthog('query/', { query: { kind: 'HogQLQuery', query } })).results;
+  const [days, sessions, [[totalInstalls]], tickets, [[previousDate, date]]] = await Promise.all([
+    query(`select formatDateTime(timestamp, '%d.%m', 'Europe/Oslo'), uniq(person_id),
+      uniqIf(person_id, event = 'Application Opened'), uniqIf(person_id, event = 'Application Installed'),
+      uniqIf(person_id, event = 'old_app_upgrade'), uniqIf(person_id, event in ('Application Installed', 'old_app_upgrade')),
+      uniqIf(person_id, event = 'onboarding_completed'), uniqIf(person_id, event = 'Application Updated'),
+      countIf(event = '$exception'), uniqIf(person_id, event = '$exception')
+      from events where ${period('timestamp')} group by 1`),
+    query(`select formatDateTime($start_timestamp, '%d.%m', 'Europe/Oslo'), count(),
+      avg(dateDiff('second', $start_timestamp, $end_timestamp)),
+      median(dateDiff('second', $start_timestamp, $end_timestamp))
+      from sessions where ${period('$start_timestamp')} group by 1`),
+    query(`select count() from events where event = 'Application Installed' and toDate(timestamp, 'Europe/Oslo') < ${today}`),
+    fetchTickets(),
+    query(`select formatDateTime(${today} - 2, '%d.%m'), formatDateTime(${today} - 1, '%d.%m')`),
+  ]);
+  const [active, opened, installs, upgrades, combined, onboarding, updates, errors, errorUsers] =
+    days.find(([label]) => label === date)?.slice(1) ?? Array(9).fill(0);
+  const [previousActive, previousOpened, previousInstalls, previousUpgrades, previousCombined,
+    previousOnboarding, previousUpdates, previousErrors, previousErrorUsers] =
+    days.find(([label]) => label === previousDate)?.slice(1) ?? Array(9).fill(0);
+  const [sessionCount, average, median] = sessions.find(([label]) => label === date)?.slice(1) ?? [0, null, null];
+  const [previousSessions, previousAverage, previousMedian] =
+    sessions.find(([label]) => label === previousDate)?.slice(1) ?? [0, null, null];
+  const number = (value) => value.toLocaleString('nb-NO', { maximumFractionDigits: 1 });
+  const metric = (label, current, previous) => `${label}: ${number(current)}${trend(current, previous)}`;
+  const duration = (label, current, previous, suffix) => {
+    if (current === null) return `${label}: ingen økter`;
+    const seconds = Math.round(current);
+    const formatted = seconds >= 60 ? `${Math.floor(seconds / 60)} min ${seconds % 60} sek` : `${seconds} sek`;
+    return `${label}: ${formatted}${previous === null ? '' : trend(current, previous, suffix)}`;
+  };
+  const errorRate = active ? 100 * errorUsers / active : null;
+  const previousErrorRate = previousActive ? 100 * previousErrorUsers / previousActive : null;
   await send([
     [
       `*Bønnetid ${date}*`,
-      `Aktive brukere: ${active}`,
-      `Nye installasjoner: ${installs}`,
-      `Oppgradert fra gammel app: ${upgrades}`,
-      `Feil: ${errors} (${errorUsers} brukere)`,
-      `Ubesvarte henvendelser: ${unanswered}`,
+      `Endring fra ${previousDate}`,
+      '',
+      metric('Aktive brukere (unike)', active, previousActive),
+      metric('Åpnet appen (unike)', opened, previousOpened),
+      metric('Økter', sessionCount, previousSessions),
+      duration('Gjennomsnittlig øktlengde', average, previousAverage, '%'),
+      duration('Median øktlengde', median, previousMedian, 'sek'),
+      '',
+      metric('Nye installasjoner', installs, previousInstalls),
+      metric('Oppgradert fra gammel app', upgrades, previousUpgrades),
+      metric('Installert eller oppgradert (unike)', combined, previousCombined),
+      `Registrerte installasjoner totalt: ${number(totalInstalls)}`,
+      metric('Fullført oppsett', onboarding, previousOnboarding),
+      metric('Appoppdateringer', updates, previousUpdates),
+      '',
+      metric('Registrerte feil', errors, previousErrors),
+      metric('Brukere med feil (unike)', errorUsers, previousErrorUsers),
+      errorRate === null ? 'Andel med feil: ingen aktive brukere' :
+        `Andel med feil: ${number(errorRate)} %${previousErrorRate === null ? '' : trend(errorRate, previousErrorRate, 'prosentpoeng')}`,
+      `Ubesvarte henvendelser: ${number(tickets.filter(awaitsReply).length)}`,
     ].join('\n'),
   ]);
 }
