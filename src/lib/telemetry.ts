@@ -24,6 +24,7 @@ export const posthog = new AppPostHog(analyticsActive ? POSTHOG_KEY : 'phc_disab
   host: POSTHOG_HOST,
   disabled: !analyticsActive,
   captureAppLifecycleEvents: true,
+  capturePushNotificationSubscriptions: false,
   enableSessionReplay: analyticsActive && !isRunningInExpoGo(),
   sessionReplayConfig: {
     maskAllTextInputs: false,

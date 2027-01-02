@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons';
 import { AppText, Button, Card, SegmentedControl, Screen, TextField } from '@/components/ui';
 import { useRefresh } from '@/hooks/useRefresh';
 import { useSupportThread } from '@/hooks/useSupportThread';
+import { registerSupportPush } from '@/lib/notifications';
 import { formatFeedback, type FeedbackKind } from '@/lib/supportApi';
 import { appVersion, track } from '@/lib/telemetry';
 import { intlLocale, t } from '@/lib/i18n';
@@ -51,7 +52,10 @@ export default function FeedbackScreen() {
   }, [reporting]);
 
   useEffect(() => {
-    if (unread > 0) void markRead();
+    if (unread === 0) return;
+    void markRead().then(() =>
+      setStatus((current) => (current === 'thread' || current === 'slack' ? 'idle' : current)),
+    );
   }, [unread, markRead]);
 
   const submit = async () => {
@@ -84,6 +88,7 @@ export default function FeedbackScreen() {
     setText('');
     draft = '';
     setStatus(outcome);
+    if (outcome === 'thread') registerSupportPush(true).catch(() => {});
   };
 
   if (status === 'thread' || status === 'slack') {

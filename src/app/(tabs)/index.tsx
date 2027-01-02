@@ -17,6 +17,7 @@ import { EventCard } from '@/components/calendar/EventCard';
 import { MosqueAnnouncement } from '@/components/mosque/MosqueAnnouncement';
 import { MosquePresenceCard } from '@/components/mosque/MosquePresenceCard';
 import { EidNearbyCard } from '@/components/eid/EidNearbyCard';
+import { SupportReplyCard } from '@/components/feedback/SupportReplyCard';
 import { HomeTipCard } from '@/components/explore/HomeTipCard';
 import { NotificationCheckCard } from '@/components/notifications/NotificationCheckCard';
 import { EidLeaveCard } from '@/components/season/EidLeaveCard';
@@ -399,6 +400,8 @@ export default function HomeScreen() {
             entering={enterUp()}
             style={{ marginTop: spacing.lg, gap: spacing.lg }}>
             <MosquePresenceCard />
+
+            <SupportReplyCard source="home" />
 
             <NotificationCheckCard />
 

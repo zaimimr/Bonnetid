@@ -96,7 +96,7 @@ export default function TabsLayout() {
         name="more"
         options={{
           title: t('navigation.more'),
-          tabBarBadge: unread > 0 ? '' : undefined,
+          tabBarBadge: unread > 0 ? unread : undefined,
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name="squares-four" focused={focused} color={color as string} />
           ),

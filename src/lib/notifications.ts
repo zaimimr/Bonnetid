@@ -11,7 +11,8 @@ import {
   type NotificationSoundOption,
 } from './notificationSounds';
 import { formatDurationSpaced, formatZonedClock, type PrayerTimeZone } from './time';
-import { track } from './telemetry';
+import { posthog, track } from './telemetry';
+import { isSupportReply, notificationKey, type RemoteNotification } from './supportPush';
 import { t } from './i18n.ts';
 import { adhanChannelState, type DeliveredAdhan, type ScheduledAdhan } from './notificationHealth';
 import { setNativeNotificationQueue } from '../../modules/prayer-widget';
@@ -501,6 +502,47 @@ export async function consumeLastPrayerAction(handler: PrayerActionHandler) {
   const Notifications = await getNotifications();
   const response = await Notifications.getLastNotificationResponseAsync();
   if (response && shownRecently(response)) applyResponse(response, handler);
+}
+
+export async function registerSupportPush(askPermission = false): Promise<void> {
+  if (Platform.OS !== 'ios' || !notificationsSupported) return;
+  const granted = askPermission
+    ? await requestNotificationPermission()
+    : await hasNotificationPermission();
+  if (!granted) return;
+  const Notifications = await getNotifications();
+  const token = await Notifications.getDevicePushTokenAsync();
+  await posthog.registerPushNotificationToken(String(token.data));
+}
+
+const openedSupportReplies = new Set<string>();
+
+export async function addSupportReplyListener({
+  onReceive,
+  onOpen,
+}: {
+  onReceive: () => void;
+  onOpen: () => void;
+}): Promise<() => void> {
+  if (!notificationsSupported) return () => {};
+  const Notifications = await getNotifications();
+  const open = ({ notification }: { notification: RemoteNotification }) => {
+    const key = notificationKey(notification);
+    if (!isSupportReply(notification) || openedSupportReplies.has(key)) return;
+    openedSupportReplies.add(key);
+    Notifications.clearLastNotificationResponse();
+    onOpen();
+  };
+  const received = Notifications.addNotificationReceivedListener((notification) => {
+    if (isSupportReply(notification)) onReceive();
+  });
+  const responses = Notifications.addNotificationResponseReceivedListener(open);
+  const last = Notifications.getLastNotificationResponse();
+  if (last) open(last);
+  return () => {
+    received.remove();
+    responses.remove();
+  };
 }
 
 export type NotificationSystemState = {

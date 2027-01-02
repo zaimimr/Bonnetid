@@ -29,6 +29,7 @@ import { useTravelMode } from '@/hooks/useTravelMode';
 import { useFastingReminders } from '@/hooks/useFastingReminders';
 import { useClockChangeReminder } from '@/hooks/useClockChangeReminder';
 import { useNotificationOpenFlag } from '@/hooks/useNotificationOpenFlag';
+import { useSupportReplies } from '@/hooks/useSupportReplies';
 import { FarewellHost } from '@/components/handoff/FarewellHost';
 import { WhatsNewHost } from '@/components/whatsNew/WhatsNewHost';
 import { SurveyHost } from '@/components/survey/SurveyHost';
@@ -100,6 +101,7 @@ function RootNavigator() {
   useFastingReminders(now);
   useClockChangeReminder(now);
   useNotificationOpenFlag();
+  useSupportReplies();
   const registerLaunch = useSettings((state) => state.registerLaunch);
   useEffect(() => {
     if (hydrated) registerLaunch();

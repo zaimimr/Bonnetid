@@ -2,7 +2,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import type { Tabs } from 'expo-router';
 import Animated, { ReduceMotion, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { isRTL } from '@/lib/i18n';
+import { isRTL, t } from '@/lib/i18n';
 import { AppText } from '@/components/ui';
 import { TabBarEditor } from '@/components/customization/TabBarEditor';
 import { useHomeEdit } from '@/store/homeEdit';
@@ -15,6 +15,7 @@ export type AppTabBarProps = Parameters<
 
 const PILL_WIDTH = 64;
 const PILL_HEIGHT = 32;
+const BADGE_SIZE = 18;
 const MAX_TAB_FONT_SCALE = 1.15;
 const SLIDE = { ...spring.slide, reduceMotion: ReduceMotion.System };
 const PRESS = { ...spring.press, reduceMotion: ReduceMotion.System };
@@ -124,7 +125,11 @@ export function AppTabBar({ state, descriptors, navigation, insets, visible }: A
             onPress={onPress}
             onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
             accessibilityRole="tab"
-            accessibilityLabel={title}
+            accessibilityLabel={
+              options.tabBarBadge === undefined
+                ? title
+                : `${title}, ${t('feedback.newReply')}`
+            }
             accessibilityState={{ selected: highlighted }}
             style={{ flex: 1, alignItems: 'center', gap: spacing.xs }}>
             {({ pressed }) => (
@@ -154,14 +159,24 @@ export function AppTabBar({ state, descriptors, navigation, insets, visible }: A
                     <View
                       style={{
                         position: 'absolute',
-                        top: 4,
-                        end: 16,
-                        width: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: theme.colors.primary,
-                      }}
-                    />
+                        top: -2,
+                        end: 8,
+                        minWidth: BADGE_SIZE,
+                        height: BADGE_SIZE,
+                        borderRadius: BADGE_SIZE / 2,
+                        paddingHorizontal: spacing.xs,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: theme.colors.danger,
+                      }}>
+                      <AppText
+                        size="xs"
+                        weight="bold"
+                        color={theme.colors.textInverse}
+                        maxFontSizeMultiplier={1}>
+                        {options.tabBarBadge}
+                      </AppText>
+                    </View>
                   )}
                 </View>
                 <AppText

@@ -9,6 +9,7 @@ import { spacing } from '@/theme/tokens';
 import { FEATURES, useAvailableFeatures } from '@/components/customization/features';
 import { useFeature, useOptInFeature } from '@/hooks/useFeature';
 import { useSupportThread } from '@/hooks/useSupportThread';
+import { SupportReplyCard } from '@/components/feedback/SupportReplyCard';
 import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
 import { HIJRI_CALENDAR_URL, MOSQUE_ADMIN_URL } from '@/lib/appIdentity';
 import { t } from '@/lib/i18n';
@@ -108,10 +109,11 @@ export default function MoreScreen() {
 
   return (
     <Screen scroll contentStyle={{ flexGrow: 1, paddingBottom: spacing.lg }}>
-      <View style={{ marginTop: spacing.lg, marginBottom: spacing.md }}>
+      <View style={{ marginTop: spacing.lg, marginBottom: spacing.md, gap: spacing.md }}>
         <AppText size="xxl" weight="bold" heading>
           {t('more.more')}
         </AppText>
+        <SupportReplyCard source="more" />
       </View>
 
       <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
@@ -156,7 +158,7 @@ export default function MoreScreen() {
           leading={<Icon name="chat-circle-dots" size={20} color={theme.colors.primary} />}
           trailing={support.unread > 0 ? <Badge label={String(support.unread)} /> : undefined}
           chevron
-          onPress={() => setFeedbackOpen(true)}
+          onPress={() => (support.unread > 0 ? router.push('/feedback') : setFeedbackOpen(true))}
           style={ROW}
         />
         <Divider />
