@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ElementRef } fr
 import { View } from 'react-native';
 import { t } from '@/lib/i18n';
 import { LeafletMap, type LeafletMapHandle } from '@/components/map/LeafletMap';
+import { Icon } from '@/components/icons';
+import { PHOSPHOR } from '@/components/icons/phosphor';
 import { MapView, Marker, NATIVE_MAPS_AVAILABLE } from '@/components/map/nativeMaps';
 import { AppText, Badge, Button, Card, IconButton } from '@/components/ui';
 import { formatDistance } from '@/lib/geo';
@@ -34,8 +36,10 @@ export function MosqueMap(props: MosqueMapProps) {
   return <NativeMosqueMap {...props} />;
 }
 
-const PIN_SIZE = 16;
-const PIN_SIZE_ACTIVE = 24;
+const PIN_SIZE = 28;
+const PIN_SIZE_ACTIVE = 36;
+const PIN_RING = 2;
+const PIN_ICON_RATIO = 0.6;
 const CLEAR_MESSAGE = 'clear';
 const FIT_PADDING = { top: 64, right: 48, bottom: 200, left: 48 };
 const VIEW_MOSQUE = t('mosque.viewMosque');
@@ -124,14 +128,22 @@ function MosquePin({ active, mine }: { active: boolean; mine: boolean }) {
           height: size,
           borderRadius: size / 2,
           backgroundColor: mine ? theme.colors.accent : theme.colors.primary,
-          borderWidth: active ? 4 : 3,
+          borderWidth: PIN_RING,
           borderColor: theme.colors.mapPinRing,
+          alignItems: 'center',
+          justifyContent: 'center',
           shadowColor: '#000',
           shadowOpacity: 0.3,
           shadowRadius: 2,
           shadowOffset: { width: 0, height: 1 },
-        }}
-      />
+        }}>
+        <Icon
+          name="mosque"
+          weight="fill"
+          size={size * PIN_ICON_RATIO}
+          color={mine ? theme.colors.onAccent : theme.colors.onPrimary}
+        />
+      </View>
     </View>
   );
 }
@@ -201,12 +213,16 @@ function OsmMosqueMap({
         styles: `
   .pin {
     box-sizing: border-box; border-radius: 50%;
-    background: ${theme.colors.primary}; border: 3px solid ${theme.colors.mapPinRing};
+    display: flex; align-items: center; justify-content: center;
+    background: ${theme.colors.primary}; color: ${theme.colors.onPrimary};
+    border: ${PIN_RING}px solid ${theme.colors.mapPinRing};
     box-shadow: 0 1px 2px rgba(0,0,0,0.3);
     width: ${PIN_SIZE}px; height: ${PIN_SIZE}px;
   }
-  .pin.mine { background: ${theme.colors.accent}; }
-  .pin.active { width: ${PIN_SIZE_ACTIVE}px; height: ${PIN_SIZE_ACTIVE}px; border-width: 4px; }`,
+  .pin svg { width: ${PIN_SIZE * PIN_ICON_RATIO}px; height: ${PIN_SIZE * PIN_ICON_RATIO}px; fill: currentColor; }
+  .pin.mine { background: ${theme.colors.accent}; color: ${theme.colors.onAccent}; }
+  .pin.active { width: ${PIN_SIZE_ACTIVE}px; height: ${PIN_SIZE_ACTIVE}px; }
+  .pin.active svg { width: ${PIN_SIZE_ACTIVE * PIN_ICON_RATIO}px; height: ${PIN_SIZE_ACTIVE * PIN_ICON_RATIO}px; }`,
         script: `
   var map = createMap(${center.lat}, ${center.lon}, 12);
   var pinLayer = L.layerGroup().addTo(map);
@@ -220,7 +236,7 @@ function OsmMosqueMap({
     var size = className.indexOf('active') >= 0 ? ${PIN_SIZE_ACTIVE + 8} : ${PIN_SIZE + 8};
     return L.divIcon({
       className: '',
-      html: '<div class="' + className + '"></div>',
+      html: '<div class="' + className + '"><svg viewBox="0 0 256 256"><path d="${PHOSPHOR.mosque.fill[0]}"/></svg></div>',
       iconSize: [size, size],
       iconAnchor: [size / 2 - 4, size / 2 - 4]
     });
@@ -255,6 +271,8 @@ function OsmMosqueMap({
       theme.scheme,
       theme.colors.accent,
       theme.colors.mapPinRing,
+      theme.colors.onAccent,
+      theme.colors.onPrimary,
       theme.colors.primary,
       theme.colors.surface,
       theme.colors.surfaceSunken,
