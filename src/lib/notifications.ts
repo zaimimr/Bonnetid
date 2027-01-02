@@ -29,6 +29,8 @@ export const MARK_PRAYED_ACTION = 'prayed';
 export const MARK_SKIPPED_ACTION = 'skipped';
 
 const REMINDER_CHANNEL_ID = 'prayer-reminder';
+const SUPPORT_CHANNEL_ID = 'support';
+const FIREBASE_PROJECT_ID = 'bonnetid-push';
 const ADHAN_CHANNEL_GENERATION = 3;
 const LEGACY_ADHAN_CHANNEL_IDS = NOTIFICATION_SOUNDS.flatMap((sound) => [
   `prayer-${sound.key}`,
@@ -505,14 +507,23 @@ export async function consumeLastPrayerAction(handler: PrayerActionHandler) {
 }
 
 export async function registerSupportPush(askPermission = false): Promise<void> {
-  if (Platform.OS !== 'ios' || !notificationsSupported) return;
+  if (!notificationsSupported) return;
+  const Notifications = await getNotifications();
+  const token = await Notifications.getDevicePushTokenAsync();
   const granted = askPermission
     ? await requestNotificationPermission()
     : await hasNotificationPermission();
   if (!granted) return;
-  const Notifications = await getNotifications();
-  const token = await Notifications.getDevicePushTokenAsync();
-  await posthog.registerPushNotificationToken(String(token.data));
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(SUPPORT_CHANNEL_ID, {
+      name: t('feedback.newReply'),
+      importance: Notifications.AndroidImportance.HIGH,
+    });
+  }
+  await posthog.registerPushNotificationToken(
+    String(token.data),
+    Platform.OS === 'android' ? { appId: FIREBASE_PROJECT_ID } : undefined,
+  );
 }
 
 const openedSupportReplies = new Set<string>();

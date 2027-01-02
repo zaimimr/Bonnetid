@@ -32,7 +32,11 @@ const irnVariant = (config) => {
         'com.apple.security.application-groups': [`group.${IRN_APP_ID}`, ...legacyGroups],
       },
     },
-    android: { ...config.android, package: IRN_APP_ID },
+    android: {
+      ...config.android,
+      package: IRN_APP_ID,
+      googleServicesFile: './google-services.json',
+    },
     plugins: [
       ...config.plugins.map((plugin) =>
         plugin === './plugins/withCarFormFactors' ? [plugin, { launcherAlias: IRN_LAUNCHER }] : plugin,

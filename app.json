@@ -119,6 +119,7 @@
       "./plugins/withCarFormFactors",
       "./plugins/withWearOs",
       "./plugins/withTrimmedPermissions",
+      "./plugins/withColdStartNotificationTap",
       "./plugins/withUnlockedOrientation",
       "./plugins/withR8Optimization",
       "./plugins/withPodDeploymentTarget",

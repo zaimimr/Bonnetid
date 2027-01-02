@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "984388379122",
+    "project_id": "bonnetid-push",
+    "storage_bucket": "bonnetid-push.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:984388379122:android:d80b532aaeb396eb7b4b6b",
+        "android_client_info": {
+          "package_name": "no.irn.prayertimes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBY7rAEZh2G4_XjAKd7vwdWJ6TO8qiQ4TA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -8,6 +8,11 @@ test('a push with the support link is a support reply', () => {
   assert.equal(isSupportReply(push({ type: 'push', payload: { aps: {}, link: 'bonnetid://feedback' } })), true);
 });
 
+test('a push from Android carries the link in the content data', () => {
+  const request = { identifier: 'a', trigger: { type: 'push' }, content: { data: { link: 'bonnetid://feedback' } } };
+  assert.equal(isSupportReply({ date: 1, request }), true);
+});
+
 test('prayer notifications and other pushes are not support replies', () => {
   assert.equal(isSupportReply(push(null)), false);
   assert.equal(isSupportReply(push({ type: 'date', value: 1 })), false);
