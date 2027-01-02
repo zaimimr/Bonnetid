@@ -58,3 +58,5 @@ wear/watch/build/
 
 # Agent worktrees
 .claude/worktrees/
+
+build-out/
